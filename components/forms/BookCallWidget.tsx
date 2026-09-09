@@ -1,0 +1,350 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Calendar as CalendarIcon,
+  Clock,
+  Globe,
+  CheckCircle2,
+  PhoneCall,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+} from 'lucide-react';
+import { DataService } from '@/lib/firebase/firestore';
+
+export default function BookCallWidget() {
+  const [selectedDate, setSelectedDate] = useState<string>('2026-09-15');
+  const [selectedTime, setSelectedTime] = useState<string>('11:00 AM - 11:45 AM');
+  const [timezone, setTimezone] = useState<string>('Asia/Kolkata (IST)');
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [website, setWebsite] = useState('');
+  const [monthlyAdSpend, setMonthlyAdSpend] = useState('$5,000 - $15,000');
+  const [primaryGoal, setPrimaryGoal] = useState('Scale Qualified Lead Volume');
+  const [notes, setNotes] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isBooked, setIsBooked] = useState(false);
+
+  // Generate next 7 selectable business dates
+  const availableDates = [
+    { date: '2026-09-14', label: 'Mon, Sep 14' },
+    { date: '2026-09-15', label: 'Tue, Sep 15' },
+    { date: '2026-09-16', label: 'Wed, Sep 16' },
+    { date: '2026-09-17', label: 'Thu, Sep 17' },
+    { date: '2026-09-18', label: 'Fri, Sep 18' },
+    { date: '2026-09-21', label: 'Mon, Sep 21' },
+    { date: '2026-09-22', label: 'Tue, Sep 22' },
+  ];
+
+  const timeSlots = [
+    '10:00 AM - 10:45 AM',
+    '11:00 AM - 11:45 AM',
+    '02:00 PM - 02:45 PM',
+    '03:30 PM - 04:15 PM',
+    '05:00 PM - 05:45 PM',
+  ];
+
+  const handleBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !email || !phone) return;
+
+    setIsSubmitting(true);
+    try {
+      await DataService.createAppointment({
+        name,
+        email,
+        phone,
+        company,
+        website,
+        monthlyAdSpend,
+        primaryGoal,
+        date: selectedDate,
+        timeSlot: selectedTime,
+        timezone,
+        notes,
+        assignedTo: 'Aditya Roy (Senior Growth Partner)',
+      });
+
+      setIsBooked(true);
+    } catch (err) {
+      console.error('Booking failed', err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isBooked) {
+    return (
+      <div className="bg-white rounded-3xl p-8 md:p-12 shadow-soft-lg border border-emerald-100 text-center max-w-2xl mx-auto animate-in fade-in zoom-in-95 duration-300">
+        <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 className="w-8 h-8" />
+        </div>
+        <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
+          Strategy Call Confirmed
+        </span>
+        <h3 className="text-2xl md:text-3xl font-bold font-heading text-slate-900 mb-2">
+          You're All Set, {name.split(' ')[0]}!
+        </h3>
+        <p className="text-slate-600 text-sm max-w-md mx-auto mb-6">
+          A calendar invite and preparation agenda have been emailed to <span className="font-semibold text-slate-900">{email}</span>.
+        </p>
+
+        <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left mb-6 max-w-md mx-auto space-y-2 text-xs">
+          <div className="flex items-center gap-2 text-slate-700">
+            <CalendarIcon className="w-4 h-4 text-blue-600" />
+            <span className="font-semibold">
+              {availableDates.find((d) => d.date === selectedDate)?.label || selectedDate}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-slate-700">
+            <Clock className="w-4 h-4 text-blue-600" />
+            <span className="font-semibold">{selectedTime}</span>
+          </div>
+          <div className="flex items-center gap-2 text-slate-700">
+            <Globe className="w-4 h-4 text-blue-600" />
+            <span>Timezone: {timezone}</span>
+          </div>
+          <div className="flex items-center gap-2 text-slate-700 pt-2 border-t border-slate-200">
+            <PhoneCall className="w-4 h-4 text-blue-600" />
+            <span>Host: Aditya Roy (Head of Growth Architecture)</span>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setIsBooked(false)}
+          className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+        >
+          Book another slot or edit details →
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-3xl shadow-soft-lg border border-slate-200 overflow-hidden text-slate-900">
+      <div className="p-6 md:p-8 bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white border-b border-navy-700">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/20 border border-blue-400/30 text-blue-300 text-xs font-semibold w-fit mb-2">
+          <Sparkles className="w-3.5 h-3.5" />
+          Live Scheduling Engine
+        </div>
+        <h3 className="text-2xl font-bold font-heading">Book a 45-Minute Growth Strategy Call</h3>
+        <p className="text-slate-300 text-sm mt-1">
+          Pick your preferred date, time slot, and tell us about your current customer acquisition objectives.
+        </p>
+      </div>
+
+      <form onSubmit={handleBooking} className="p-6 md:p-8 space-y-6">
+        {/* Step 1: Select Date & Time */}
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            1. Select Session Date
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            {availableDates.map((item) => (
+              <button
+                key={item.date}
+                type="button"
+                onClick={() => setSelectedDate(item.date)}
+                className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition-all text-center ${
+                  selectedDate === item.date
+                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              2. Select Available Slot
+            </label>
+            <div className="grid grid-cols-1 gap-2">
+              {timeSlots.map((slot) => (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => setSelectedTime(slot)}
+                  className={`py-2 px-3 rounded-xl border text-xs font-medium text-left transition-all flex items-center justify-between ${
+                    selectedTime === slot
+                      ? 'bg-blue-50 border-blue-600 text-blue-700 font-bold'
+                      : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-blue-500" />
+                    {slot}
+                  </span>
+                  {selectedTime === slot && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              3. Timezone
+            </label>
+            <select
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500 mb-4"
+            >
+              <option value="Asia/Kolkata (IST)">Asia/Kolkata (IST - GMT+5:30)</option>
+              <option value="America/New_York (EST)">America/New York (EST - GMT-5)</option>
+              <option value="America/Los_Angeles (PST)">America/Los Angeles (PST - GMT-8)</option>
+              <option value="Europe/London (GMT)">Europe/London (GMT)</option>
+              <option value="Asia/Singapore (SGT)">Asia/Singapore (SGT - GMT+8)</option>
+              <option value="Australia/Sydney (AEST)">Australia/Sydney (AEST - GMT+10)</option>
+            </select>
+
+            <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-blue-900 leading-relaxed">
+              <span className="font-bold block mb-1">What to expect:</span>
+              • Forensic teardown of your current CAC and ad funnels.
+              <br />• 0–100 lead qualification roadmap tailored to your industry.
+              <br />• Guaranteed confidential review with zero sales pressure.
+            </div>
+          </div>
+        </div>
+
+        {/* Step 2: Qualification Details */}
+        <div className="pt-4 border-t border-slate-200 space-y-4">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            4. Your Business & Contact Info
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Full Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Sanjay Mukherjee"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Corporate Email <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="e.g. sanjay@company.com"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Direct Phone / WhatsApp <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. +91 98300 98765"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Company Name & Website
+              </label>
+              <input
+                type="text"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="e.g. Heritage Realty / heritagerealty.in"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Current Monthly Ad Spend
+              </label>
+              <select
+                value={monthlyAdSpend}
+                onChange={(e) => setMonthlyAdSpend(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              >
+                <option value="Under $3,000 / mo (or ₹2.5L)">Under $3,000 / mo (or ₹2.5L)</option>
+                <option value="$3,000 - $10,000 / mo (or ₹2.5L - ₹8L)">$3,000 - $10,000 / mo (or ₹2.5L - ₹8L)</option>
+                <option value="$10,000 - $30,000 / mo (or ₹8L - ₹25L)">$10,000 - $30,000 / mo (or ₹8L - ₹25L)</option>
+                <option value="$30,000+ / mo (or ₹25L+)">$30,000+ / mo (or ₹25L+)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Primary Growth Objective
+              </label>
+              <select
+                value={primaryGoal}
+                onChange={(e) => setPrimaryGoal(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              >
+                <option value="Scale Qualified Lead Volume">Scale Qualified Lead Volume</option>
+                <option value="Cut Down Junk Leads / Improve Lead Quality">Cut Down Junk Leads & Tyre-Kickers</option>
+                <option value="Lower High Customer Acquisition Cost (CAC)">Lower High CAC / Improve ROAS</option>
+                <option value="Re-engineer Landing Pages & CRO">Re-engineer Landing Pages & CRO</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Any context on your current marketing challenges? (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="e.g. Currently getting 200 leads from FB but our sales reps say 80% don't pick up..."
+              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue transition-all flex items-center justify-center gap-2 active:scale-98"
+        >
+          {isSubmitting ? (
+            'Holding Calendar Slot...'
+          ) : (
+            <>
+              <span>Confirm Strategy Call Booking</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+
+        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>Calendar holds are confirmed instantly with calendar invite and video link.</span>
+        </div>
+      </form>
+    </div>
+  );
+}
