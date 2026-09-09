@@ -23,10 +23,10 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: CaseStudyPageProps) {
   const cs = initialCaseStudies.find((item) => item.slug === params.slug);
-  if (!cs) return { title: 'Case Study Not Found | Leadoosia' };
+  if (!cs) return { title: 'Case Study Not Found | leadosia' };
 
   return {
-    title: `${cs.clientName} Case Study | Leadoosia Performance Agency`,
+    title: `${cs.clientName} Case Study | leadosia Performance Agency`,
     description: cs.snapshot,
   };
 }

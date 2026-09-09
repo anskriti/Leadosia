@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BrandLogo from './BrandLogo';
 import {
   TrendingUp,
   ChevronDown,
@@ -77,25 +78,8 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 via-blue-600 to-blue-400 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform">
-            <span className="relative flex items-center">
-              L
-              <TrendingUp className="w-3.5 h-3.5 text-blue-200 absolute -top-1 -right-2 transform -rotate-12" />
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span
-              className={`font-heading font-extrabold text-xl tracking-tight leading-none ${
-                isScrolled ? 'text-navy-900' : 'text-navy-900'
-              }`}
-            >
-              Leadoosia
-            </span>
-            <span className="text-[10px] uppercase font-bold tracking-widest text-blue-600 leading-tight">
-              Growth Engine
-            </span>
-          </div>
+        <Link href="/" className="flex items-center">
+          <BrandLogo variant="full" size="md" />
         </Link>
 
         {/* Desktop Navigation Links */}
@@ -363,7 +347,7 @@ export default function Header() {
                 Our 6-Step Process
               </Link>
               <Link href="/about" className="hover:text-blue-600 py-1">
-                About Leadoosia
+                About leadosia
               </Link>
               <Link href="/growth-audit" className="text-blue-600 font-bold py-1 flex items-center gap-2">
                 <Sparkles className="w-4 h-4" />

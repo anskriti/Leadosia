@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import BrandLogo from '@/components/public/BrandLogo';
 import {
   LayoutDashboard,
   Users,
@@ -54,17 +55,15 @@ export default function AdminLayout({
         <aside className="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between hidden md:flex sticky top-0 h-screen z-30">
           <div>
             {/* Logo */}
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <Link href="/admin" className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                  L
-                </div>
-                <div>
-                  <div className="font-heading font-extrabold text-sm text-slate-900 leading-none">
-                    Growth Control Room
+                <BrandLogo variant="full" size="sm" />
+                <div className="border-l border-slate-200 pl-2.5">
+                  <div className="text-[11px] font-bold text-slate-800 uppercase tracking-wider leading-tight">
+                    Control Room
                   </div>
-                  <div className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider mt-0.5">
-                    Internal Mission Control
+                  <div className="text-[9px] text-blue-600 font-semibold tracking-wide">
+                    Mission Control
                   </div>
                 </div>
               </Link>

@@ -3,7 +3,7 @@ import BookCallWidget from '@/components/forms/BookCallWidget';
 import { PhoneCall, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
 
 export const metadata = {
-  title: 'Book a Strategy Call | Leadoosia Performance Agency',
+  title: 'Book a Strategy Call | leadosia Performance Agency',
   description: 'Schedule a private 45-minute growth consultation with our founding growth architects. Uncover hidden pipeline leakage and design your acquisition blueprint.',
 };
 

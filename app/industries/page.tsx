@@ -12,7 +12,7 @@ import {
 import { industriesData } from '@/config/industries';
 
 export const metadata = {
-  title: 'Target Industries & Verticals | Leadoosia',
+  title: 'Target Industries & Verticals | leadosia',
   description: 'Custom acquisition infrastructure and 0–100 lead qualification playbooks configured specifically for Real Estate Developers, Healthcare Clinics, and B2B SaaS.',
 };
 

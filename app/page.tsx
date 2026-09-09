@@ -512,7 +512,7 @@ export default function HomePage() {
             <div className="lg:col-span-5 bg-navy-900/90 rounded-2xl p-6 border border-navy-700/80">
               <div className="text-blue-400 text-3xl font-serif mb-2">“</div>
               <p className="text-slate-200 text-xs sm:text-sm italic leading-relaxed mb-4">
-                Leadoosia transformed our entire sales pipeline. Instead of handing our team hundreds of dead phone numbers, they delivered high-intent buyers with verified budgets. We closed 18 units in 45 days.
+                leadosia transformed our entire sales pipeline. Instead of handing our team hundreds of dead phone numbers, they delivered high-intent buyers with verified budgets. We closed 18 units in 45 days.
               </p>
               <div className="flex items-center gap-3 pt-3 border-t border-navy-800">
                 <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold text-white text-sm">

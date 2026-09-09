@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import BrandLogo from '@/components/public/BrandLogo';
 import {
   TrendingUp,
   Users,
@@ -24,16 +25,14 @@ export default function ClientPortalLayout({
       {/* Client Header */}
       <header className="h-16 bg-white border-b border-slate-200/90 px-6 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <Link href="/client" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-              L
-            </div>
-            <div>
-              <div className="font-heading font-extrabold text-sm text-slate-900 leading-none">
-                Customer Opportunity Portal
+          <Link href="/client" className="flex items-center gap-3">
+            <BrandLogo variant="full" size="sm" />
+            <div className="border-l border-slate-200 pl-3">
+              <div className="font-heading font-bold text-xs text-slate-800 leading-none">
+                Opportunity Portal
               </div>
-              <div className="text-[10px] text-slate-400 font-medium mt-0.5">
-                Powered by Leadoosia Lead Engine
+              <div className="text-[10px] text-blue-600 font-medium mt-1">
+                Client Workspace
               </div>
             </div>
           </Link>

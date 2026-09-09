@@ -206,7 +206,7 @@ export default function GrowthAuditForm() {
           <div className="p-5 rounded-2xl bg-blue-50/70 border border-blue-100">
             <h5 className="font-heading font-bold text-sm text-blue-900 mb-3 flex items-center gap-2">
               <Zap className="w-4 h-4 text-blue-600" />
-              Prioritized Leadoosia Growth Interventions
+              Prioritized leadosia Growth Interventions
             </h5>
             <div className="space-y-2">
               {auditResult.recommendations.map((rec, i) => (

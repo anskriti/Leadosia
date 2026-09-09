@@ -94,7 +94,7 @@ export default function AdminLeadsPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `leadoosia_leads_${Date.now()}.csv`);
+    link.setAttribute('download', `leadosia_leads_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

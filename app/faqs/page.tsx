@@ -22,11 +22,11 @@ export default function FaqsPage() {
       category: '1. Strategy & Performance Economics',
       items: [
         {
-          q: 'How does Leadoosia differ from a traditional digital marketing agency?',
-          a: 'Traditional agencies measure vanity metrics: impressions, clicks, and raw form submissions, leaving your sales team to sift through fake phone numbers and students. Leadoosia operates as a customer acquisition platform with proprietary 0–100 algorithmic lead scoring, custom Next.js conversion funnels, and closed-loop offline conversion postbacks that align directly with signed deals.',
+          q: 'How does leadosia differ from a traditional digital marketing agency?',
+          a: 'Traditional agencies measure vanity metrics: impressions, clicks, and raw form submissions, leaving your sales team to sift through fake phone numbers and students. leadosia operates as a customer acquisition platform with proprietary 0–100 algorithmic lead scoring, custom Next.js conversion funnels, and closed-loop offline conversion postbacks that align directly with signed deals.',
         },
         {
-          q: 'What minimum ad spend budget is needed to partner with Leadoosia?',
+          q: 'What minimum ad spend budget is needed to partner with leadosia?',
           a: 'We typically recommend a minimum monthly ad spend of $3,000 to $5,000 (or ₹2.5L to ₹5L) across Google, Meta, or LinkedIn. This budget is necessary to provide the machine learning algorithms with sufficient conversion density to optimize targeting effectively.',
         },
         {

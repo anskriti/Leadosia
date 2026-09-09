@@ -112,7 +112,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="font-bold text-slate-900">Email Inquiries</div>
-                  <div className="text-slate-600 mt-0.5">growth@leadoosia.com</div>
+                  <div className="text-slate-600 mt-0.5">growth@leadosia.com</div>
                   <div className="text-[11px] text-slate-400">Response within 2 hours guaranteed</div>
                 </div>
               </div>
@@ -350,7 +350,7 @@ export default function ContactPage() {
 
                 <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Strict NDA protection. No spam. Stored securely in Leadoosia Engine.</span>
+                  <span>Strict NDA protection. No spam. Stored securely in leadosia Engine.</span>
                 </div>
               </form>
             )}

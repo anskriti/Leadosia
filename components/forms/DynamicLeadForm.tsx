@@ -138,7 +138,7 @@ export default function DynamicLeadForm({
           Thank you, {submittedLead.name.split(' ')[0]}!
         </h3>
         <p className="text-slate-600 text-sm max-w-md mx-auto mb-6">
-          Your inquiry has been processed through the Leadoosia Lead Engine and routed to our dedicated senior team.
+          Your inquiry has been processed through the leadosia Lead Engine and routed to our dedicated senior team.
         </p>
 
         {/* Lead Intelligence Card */}

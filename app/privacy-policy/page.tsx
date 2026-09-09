@@ -2,8 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Privacy Policy | Leadoosia Performance Agency',
-  description: 'Leadoosia privacy practices, data protection commitments, and lead data processing terms.',
+  title: 'Privacy Policy | leadosia Performance Agency',
+  description: 'leadosia privacy practices, data protection commitments, and lead data processing terms.',
 };
 
 export default function PrivacyPolicyPage() {
@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
 
       <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
         <p>
-          At <strong>Leadoosia</strong> ("Leadoosia", "we", "our", or "us"), we are committed to respecting your privacy and protecting the personal and commercial data entrusted to us. This Privacy Policy explains how we collect, process, store, and safeguard data gathered through our public marketing website, performance marketing funnels, and proprietary Lead Intelligence Engine.
+          At <strong>leadosia</strong> ("leadosia", "we", "our", or "us"), we are committed to respecting your privacy and protecting the personal and commercial data entrusted to us. This Privacy Policy explains how we collect, process, store, and safeguard data gathered through our public marketing website, performance marketing funnels, and proprietary Lead Intelligence Engine.
         </p>
 
         <h3 className="text-lg font-bold font-heading text-slate-900">1. Information We Collect</h3>
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
 
         <h3 className="text-lg font-bold font-heading text-slate-900">2. How We Use Collected Data</h3>
         <p>
-          Data collected through the Leadoosia platform is used strictly to:
+          Data collected through the leadosia platform is used strictly to:
         </p>
         <ul className="list-disc pl-5 space-y-1 text-slate-600">
           <li>Calculate algorithmic 0–100 lead intent scores to match qualified buyers with verified partner builders, healthcare practices, or enterprise providers.</li>
@@ -53,8 +53,8 @@ export default function PrivacyPolicyPage() {
         <h3 className="text-lg font-bold font-heading text-slate-900">4. Your Data Rights</h3>
         <p>
           You have the right to request access to the personal data we hold about you, request corrections, or ask for immediate deletion from our databases by contacting us at{' '}
-          <a href="mailto:privacy@leadoosia.com" className="text-blue-600 underline">
-            privacy@leadoosia.com
+          <a href="mailto:privacy@leadosia.com" className="text-blue-600 underline">
+            privacy@leadosia.com
           </a>.
         </p>
       </div>

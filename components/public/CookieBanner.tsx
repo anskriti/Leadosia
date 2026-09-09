@@ -8,7 +8,7 @@ export default function CookieBanner() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem('leadoosia_cookie_consent');
+    const consent = localStorage.getItem('leadosia_cookie_consent');
     if (!consent) {
       const timer = setTimeout(() => setIsVisible(true), 1200);
       return () => clearTimeout(timer);
@@ -16,12 +16,12 @@ export default function CookieBanner() {
   }, []);
 
   const handleAccept = () => {
-    localStorage.setItem('leadoosia_cookie_consent', 'accepted');
+    localStorage.setItem('leadosia_cookie_consent', 'accepted');
     setIsVisible(false);
   };
 
   const handleDecline = () => {
-    localStorage.setItem('leadoosia_cookie_consent', 'declined');
+    localStorage.setItem('leadosia_cookie_consent', 'declined');
     setIsVisible(false);
   };
 

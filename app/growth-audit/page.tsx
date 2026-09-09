@@ -3,7 +3,7 @@ import GrowthAuditForm from '@/components/forms/GrowthAuditForm';
 import { Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export const metadata = {
-  title: 'Free Growth Audit & Engine Diagnostic | Leadoosia',
+  title: 'Free Growth Audit & Engine Diagnostic | leadosia',
   description: 'Self-serve 3-minute diagnostic evaluating your CAC, creative velocity, 0–100 lead qualification, and attribution health with instant recommendations.',
 };
 

@@ -4,7 +4,7 @@ import { BookOpen, Sparkles, Download, ArrowRight, FileText } from 'lucide-react
 import { initialBlogPosts } from '@/lib/firebase/initialData';
 
 export const metadata = {
-  title: 'Performance Marketing Resources & Playbooks | Leadoosia',
+  title: 'Performance Marketing Resources & Playbooks | leadosia',
   description: 'Free tactical guides, case studies, interactive growth audits, and articles on customer acquisition.',
 };
 

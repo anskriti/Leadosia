@@ -30,7 +30,7 @@ export default function ThankYouPage() {
           Thank You! Your Submission is Being Processed.
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-          Your parameters have been logged into the Leadoosia Lead Intelligence Engine. A Senior Growth Partner will review your submission and connect within 2 hours.
+          Your parameters have been logged into the leadosia Lead Intelligence Engine. A Senior Growth Partner will review your submission and connect within 2 hours.
         </p>
       </div>
 

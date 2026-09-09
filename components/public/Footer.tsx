@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import BrandLogo from './BrandLogo';
 import {
   TrendingUp,
   Mail,
@@ -39,13 +40,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-navy-800/80">
           {/* Brand Col */}
           <div className="lg:col-span-4">
-            <Link href="/" className="flex items-center gap-2.5 mb-4 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-black text-lg shadow-md">
-                L
-              </div>
-              <span className="font-heading font-extrabold text-2xl tracking-tight text-white">
-                Leadoosia
-              </span>
+            <Link href="/" className="inline-block mb-4">
+              <BrandLogo variant="full" theme="dark" size="lg" />
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed mb-6 max-w-sm">
               Lead Today. Grow Tomorrow. We build performance-driven customer acquisition systems and closed-loop lead qualification infrastructure for high-growth businesses.
@@ -62,7 +58,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-blue-400" />
-                <span>Partnerships: growth@leadoosia.com</span>
+                <span>Partnerships: growth@leadosia.com</span>
               </div>
             </div>
 
@@ -233,7 +229,7 @@ export default function Footer() {
             {status === 'success' ? (
               <div className="p-3 rounded-xl bg-green-950/80 border border-green-700/60 text-green-300 text-xs flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-brand-success flex-shrink-0" />
-                <span>You're subscribed to Leadoosia Growth Briefs!</span>
+                <span>You're subscribed to leadosia Growth Briefs!</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2">
@@ -268,7 +264,7 @@ export default function Footer() {
         {/* Bottom Bar & Legal */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            © {new Date().getFullYear()} Leadoosia Performance Agency. All rights reserved. "Lead Today. Grow Tomorrow."
+            © {new Date().getFullYear()} leadosia Performance Agency. All rights reserved. &quot;Lead Today. Grow Tomorrow.&quot;
           </div>
           <div className="flex items-center gap-4">
             <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">

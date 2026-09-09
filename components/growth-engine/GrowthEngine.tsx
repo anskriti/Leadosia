@@ -180,7 +180,7 @@ export default function GrowthEngine() {
             Signature Architecture
           </div>
           <h3 className="text-2xl md:text-3xl font-bold font-heading text-white">
-            The Leadoosia Growth Engine
+            The leadosia Growth Engine
           </h3>
           <p className="text-slate-400 text-sm md:text-base mt-1">
             An end-to-end, closed-loop customer acquisition system connecting ad spend directly to verified commercial revenue.

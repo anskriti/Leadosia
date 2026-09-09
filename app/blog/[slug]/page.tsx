@@ -25,7 +25,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: BlogPostPageProps) {
   const post = initialBlogPosts.find((p) => p.slug === params.slug);
-  if (!post) return { title: 'Post Not Found | Leadoosia' };
+  if (!post) return { title: 'Post Not Found | leadosia' };
 
   return {
     title: post.seo.metaTitle,

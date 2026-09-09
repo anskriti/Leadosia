@@ -21,7 +21,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: 'Leadoosia — Lead Today. Grow Tomorrow. | Performance Marketing Agency',
+  title: 'leadosia — Lead Today. Grow Tomorrow. | Performance Marketing Agency',
   description:
     'Full-stack performance customer acquisition agency. We scale qualified customer pipeline for Real Estate, Healthcare, and B2B enterprises using algorithmic 0–100 lead scoring, high-converting creative, and Meta/Google CAPI funnels.',
   keywords: [
@@ -34,20 +34,20 @@ export const metadata: Metadata = {
     'meta ads conversion api',
     'google ads performance max',
   ],
-  authors: [{ name: 'Leadoosia Growth Architects' }],
-  metadataBase: new URL('https://leadoosia.com'),
+  authors: [{ name: 'leadosia Growth Architects' }],
+  metadataBase: new URL('https://leadosia.com'),
   openGraph: {
-    title: 'Leadoosia — Customer Acquisition & Lead Intelligence Platform',
+    title: 'leadosia — Customer Acquisition & Lead Intelligence Platform',
     description:
       'Lead Today. Grow Tomorrow. Algorithmic lead qualification and multi-channel acquisition that scales revenue, not just clicks.',
-    url: 'https://leadoosia.com',
-    siteName: 'Leadoosia',
+    url: 'https://leadosia.com',
+    siteName: 'leadosia',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
         width: 1200,
         height: 630,
-        alt: 'Leadoosia Growth Engine',
+        alt: 'leadosia Growth Engine',
       },
     ],
     locale: 'en_US',
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Leadoosia — Performance Marketing & Lead Intelligence',
+    title: 'leadosia — Performance Marketing & Lead Intelligence',
     description: 'Lead Today. Grow Tomorrow. Closed-loop customer acquisition systems.',
   },
 };

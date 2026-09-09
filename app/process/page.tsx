@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Our Methodology & 6-Step Growth Process | Leadoosia',
+  title: 'Our Methodology & 6-Step Growth Process | leadosia',
   description: 'A transparent look into our 6-step customer acquisition methodology: Discover, Strategise, Launch, Optimise, Scale, and Report.',
 };
 

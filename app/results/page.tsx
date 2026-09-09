@@ -13,7 +13,7 @@ import {
 import { initialCaseStudies } from '@/lib/firebase/initialData';
 
 export const metadata = {
-  title: 'Verified Results & Performance Gallery | Leadoosia',
+  title: 'Verified Results & Performance Gallery | leadosia',
   description: 'Explore verified commercial benchmarks and pipeline figures across Real Estate, Healthcare, and B2B enterprise portfolios.',
 };
 

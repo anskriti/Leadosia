@@ -29,7 +29,7 @@ export default function AdminSeoSuitePage() {
       slug: '/',
       title: 'Home Page',
       focusKeyword: 'performance marketing agency',
-      metaTitle: 'Leadoosia — Lead Today. Grow Tomorrow. | Performance Marketing Agency',
+      metaTitle: 'leadosia — Lead Today. Grow Tomorrow. | Performance Marketing Agency',
       metaDescription: 'Full-stack performance customer acquisition agency. 0–100 algorithmic lead scoring, high-converting creative, and closed-loop Meta/Google funnels.',
       seoScore: 94,
       readabilityScore: 91,
@@ -38,7 +38,7 @@ export default function AdminSeoSuitePage() {
       slug: '/services/real-estate',
       title: 'Real Estate Vertical',
       focusKeyword: 'real estate lead generation kolkata',
-      metaTitle: 'Real Estate Customer Acquisition & High-Net-Worth Lead Funnels | Leadoosia',
+      metaTitle: 'Real Estate Customer Acquisition & High-Net-Worth Lead Funnels | leadosia',
       metaDescription: 'Acquire high-ticket residential and luxury property buyers with verified budgets exceeding ₹1.5 Cr and 74% confirmed site visit attendance.',
       seoScore: 89,
       readabilityScore: 88,
@@ -47,7 +47,7 @@ export default function AdminSeoSuitePage() {
       slug: '/services/healthcare',
       title: 'Healthcare Vertical',
       focusKeyword: 'dental implant patient acquisition',
-      metaTitle: 'Healthcare Patient Acquisition & Surgical Lead Funnels | Leadoosia',
+      metaTitle: 'Healthcare Patient Acquisition & Surgical Lead Funnels | leadosia',
       metaDescription: 'Ethical, patient-centric performance acquisition for dental implants, clear aligners, and specialized clinical care with < 11% no-show rates.',
       seoScore: 92,
       readabilityScore: 86,
@@ -64,7 +64,7 @@ export default function AdminSeoSuitePage() {
     setIsGeneratingAi(true);
     setTimeout(() => {
       setAiSuggestions([
-        `High-Intent ${activePage.focusKeyword.toUpperCase()} | 3.4x Verified ROAS — Leadoosia`,
+        `High-Intent ${activePage.focusKeyword.toUpperCase()} | 3.4x Verified ROAS — leadosia`,
         `Scale Pipeline with ${activePage.focusKeyword} | 0–100 Scoring Engine`,
         `Predictable Customer Acquisition: ${activePage.focusKeyword} Sprints`,
       ]);
@@ -141,7 +141,7 @@ export default function AdminSeoSuitePage() {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <div className="text-[11px] text-slate-600 flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-blue-600" />
-                <span>https://leadoosia.com{activePage.slug === '/' ? '' : activePage.slug}</span>
+                <span>https://leadosia.com{activePage.slug === '/' ? '' : activePage.slug}</span>
               </div>
               <h4 className="text-blue-700 font-medium text-base hover:underline cursor-pointer">
                 {activePage.metaTitle}

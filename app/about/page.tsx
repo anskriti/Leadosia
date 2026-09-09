@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'About Leadoosia — Lead Today. Grow Tomorrow. | Performance Agency',
-  description: 'Learn about the mission, engineering principles, and senior growth architects behind Leadoosia.',
+  title: 'About leadosia — Lead Today. Grow Tomorrow. | Performance Agency',
+  description: 'Learn about the mission, engineering principles, and senior growth architects behind leadosia.',
 };
 
 export default function AboutPage() {
@@ -68,13 +68,13 @@ export default function AboutPage() {
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto">
         <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          About Leadoosia
+          About leadosia
         </span>
         <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
           "Lead Today. Grow Tomorrow."
         </h1>
         <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-          We founded Leadoosia because the performance marketing industry is broken. Traditional agencies flood sales floors with low-intent, fake-number leads, while blaming your sales reps when deals don't close.
+          We founded leadosia because the performance marketing industry is broken. Traditional agencies flood sales floors with low-intent, fake-number leads, while blaming your sales reps when deals don't close.
         </p>
       </div>
 
@@ -91,7 +91,7 @@ export default function AboutPage() {
             Every business leader knows the pain: your digital marketing dashboard shows 400 "leads", but when you walk onto the sales floor, your team is demoralized from calling people who never answered or claimed they "clicked by mistake".
           </p>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-            At Leadoosia, we reimagined customer acquisition as a connected system:
+            At leadosia, we reimagined customer acquisition as a connected system:
             <br />
             <strong>Traffic → Customer → Lead → Qualification → Intelligence → Client → Outcome</strong>.
           </p>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const metadata = {
-  title: 'Disclaimer | Leadoosia Performance Agency',
+  title: 'Disclaimer | leadosia Performance Agency',
   description: 'Performance advertising disclaimers and representative case study notes.',
 };
 

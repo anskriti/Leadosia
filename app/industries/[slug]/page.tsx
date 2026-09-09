@@ -28,10 +28,10 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: IndustryPageProps) {
   const industry = industriesData[params.slug];
-  if (!industry) return { title: 'Industry Not Found | Leadoosia' };
+  if (!industry) return { title: 'Industry Not Found | leadosia' };
 
   return {
-    title: `${industry.title} Lead Acquisition | Leadoosia`,
+    title: `${industry.title} Lead Acquisition | leadosia`,
     description: industry.subheadline,
   };
 }
@@ -130,7 +130,7 @@ export default function IndustrySubPage({ params }: IndustryPageProps) {
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-1 font-heading">
-            The Leadoosia Difference
+            The leadosia Difference
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-navy-900">
             Our Purpose-Built {industry.title} Engine

@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Engagement Models & Partnerships | Leadoosia',
+  title: 'Engagement Models & Partnerships | leadosia',
   description: 'Flexible performance marketing engagement models: 90-Day Growth Sprint, Dedicated Growth Team, and Performance Revenue-Share.',
 };
 
@@ -156,7 +156,7 @@ export default function PricingPage() {
       <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-sm text-center max-w-3xl mx-auto space-y-3">
         <ShieldCheck className="w-8 h-8 text-emerald-600 mx-auto" />
         <h3 className="text-xl font-bold font-heading text-slate-900">
-          The Leadoosia Zero-Junk SLA Guarantee
+          The leadosia Zero-Junk SLA Guarantee
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
           If any lead delivered to your dashboard has a disconnected phone number or falls outside your agreed minimum qualification criteria, you can flag it with 1 click for instant replacement credit.

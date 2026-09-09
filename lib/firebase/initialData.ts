@@ -476,7 +476,7 @@ Every unqualified lead carries a hidden operational cost:
 
 ## 2. The Solution: The 0–100 Intent Scoring Loop
 
-At Leadoosia, we shifted from raw lead collection to a closed-loop **Lead Intelligence Engine**:
+At leadosia, we shifted from raw lead collection to a closed-loop **Lead Intelligence Engine**:
 
 \`\`\`
 Traffic → Customer → Lead → Qualification → Lead Intelligence → Client → Outcome
@@ -511,7 +511,7 @@ This informs Google and Meta to target users who actually buy, lowering your rea
     status: 'published',
     publishDate: '2026-09-02',
     seo: {
-      metaTitle: 'The Death of Cheap CPL: Why Pipeline Velocity Wins | Leadoosia',
+      metaTitle: 'The Death of Cheap CPL: Why Pipeline Velocity Wins | leadosia',
       metaDescription: 'Discover why high-volume cheap leads destroy sales productivity and how algorithmic 0-100 lead scoring scales profitable customer acquisition.',
       focusKeyword: 'lead scoring performance marketing',
     },
@@ -567,7 +567,7 @@ Within 30 seconds of completing the funnel, the prospect receives an automated W
     status: 'published',
     publishDate: '2026-08-25',
     seo: {
-      metaTitle: 'Real Estate Performance Funnels: ₹62 Cr in Sales | Leadoosia',
+      metaTitle: 'Real Estate Performance Funnels: ₹62 Cr in Sales | leadosia',
       metaDescription: 'Learn how micro-location ad targeting and interactive floorplan funnels generated ₹62 Cr in verified property bookings.',
       focusKeyword: 'real estate performance marketing',
     },
@@ -592,7 +592,7 @@ export const initialCaseStudies: CaseStudy[] = [
       { label: 'Cost Per Qualified Buyer', value: '₹1,420', change: '-52% Reduction' },
     ],
     testimonial: {
-      quote: 'Leadoosia transformed our entire commercial pipeline. The buyers walking into our sales lounge have pre-screened budgets, know the floorplans, and are ready to execute agreements.',
+      quote: 'leadosia transformed our entire commercial pipeline. The buyers walking into our sales lounge have pre-screened budgets, know the floorplans, and are ready to execute agreements.',
       author: 'Sanjay Mukherjee',
       position: 'Managing Director, Heritage Realty',
       avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
@@ -615,7 +615,7 @@ export const initialCaseStudies: CaseStudy[] = [
       { label: 'Verified Practice ROAS', value: '4.8x', change: 'Based on surgical revenue' },
     ],
     testimonial: {
-      quote: 'The level of sophistication Leadoosia brings to healthcare acquisition is unprecedented. Every patient who books through their system arrives informed, confident, and ready for treatment.',
+      quote: 'The level of sophistication leadosia brings to healthcare acquisition is unprecedented. Every patient who books through their system arrives informed, confident, and ready for treatment.',
       author: 'Dr. Arindam Bose, MDS',
       position: 'Chief Surgeon, Apex Dental',
       avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80',

@@ -84,7 +84,7 @@ export const industriesData: Record<string, IndustryDetail> = {
       { metric: '₹1.2Cr+', label: 'Avg Qualified Buyer Budget', desc: 'Pre-screened before sales hand-off' },
     ],
     testimonial: {
-      quote: 'Leadoosia changed our entire sales operations. Instead of handing our team 500 junk leads, they delivered 60 high-intent buyers with verified budgets. We closed 18 units in 45 days.',
+      quote: 'leadosia changed our entire sales operations. Instead of handing our team 500 junk leads, they delivered 60 high-intent buyers with verified budgets. We closed 18 units in 45 days.',
       clientName: 'Sanjay Mukherjee',
       title: 'Managing Director',
       company: 'Heritage Realty Developers',
@@ -154,7 +154,7 @@ export const industriesData: Record<string, IndustryDetail> = {
       { metric: '4.8x', label: 'Average Practice ROAS', desc: 'Based on verified treatment revenue' },
     ],
     testimonial: {
-      quote: 'Before working with Leadoosia, half our implant consultation slots went unfilled due to no-shows. Now our calendar is booked 3 weeks in advance with patients who have already researched the procedure and are ready to proceed.',
+      quote: 'Before working with leadosia, half our implant consultation slots went unfilled due to no-shows. Now our calendar is booked 3 weeks in advance with patients who have already researched the procedure and are ready to proceed.',
       clientName: 'Dr. Arindam Bose, MDS',
       title: 'Clinical Director',
       company: 'Apex Advanced Dental & Implant Centers',
@@ -224,7 +224,7 @@ export const industriesData: Record<string, IndustryDetail> = {
       { metric: '34%', label: 'Meeting-to-Opportunity Win Rate', desc: 'High-intent sales ready prospects' },
     ],
     testimonial: {
-      quote: 'Leadoosia understands the complexity of enterprise B2B sales. They helped us target 250 named enterprise accounts and generated 42 qualified CISO meetings that converted into $1.4M in closed ARR.',
+      quote: 'leadosia understands the complexity of enterprise B2B sales. They helped us target 250 named enterprise accounts and generated 42 qualified CISO meetings that converted into $1.4M in closed ARR.',
       clientName: 'Vikramaditya Sengupta',
       title: 'VP of Global Sales',
       company: 'CyberShield Cloud Infrastructure',

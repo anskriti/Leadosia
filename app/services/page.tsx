@@ -29,7 +29,7 @@ const serviceIcons: Record<string, React.ElementType> = {
 };
 
 export const metadata = {
-  title: 'Acquisition Services & Capabilities | Leadoosia',
+  title: 'Acquisition Services & Capabilities | leadosia',
   description: 'Explore all 9 full-funnel performance marketing capabilities across Google, Meta, LinkedIn, YouTube, CRO, and proprietary 0–100 lead scoring.',
 };
 

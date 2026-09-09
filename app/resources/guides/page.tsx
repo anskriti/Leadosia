@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Download, FileText, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export const metadata = {
-  title: 'Downloadable Performance Guides & Playbooks | Leadoosia',
+  title: 'Downloadable Performance Guides & Playbooks | leadosia',
   description: 'Download operational blueprints on lead scoring algorithms, Meta CAPI architecture, and real estate conversion funnels.',
 };
 

@@ -60,7 +60,7 @@ export function trackConversionEvent({
   }
 
   // 3. Operational In-App Event Dispatch
-  const customEvent = new CustomEvent('leadoosia:analytics', {
+  const customEvent = new CustomEvent('leadosia:analytics', {
     detail: { eventName, category, label, value, leadId, timestamp: new Date().toISOString() },
   });
   window.dispatchEvent(customEvent);

@@ -10,7 +10,7 @@ interface WhatsAppWidgetProps {
 
 export default function WhatsAppWidget({
   phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '18005550199',
-  defaultMessage = 'Hello Leadoosia! I would like to explore your performance marketing and lead acquisition services.',
+  defaultMessage = 'Hello leadosia team! I would like to explore your performance marketing and lead acquisition services.',
 }: WhatsAppWidgetProps) {
   const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
   const encodedMsg = encodeURIComponent(defaultMessage);
@@ -22,7 +22,7 @@ export default function WhatsAppWidget({
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with Leadoosia Growth Specialist on WhatsApp"
+        aria-label="Chat with leadosia Growth Specialist on WhatsApp"
         className="group relative flex items-center justify-center w-12 h-12 rounded-full bg-[#25D366] text-white shadow-soft-lg hover:scale-110 active:scale-95 transition-all duration-300"
       >
         {/* Subtle pulsing outer ring */}

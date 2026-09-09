@@ -1,4 +1,4 @@
-# Leadoosia — Customer Acquisition & Lead Intelligence Platform
+# leadosia — Customer Acquisition & Lead Intelligence Platform
 > *"Lead Today. Grow Tomorrow."*
 
 A full-stack, production-grade performance marketing and customer acquisition platform engineered for high-ticket vertical markets (Real Estate Developers, Healthcare Clinics, and B2B SaaS).

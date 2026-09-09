@@ -30,13 +30,13 @@ import { calculateLeadScore, LeadScoringInput } from '../scoring/scoringEngine';
 import { trackConversionEvent } from './tracking';
 
 const STORAGE_KEYS = {
-  LEADS: 'leadoosia_leads',
-  CLIENTS: 'leadoosia_clients',
-  CAMPAIGNS: 'leadoosia_campaigns',
-  APPOINTMENTS: 'leadoosia_appointments',
-  AUDITS: 'leadoosia_audits',
-  BLOGS: 'leadoosia_blogs',
-  ACTIVITIES: 'leadoosia_activities',
+  LEADS: 'leadosia_leads',
+  CLIENTS: 'leadosia_clients',
+  CAMPAIGNS: 'leadosia_campaigns',
+  APPOINTMENTS: 'leadosia_appointments',
+  AUDITS: 'leadosia_audits',
+  BLOGS: 'leadosia_blogs',
+  ACTIVITIES: 'leadosia_activities',
 };
 
 // Helper for localStorage state fallback

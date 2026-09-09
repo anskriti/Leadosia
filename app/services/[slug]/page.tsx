@@ -25,10 +25,10 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: ServicePageProps) {
   const service = servicesData[params.slug];
-  if (!service) return { title: 'Service Not Found | Leadoosia' };
+  if (!service) return { title: 'Service Not Found | leadosia' };
 
   return {
-    title: `${service.title} | Leadoosia Performance Agency`,
+    title: `${service.title} | leadosia Performance Agency`,
     description: service.subheadline,
   };
 }

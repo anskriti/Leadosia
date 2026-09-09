@@ -1,8 +1,8 @@
 import React from 'react';
 
 export const metadata = {
-  title: 'Terms of Service | Leadoosia Performance Agency',
-  description: 'Terms and conditions governing use of the Leadoosia platform and customer acquisition services.',
+  title: 'Terms of Service | leadosia Performance Agency',
+  description: 'Terms and conditions governing use of the leadosia platform and customer acquisition services.',
 };
 
 export default function TermsPage() {
@@ -20,12 +20,12 @@ export default function TermsPage() {
 
       <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
         <p>
-          Welcome to Leadoosia. By accessing or using our websites, campaign landing pages, Admin Growth Control Room, or Client Opportunity Portal, you agree to be bound by these Terms of Service.
+          Welcome to leadosia. By accessing or using our websites, campaign landing pages, Admin Growth Control Room, or Client Opportunity Portal, you agree to be bound by these Terms of Service.
         </p>
 
         <h3 className="text-lg font-bold font-heading text-slate-900">1. Commercial Partnership & Services</h3>
         <p>
-          Leadoosia provides performance marketing, conversion rate optimization, direct-response creative, and algorithmic lead qualification services. Specific deliverables, payment schedules, and performance incentives are outlined in your signed Statement of Work (SOW).
+          leadosia provides performance marketing, conversion rate optimization, direct-response creative, and algorithmic lead qualification services. Specific deliverables, payment schedules, and performance incentives are outlined in your signed Statement of Work (SOW).
         </p>
 
         <h3 className="text-lg font-bold font-heading text-slate-900">2. Zero-Junk SLA Policy</h3>
@@ -35,7 +35,7 @@ export default function TermsPage() {
 
         <h3 className="text-lg font-bold font-heading text-slate-900">3. Intellectual Property</h3>
         <p>
-          Custom ad creative assets, copy, and video scripts produced for your brand become your property upon full invoice settlement. The proprietary Leadoosia Lead Engine, 0–100 scoring algorithms, and portal software remain the exclusive intellectual property of Leadoosia.
+          Custom ad creative assets, copy, and video scripts produced for your brand become your property upon full invoice settlement. The proprietary leadosia Lead Engine, 0–100 scoring algorithms, and portal software remain the exclusive intellectual property of leadosia.
         </p>
       </div>
     </div>

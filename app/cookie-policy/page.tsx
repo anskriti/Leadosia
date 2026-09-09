@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const metadata = {
-  title: 'Cookie Policy | Leadoosia Performance Agency',
+  title: 'Cookie Policy | leadosia Performance Agency',
   description: 'Details on our cookie usage, Meta Conversions API, and privacy choices.',
 };
 
@@ -20,7 +20,7 @@ export default function CookiePolicyPage() {
 
       <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
         <p>
-          This Cookie Policy explains how Leadoosia uses cookies, tracking pixels, and server-side conversion APIs to analyze website traffic, optimize ad spend, and verify marketing return on investment.
+          This Cookie Policy explains how leadosia uses cookies, tracking pixels, and server-side conversion APIs to analyze website traffic, optimize ad spend, and verify marketing return on investment.
         </p>
 
         <h3 className="text-lg font-bold font-heading text-slate-900">1. Categories of Cookies We Use</h3>

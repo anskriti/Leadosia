@@ -159,10 +159,10 @@ export default function CampaignLandingPage({ params }: CampaignPageProps) {
             Strict Privacy & Confidentiality
           </span>
           <span>•</span>
-          <span>Leadoosia Performance Network</span>
+          <span>leadosia Performance Network</span>
           <span>•</span>
           <Link href="/" className="text-blue-600 hover:underline">
-            Visit Leadoosia Agency Hub
+            Visit leadosia Agency Hub
           </Link>
         </div>
       </div>
