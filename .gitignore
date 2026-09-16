@@ -1,5 +1,6 @@
 # dependencies
 /node_modules
+node_modules/
 /.pnp
 .pnp.js
 .yarn/cache
@@ -9,6 +10,7 @@
 
 # next.js
 /.next/
+.next/
 /out/
 
 # production
@@ -24,6 +26,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env.local
 .env*.local
 
 # vercel

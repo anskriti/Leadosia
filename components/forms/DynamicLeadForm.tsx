@@ -20,6 +20,7 @@ interface DynamicLeadFormProps {
   campaignName?: string;
   sourceLabel?: string;
   onSuccessRedirect?: string;
+  onIndustryChange?: (industry: IndustryType) => void;
 }
 
 export default function DynamicLeadForm({
@@ -27,6 +28,7 @@ export default function DynamicLeadForm({
   campaignId,
   campaignName,
   sourceLabel = 'Website Dynamic Form',
+  onIndustryChange,
 }: DynamicLeadFormProps) {
   const [utmParams, setUtmParams] = useState<{
     utmSource?: string;
@@ -59,19 +61,20 @@ export default function DynamicLeadForm({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedLead, setSubmittedLead] = useState<Lead | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialIndustry) setIndustry(initialIndustry);
 
-    // Read UTM params safely on client without causing Next.js prerender bailout
+    // Parse URL params for UTM tracking
     if (typeof window !== 'undefined') {
-      const search = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(window.location.search);
       setUtmParams({
-        utmSource: search.get('utm_source') || undefined,
-        utmMedium: search.get('utm_medium') || undefined,
-        utmCampaign: search.get('utm_campaign') || undefined,
-        utmContent: search.get('utm_content') || undefined,
-        utmTerm: search.get('utm_term') || undefined,
+        utmSource: params.get('utm_source') || undefined,
+        utmMedium: params.get('utm_medium') || undefined,
+        utmCampaign: params.get('utm_campaign') || undefined,
+        utmContent: params.get('utm_content') || undefined,
+        utmTerm: params.get('utm_term') || undefined,
       });
     }
   }, [initialIndustry]);
@@ -81,45 +84,57 @@ export default function DynamicLeadForm({
     if (!name || !email || !phone) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
     try {
-      // Gather industry data
-      let industryData: Record<string, any> = {};
+      const industryData: Record<string, any> = {};
       if (industry === 'real-estate') {
-        industryData = { bhk, propertyType, purpose };
+        if (bhk) industryData.bhk = bhk;
+        if (propertyType) industryData.propertyType = propertyType;
+        if (purpose) industryData.purpose = purpose;
       } else if (industry === 'healthcare') {
-        industryData = { serviceRequired, preferredDate };
+        if (serviceRequired) industryData.serviceRequired = serviceRequired;
+        if (preferredDate) industryData.preferredDate = preferredDate;
       } else if (industry === 'b2b') {
-        industryData = { companySize, jobTitle, company };
+        if (companySize) industryData.companySize = companySize;
+        if (jobTitle) industryData.jobTitle = jobTitle;
       }
 
-      const newLead = await DataService.createLead({
-        name,
-        email,
-        phone,
-        company: company || (industry === 'b2b' ? jobTitle : undefined),
+      const leadPayload: Parameters<typeof DataService.createLead>[0] = {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         industry,
         industryData,
-        budget: budget || (industry === 'real-estate' ? '₹1 Cr - ₹2 Cr' : industry === 'healthcare' ? '₹2L - ₹4L' : '$20k - $50k'),
-        timeline,
-        location: location || 'Metropolitan Area',
-        notes: notes || `Customer inquiry for ${industry.replace('-', ' ')} requirements`,
         leadType: 'specific',
         source: sourceLabel,
-        campaignId,
-        campaignName,
         landingPage: typeof window !== 'undefined' ? window.location.pathname : '/',
-        utmSource: utmParams.utmSource,
-        utmMedium: utmParams.utmMedium,
-        utmCampaign: utmParams.utmCampaign,
-        utmContent: utmParams.utmContent,
-        utmTerm: utmParams.utmTerm,
-        referrer: typeof document !== 'undefined' ? document.referrer : undefined,
-      });
+      };
 
+      const resolvedCompany = company.trim() || (industry === 'b2b' && jobTitle ? jobTitle.trim() : '');
+      if (resolvedCompany) leadPayload.company = resolvedCompany;
+
+      const resolvedBudget = budget || (industry === 'real-estate' ? '₹1 Cr - ₹2 Cr' : industry === 'healthcare' ? '₹2L - ₹4L' : '$20k - $50k');
+      if (resolvedBudget) leadPayload.budget = resolvedBudget;
+
+      if (timeline) leadPayload.timeline = timeline;
+      if (location && location.trim()) leadPayload.location = location.trim();
+      if (notes && notes.trim()) leadPayload.notes = notes.trim();
+      if (campaignId) leadPayload.campaignId = campaignId;
+      if (campaignName) leadPayload.campaignName = campaignName;
+
+      if (utmParams.utmSource) leadPayload.utmSource = utmParams.utmSource;
+      if (utmParams.utmMedium) leadPayload.utmMedium = utmParams.utmMedium;
+      if (utmParams.utmCampaign) leadPayload.utmCampaign = utmParams.utmCampaign;
+      if (utmParams.utmContent) leadPayload.utmContent = utmParams.utmContent;
+      if (utmParams.utmTerm) leadPayload.utmTerm = utmParams.utmTerm;
+      if (typeof document !== 'undefined' && document.referrer) leadPayload.referrer = document.referrer;
+
+      const newLead = await DataService.createLead(leadPayload);
       setSubmittedLead(newLead);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Submission failed', err);
+      setSubmitError(err?.message || 'Submission failed. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -185,6 +200,11 @@ export default function DynamicLeadForm({
     );
   }
 
+  const handleIndustrySelect = (newInd: IndustryType) => {
+    setIndustry(newInd);
+    onIndustryChange?.(newInd);
+  };
+
   return (
     <div className="bg-white rounded-3xl p-6 md:p-10 shadow-soft-lg border border-slate-200 text-slate-900">
       {/* Industry Tabs */}
@@ -195,7 +215,7 @@ export default function DynamicLeadForm({
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
-            onClick={() => setIndustry('real-estate')}
+            onClick={() => handleIndustrySelect('real-estate')}
             className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
               industry === 'real-estate'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
@@ -207,7 +227,7 @@ export default function DynamicLeadForm({
           </button>
           <button
             type="button"
-            onClick={() => setIndustry('healthcare')}
+            onClick={() => handleIndustrySelect('healthcare')}
             className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
               industry === 'healthcare'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
@@ -219,7 +239,7 @@ export default function DynamicLeadForm({
           </button>
           <button
             type="button"
-            onClick={() => setIndustry('b2b')}
+            onClick={() => handleIndustrySelect('b2b')}
             className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
               industry === 'b2b'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
@@ -474,6 +494,12 @@ export default function DynamicLeadForm({
             className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
           />
         </div>
+
+        {submitError && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+            <span className="font-semibold">{submitError}</span>
+          </div>
+        )}
 
         <button
           type="submit"

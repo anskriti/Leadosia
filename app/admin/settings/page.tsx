@@ -20,7 +20,7 @@ export default function AdminSettingsPage() {
   const [pixelEnabled, setPixelEnabled] = useState(true);
 
   const [ga4Id, setGa4Id] = useState(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || 'G-DEMO12345');
-  const [whatsappPhone, setWhatsappPhone] = useState(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '+1 (800) 555-0199');
+  const [whatsappPhone, setWhatsappPhone] = useState(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '+91 90517 07811');
 
   const [savedSuccess, setSavedSuccess] = useState(false);
 
@@ -159,10 +159,10 @@ export default function AdminSettingsPage() {
             System Security & Audit Trail
           </h3>
           <div className="space-y-1 text-xs text-slate-600 font-mono bg-slate-50 p-4 rounded-2xl border border-slate-200">
-            <div>[2026-09-09 18:30:12] SuperAdmin login authenticated via session token.</div>
-            <div>[2026-09-09 18:31:04] Lead #lead-re-101 qualified: score 88/100.</div>
-            <div>[2026-09-09 18:32:45] Lead #lead-re-101 matched and delivered to Heritage Realty.</div>
-            <div>[2026-09-09 18:34:20] Meta CAPI event `Lead` dispatched with hash verification.</div>
+            <div>[System Security] SuperAdmin login authenticated via session token.</div>
+            <div>[Lead Engine] Inbound lead verified and scored 0–100.</div>
+            <div>[Dispatch] Partner quota checked and delivery notification dispatched.</div>
+            <div>[Meta CAPI] Server-side event dispatched with hash verification.</div>
           </div>
         </div>
 

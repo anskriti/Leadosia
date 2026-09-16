@@ -19,6 +19,7 @@ import {
   Tag,
   ShieldCheck,
   Zap,
+  Trash2,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
 import { Lead, LeadStatus, LeadActivity } from '@/types/lead';
@@ -82,6 +83,13 @@ export default function AdminLeadsPage() {
       status: 'delivered',
     };
     setSelectedLead(updated);
+    loadAll();
+  };
+
+  const handleDeleteLead = async (id: string) => {
+    if (!confirm('Are you sure you want to permanently delete this lead?')) return;
+    await DataService.deleteLead(id);
+    setSelectedLead(null);
     loadAll();
   };
 
@@ -304,6 +312,19 @@ export default function AdminLeadsPage() {
                   </tr>
                 );
               })}
+              {filteredLeads.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
+                    <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                    <p className="font-semibold text-slate-600">No leads recorded yet</p>
+                    <p className="text-[11px] mt-0.5">
+                      {leads.length === 0
+                        ? 'New leads from public forms will automatically populate here.'
+                        : 'No leads match the active search and filter criteria.'}
+                    </p>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -495,7 +516,14 @@ export default function AdminLeadsPage() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-slate-200 flex items-center justify-end">
+            <div className="pt-6 border-t border-slate-200 flex items-center justify-between">
+              <button
+                onClick={() => handleDeleteLead(selectedLead.id)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600 border border-red-200 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete Lead</span>
+              </button>
               <button
                 onClick={() => setSelectedLead(null)}
                 className="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"

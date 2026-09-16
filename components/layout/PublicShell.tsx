@@ -1,0 +1,35 @@
+'use client';
+
+import React from 'react';
+import { usePathname } from 'next/navigation';
+import Header from '@/components/public/Header';
+import Footer from '@/components/public/Footer';
+import WhatsAppWidget from '@/components/public/WhatsAppWidget';
+import BackToTop from '@/components/public/BackToTop';
+import CookieBanner from '@/components/public/CookieBanner';
+import Preloader from '@/components/public/Preloader';
+import PageBackground from '@/components/public/PageBackground';
+
+export default function PublicShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isPortal = pathname?.startsWith('/admin') || pathname?.startsWith('/client');
+
+  if (isPortal) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col relative">
+      <Preloader />
+      <Header />
+      <PageBackground />
+      <main className="flex-grow pt-[72px] relative z-10">
+        {children}
+      </main>
+      <Footer />
+      <WhatsAppWidget />
+      <BackToTop />
+      <CookieBanner />
+    </div>
+  );
+}

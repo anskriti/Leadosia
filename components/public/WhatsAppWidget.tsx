@@ -9,7 +9,7 @@ interface WhatsAppWidgetProps {
 }
 
 export default function WhatsAppWidget({
-  phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '18005550199',
+  phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919051707811',
   defaultMessage = 'Hello leadosia team! I would like to explore your performance marketing and lead acquisition services.',
 }: WhatsAppWidgetProps) {
   const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');

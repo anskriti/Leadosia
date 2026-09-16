@@ -47,8 +47,8 @@ export default function FaqsPage() {
           a: 'Yes! Every client receives access to our Client Opportunity Portal where your team can flag any lead as "Not Relevant", "Duplicate", or "Wrong Requirement" with 1 click. This feedback immediately recalibrates the scoring weights in our intelligence engine.',
         },
         {
-          q: 'What is your policy on fake phone numbers or invalid inquiries?',
-          a: 'We enforce automated mobile format checks, disposable email blocks, and OTP verification where applicable. In the rare event an invalid contact slips through, our Zero-Junk SLA credits your account immediately.',
+          q: 'How do you prevent spam or casual tyre-kickers on forms?',
+          a: 'We enforce automated mobile format checks, disposable email blocks, and multi-step requirement gating on all landing page funnels to ensure inquiries come from genuine buyers.',
         },
       ],
     },

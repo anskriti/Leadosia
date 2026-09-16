@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ShieldCheck,
   TrendingUp,
@@ -17,33 +18,6 @@ export const metadata = {
 };
 
 export default function AboutPage() {
-  const team = [
-    {
-      name: 'Aditya Roy',
-      role: 'Founder & Head of Growth Architecture',
-      bio: 'Former performance director managing $40M+ in cumulative ad spend across high-ticket real estate and tech verticals.',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Rohan Banerjee',
-      role: 'Head of Lead Intelligence & Scoring',
-      bio: 'Data architect specializing in server-side attribution modeling, Meta Conversions API (CAPI), and algorithmic qualification pipelines.',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Dr. Meera Sen',
-      role: 'Healthcare Acquisition Director',
-      bio: 'Clinical practice growth strategist who has scaled multi-location dental, aesthetic, and orthopedic surgery consultation volumes.',
-      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80',
-    },
-    {
-      name: 'Siddharth Varma',
-      role: 'Creative Director & Conversion Copy Lead',
-      bio: 'Direct-response copywriter and video hook producer with over 500+ winning paid video angles crafted.',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80',
-    },
-  ];
-
   const values = [
     {
       title: 'Commercial Outcomes Over Vanity Clicks',
@@ -66,16 +40,32 @@ export default function AboutPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
       {/* Header */}
-      <div className="text-center max-w-3xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          About leadosia
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
-          "Lead Today. Grow Tomorrow."
-        </h1>
-        <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
-          We founded leadosia because the performance marketing industry is broken. Traditional agencies flood sales floors with low-intent, fake-number leads, while blaming your sales reps when deals don't close.
-        </p>
+      <div className="space-y-10">
+        <div className="text-center max-w-3xl mx-auto">
+          <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
+            About leadosia
+          </span>
+          <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
+            "Lead Today. Grow Tomorrow."
+          </h1>
+          <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed font-normal">
+            We founded leadosia because the performance marketing industry is broken. Traditional agencies flood sales floors with low-intent, fake-number leads, while blaming your sales reps when deals don't close.
+          </p>
+        </div>
+
+        {/* Office Meeting Showcase */}
+        <div className="relative max-w-5xl mx-auto overflow-hidden rounded-3xl border border-slate-200 shadow-soft-xl bg-slate-900">
+          <div className="relative aspect-[16/9] w-full">
+            <Image
+              src="/images/about-meeting.jpg"
+              alt="Leadoosia executive team strategizing high-intent growth pipeline and conversion metrics in boardroom"
+              fill
+              priority
+              className="object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 1024px"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Mission & Story */}
@@ -146,40 +136,6 @@ export default function AboutPage() {
                 {val.title}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{val.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Leadership Team Grid */}
-      <div className="space-y-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-1 font-heading">
-            Leadership
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold font-heading text-navy-900">
-            Meet the Growth Architects
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {team.map((member, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-3xl p-6 border border-slate-200 shadow-soft-sm text-center flex flex-col items-center group"
-            >
-              <img
-                src={member.avatar}
-                alt={member.name}
-                className="w-24 h-24 rounded-2xl object-cover mb-4 shadow-md group-hover:scale-105 transition-transform"
-              />
-              <h4 className="font-heading font-bold text-base text-slate-900">
-                {member.name}
-              </h4>
-              <div className="text-xs font-semibold text-blue-600 mt-0.5 mb-2">
-                {member.role}
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">{member.bio}</p>
             </div>
           ))}
         </div>

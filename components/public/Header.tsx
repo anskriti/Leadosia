@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import BrandLogo from './BrandLogo';
 import {
-  TrendingUp,
   ChevronDown,
   Menu,
   X,
@@ -24,6 +23,10 @@ import {
   ArrowRight,
   Sparkles,
   PhoneCall,
+  Phone,
+  Mail,
+  MapPin,
+  Flame,
 } from 'lucide-react';
 import { servicesNavigation, industriesNavigation } from '@/config/navigation';
 
@@ -50,7 +53,7 @@ export default function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 40) {
+      if (window.scrollY > 30) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
@@ -72,27 +75,56 @@ export default function Header() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-soft-md border-b border-slate-200/80 py-2'
-          : 'bg-transparent py-3.5'
+          ? 'bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.08)] pt-3 pb-2'
+          : 'bg-white/85 backdrop-blur-lg border-b border-slate-200/60 shadow-[0_2px_15px_rgba(15,23,42,0.04)] pt-3.5 pb-2.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link href="/" className="flex items-center">
-          <BrandLogo variant="full" size="md" />
-        </Link>
+      {/* Animated Top Flowing Gradient Stream */}
+      <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-blue-600 via-cyan-400 via-indigo-600 to-blue-500 animate-header-gradient" />
 
-        {/* Desktop Navigation Links */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between">
+        {/* Left Section: Brand Logo & Live Engine Status */}
+        <div className="flex items-center gap-4">
+          <Link href="/" className="flex items-center group relative">
+            <div className="absolute -inset-2 bg-gradient-to-r from-blue-500/15 to-cyan-500/15 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            <BrandLogo
+              variant="full"
+              size="md"
+              className="transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          </Link>
+
+          {/* Live Engine Indicator */}
+          <div className="hidden 2xl:flex items-center gap-2 pl-4 border-l border-slate-200/60">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500 tracking-wide uppercase font-heading">
+              Live Pipeline
+            </span>
+          </div>
+        </div>
+
+        {/* Desktop Navigation Links with Animated Micro-Underlines */}
         <nav className="hidden lg:flex items-center gap-1">
+          {/* Home Link */}
           <Link
             href="/"
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
               pathname === '/'
                 ? 'text-blue-600 font-semibold'
-                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
             }`}
           >
-            Home
+            <span>Home</span>
+            <span
+              className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                pathname === '/'
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
+              }`}
+            />
           </Link>
 
           {/* Services Mega Menu Dropdown */}
@@ -103,44 +135,71 @@ export default function Header() {
           >
             <Link
               href="/services"
-              className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
                 isCurrentPage('/services')
                   ? 'text-blue-600 font-semibold'
-                  : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                  : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
               }`}
             >
-              Services
+              <span>Services</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  activeDropdown === 'services' ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${
+                  activeDropdown === 'services' ? 'rotate-180 text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                  isCurrentPage('/services')
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                    : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
                 }`}
               />
             </Link>
 
             {activeDropdown === 'services' && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 w-[780px] bg-white rounded-2xl shadow-soft-lg border border-slate-200/90 p-6 grid grid-cols-3 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
-                {servicesNavigation.map((item) => {
-                  const Icon = item.icon ? iconMap[item.icon] || Target : Target;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="p-3 rounded-xl hover:bg-blue-50/70 border border-transparent hover:border-blue-100 transition-all group flex flex-col justify-start"
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                          <Icon className="w-4 h-4" />
+              <div className="absolute top-full left-0 w-[780px] max-w-[85vw] bg-white/95 backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.14)] border border-blue-100/90 p-6 animate-in fade-in zoom-in-95 slide-in-from-top-3 duration-200">
+                {/* Menu Header Tag */}
+                <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400 font-heading">
+                  <span className="flex items-center gap-1.5 text-blue-600">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Proprietary Performance Capabilities
+                  </span>
+                  <Link
+                    href="/services"
+                    className="text-slate-500 hover:text-blue-600 transition-colors flex items-center gap-1"
+                  >
+                    <span>View All 9 Services</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  {servicesNavigation.map((item) => {
+                    const Icon = item.icon ? iconMap[item.icon] || Target : Target;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="p-3 rounded-2xl hover:bg-gradient-to-br hover:from-blue-50/90 hover:to-indigo-50/50 border border-transparent hover:border-blue-100 hover:shadow-soft-sm transition-all duration-200 group flex flex-col justify-start"
+                      >
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white group-hover:scale-110 transition-all duration-200 shadow-sm">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                              {item.label}
+                            </span>
+                          </div>
+                          <ArrowRight className="w-3 h-3 text-blue-600 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                          {item.label}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </Link>
-                  );
-                })}
+                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed pl-1">
+                          {item.description}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
@@ -153,40 +212,56 @@ export default function Header() {
           >
             <Link
               href="/industries"
-              className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
                 isCurrentPage('/industries')
                   ? 'text-blue-600 font-semibold'
-                  : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                  : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
               }`}
             >
-              Industries
+              <span>Industries</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  activeDropdown === 'industries' ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${
+                  activeDropdown === 'industries' ? 'rotate-180 text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                  isCurrentPage('/industries')
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                    : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
                 }`}
               />
             </Link>
 
             {activeDropdown === 'industries' && (
-              <div className="absolute top-full left-0 w-80 bg-white rounded-2xl shadow-soft-lg border border-slate-200/90 p-3 space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute top-full left-0 w-88 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.14)] border border-blue-100/90 p-4 space-y-2 animate-in fade-in zoom-in-95 slide-in-from-top-3 duration-200">
+                <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 font-heading border-b border-slate-100 pb-2 flex items-center justify-between">
+                  <span>Specialized Verticals</span>
+                  <Link href="/industries" className="text-blue-600 hover:underline">
+                    Hub
+                  </Link>
+                </div>
                 {industriesNavigation.map((ind) => {
                   const Icon = ind.icon ? iconMap[ind.icon] || Building2 : Building2;
                   return (
                     <Link
                       key={ind.href}
                       href={ind.href}
-                      className="p-3 rounded-xl hover:bg-blue-50/70 border border-transparent hover:border-blue-100 transition-all group flex items-start gap-3"
+                      className="p-3 rounded-2xl hover:bg-gradient-to-r hover:from-blue-50/90 hover:to-indigo-50/50 border border-transparent hover:border-blue-100 hover:shadow-soft-sm transition-all duration-200 group flex items-start gap-3.5"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors flex-shrink-0">
-                        <Icon className="w-4 h-4" />
+                      <div className="w-10 h-10 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white group-hover:scale-110 transition-all duration-200 flex-shrink-0 shadow-sm">
+                        <Icon className="w-5 h-5" />
                       </div>
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                          {ind.label}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                            {ind.label}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 text-blue-600 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                        <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
                           {ind.description}
-                        </div>
+                        </p>
                       </div>
                     </Link>
                   );
@@ -198,37 +273,77 @@ export default function Header() {
           {/* Results Link */}
           <Link
             href="/results"
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
               isCurrentPage('/results') || isCurrentPage('/case-studies')
                 ? 'text-blue-600 font-semibold'
-                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
             }`}
           >
-            Results
+            <span>Results</span>
+            <span
+              className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                isCurrentPage('/results') || isCurrentPage('/case-studies')
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
+              }`}
+            />
           </Link>
 
           {/* Process Link */}
           <Link
             href="/process"
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
               isCurrentPage('/process')
                 ? 'text-blue-600 font-semibold'
-                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
             }`}
           >
-            Process
+            <span>Process</span>
+            <span
+              className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                isCurrentPage('/process')
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
+              }`}
+            />
           </Link>
 
           {/* About Link */}
           <Link
             href="/about"
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
               isCurrentPage('/about')
                 ? 'text-blue-600 font-semibold'
-                : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
             }`}
           >
-            About
+            <span>About</span>
+            <span
+              className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                isCurrentPage('/about')
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
+              }`}
+            />
+          </Link>
+
+          {/* Contact Link */}
+          <Link
+            href="/contact"
+            className={`relative px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
+              isCurrentPage('/contact')
+                ? 'text-blue-600 font-semibold'
+                : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
+            }`}
+          >
+            <span>Contact</span>
+            <span
+              className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                isCurrentPage('/contact')
+                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
+              }`}
+            />
           </Link>
 
           {/* Resources Dropdown */}
@@ -238,45 +353,58 @@ export default function Header() {
             onMouseLeave={() => setActiveDropdown(null)}
           >
             <button
-              className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-200 group ${
                 isCurrentPage('/blog') || isCurrentPage('/growth-audit') || isCurrentPage('/resources')
                   ? 'text-blue-600 font-semibold'
-                  : 'text-slate-700 hover:text-blue-600 hover:bg-slate-100/60'
+                  : 'text-slate-700 hover:text-blue-600 hover:bg-blue-50/60'
               }`}
             >
-              Resources
+              <span>Resources</span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
-                  activeDropdown === 'resources' ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                className={`w-3.5 h-3.5 transition-transform duration-300 ease-out ${
+                  activeDropdown === 'resources' ? 'rotate-180 text-blue-600' : 'text-slate-400 group-hover:text-blue-600'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full transition-all duration-300 ${
+                  isCurrentPage('/blog') || isCurrentPage('/growth-audit') || isCurrentPage('/resources')
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 scale-x-100 opacity-100'
+                    : 'bg-gradient-to-r from-blue-600 to-cyan-500 scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-100'
                 }`}
               />
             </button>
 
             {activeDropdown === 'resources' && (
-              <div className="absolute top-full right-0 w-72 bg-white rounded-2xl shadow-soft-lg border border-slate-200/90 p-2.5 space-y-1 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute top-full right-0 w-80 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-[0_20px_60px_-15px_rgba(15,23,42,0.14)] border border-blue-100/90 p-3 space-y-1.5 animate-in fade-in zoom-in-95 slide-in-from-top-3 duration-200">
                 <Link
                   href="/blog"
-                  className="p-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors"
+                  className="p-3 rounded-2xl hover:bg-blue-50/70 flex items-center justify-between text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors group"
                 >
-                  <span>Blog & Insights</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                  <div>
+                    <span className="block font-bold">Blog & Insights</span>
+                    <span className="text-[11px] text-slate-500 font-normal">Customer acquisition essays</span>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
                 </Link>
                 <Link
                   href="/resources/guides"
-                  className="p-2.5 rounded-xl hover:bg-slate-50 flex items-center justify-between text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors"
+                  className="p-3 rounded-2xl hover:bg-blue-50/70 flex items-center justify-between text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors group"
                 >
-                  <span>Playbooks & Guides</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                  <div>
+                    <span className="block font-bold">Playbooks & Guides</span>
+                    <span className="text-[11px] text-slate-500 font-normal">Lead intelligence frameworks</span>
+                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
                 </Link>
                 <Link
                   href="/growth-audit"
-                  className="p-2.5 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 flex items-center justify-between text-xs font-bold text-blue-700 transition-colors"
+                  className="p-3 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-cyan-50 hover:from-blue-100 hover:to-indigo-100 flex items-center justify-between text-xs font-bold text-blue-700 transition-all border border-blue-100/80 shadow-soft-sm group"
                 >
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-blue-600 animate-pulse" />
                     Interactive Growth Audit
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-semibold">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-bold shadow-xs">
                     Free
                   </span>
                 </Link>
@@ -285,40 +413,65 @@ export default function Header() {
           </div>
         </nav>
 
-        {/* Right Action & Portal Links */}
-        <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/client"
-            className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            Client Portal
-          </Link>
-          <Link
-            href="/admin"
-            className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            Admin Room
-          </Link>
+        {/* Right Section: Direct Call & Animated Shimmer CTA */}
+        <div className="hidden lg:flex items-center gap-4">
+          {/* Animated Kolkata Phone Button */}
+          <div className="hidden xl:flex items-center gap-2.5 text-xs font-semibold text-slate-700 py-1.5 px-3 rounded-2xl bg-blue-50/40 border border-blue-100/70 group">
+            <div className="w-7 h-7 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shadow-sm flex-shrink-0">
+              <Phone className="w-3.5 h-3.5 animate-phone-ring group-hover:animate-none" />
+            </div>
+            <div className="flex flex-col text-left">
+              <span className="text-[9px] text-slate-400 font-normal leading-none">Office: Kolkata</span>
+              <a
+                href="tel:+919051707811"
+                className="leading-tight font-bold text-slate-800 hover:text-blue-600 transition-colors"
+                title="Primary Contact Line"
+              >
+                +91 90517 07811
+              </a>
+              <a
+                href="tel:+918250341835"
+                className="text-[10px] font-medium text-slate-500 hover:text-blue-600 transition-colors leading-tight mt-0.5"
+                title="Alternative Contact Line"
+              >
+                Alt: +91 82503 41835
+              </a>
+            </div>
+          </div>
+
+          {/* Lively Shimmering CTA Button */}
           <Link
             href="/book-a-call"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-heading font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 shadow-md hover:shadow-glow-blue transition-all active:scale-95"
+            className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-heading font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:from-navy-800 hover:via-blue-500 hover:to-blue-600 shadow-[0_4px_16px_rgba(30,79,216,0.32)] hover:shadow-[0_8px_25px_rgba(30,79,216,0.48)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200 overflow-hidden group"
           >
-            <PhoneCall className="w-3.5 h-3.5" />
-            Book a Strategy Call
+            {/* Fluid Shimmer Light Sweep Beam */}
+            <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none animate-shimmer-sweep" />
+
+            <PhoneCall className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
+            <span className="relative z-10">Book a Strategy Call</span>
+            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>
 
         {/* Mobile Hamburger Toggle */}
         <div className="flex lg:hidden items-center gap-2">
+          <a
+            href="tel:+919051707811"
+            className="p-2 rounded-xl text-blue-600 hover:bg-blue-50 focus:outline-none"
+            title="Call Kolkata Office: +91 90517 07811"
+          >
+            <Phone className="w-5 h-5 animate-phone-ring" />
+          </a>
           <Link
             href="/book-a-call"
-            className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 shadow-sm"
+            className="relative overflow-hidden px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-navy-900 to-blue-600 shadow-sm"
           >
-            Book Call
+            <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none animate-shimmer-sweep" />
+            <span className="relative z-10">Book Call</span>
           </Link>
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none"
+            className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none transition-colors"
             aria-label="Toggle navigation menu"
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -328,68 +481,124 @@ export default function Header() {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-[65px] bg-white z-40 overflow-y-auto px-6 py-8 flex flex-col justify-between border-t border-slate-200">
+        <div className="lg:hidden fixed inset-0 top-[62px] bg-white/98 backdrop-blur-2xl z-40 overflow-y-auto px-6 py-8 flex flex-col justify-between border-t border-slate-200 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="space-y-6">
-            <div className="flex flex-col space-y-3 font-heading font-semibold text-base text-slate-900">
-              <Link href="/" className="hover:text-blue-600 py-1">
+            <div className="flex flex-col space-y-2.5 font-heading font-semibold text-base text-slate-900">
+              <Link
+                href="/"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname === '/' ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
                 Home
               </Link>
-              <Link href="/services" className="hover:text-blue-600 py-1">
-                Services (All 9)
+              <Link
+                href="/services"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname.startsWith('/services') ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
+                Services (All 9 Capabilities)
               </Link>
-              <Link href="/industries" className="hover:text-blue-600 py-1">
+              <Link
+                href="/industries"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname.startsWith('/industries') ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
                 Industries (Real Estate, Healthcare, B2B)
               </Link>
-              <Link href="/results" className="hover:text-blue-600 py-1">
+              <Link
+                href="/results"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname === '/results' ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
                 Results & Metrics
               </Link>
-              <Link href="/process" className="hover:text-blue-600 py-1">
+              <Link
+                href="/process"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname === '/process' ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
                 Our 6-Step Process
               </Link>
-              <Link href="/about" className="hover:text-blue-600 py-1">
+              <Link
+                href="/about"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname === '/about' ? 'bg-blue-50 text-blue-600' : 'hover:bg-slate-50'
+                }`}
+              >
                 About leadosia
               </Link>
-              <Link href="/growth-audit" className="text-blue-600 font-bold py-1 flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                Interactive Growth Audit
+              <Link
+                href="/contact"
+                className={`py-1.5 px-3 rounded-xl transition-colors ${
+                  pathname === '/contact' ? 'bg-blue-50 text-blue-600 font-bold' : 'hover:bg-slate-50'
+                }`}
+              >
+                Contact Us (Kolkata Office)
               </Link>
-              <Link href="/blog" className="hover:text-blue-600 py-1">
+              <Link
+                href="/growth-audit"
+                className="text-blue-600 font-bold py-2 px-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 flex items-center justify-between border border-blue-100"
+              >
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  Interactive Growth Audit
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white">Free</span>
+              </Link>
+              <Link href="/blog" className="py-1.5 px-3 rounded-xl hover:bg-slate-50">
                 Blog & Insights
               </Link>
-              <Link href="/pricing" className="hover:text-blue-600 py-1">
+              <Link href="/pricing" className="py-1.5 px-3 rounded-xl hover:bg-slate-50">
                 Engagement Models
               </Link>
-              <Link href="/faqs" className="hover:text-blue-600 py-1">
+              <Link href="/faqs" className="py-1.5 px-3 rounded-xl hover:bg-slate-50">
                 FAQs
-              </Link>
-              <Link href="/contact" className="hover:text-blue-600 py-1">
-                Contact Us
-              </Link>
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 grid grid-cols-2 gap-2">
-              <Link
-                href="/client"
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-semibold text-xs text-slate-700"
-              >
-                Client Portal
-              </Link>
-              <Link
-                href="/admin"
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center font-semibold text-xs text-slate-700"
-              >
-                Admin Control Room
               </Link>
             </div>
           </div>
 
-          <div className="pt-6">
+          <div className="pt-6 border-t border-slate-100 space-y-4">
+            <div className="text-xs text-slate-600 space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+              <div className="flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Phone className="w-3.5 h-3.5" />
+                </div>
+                <div className="flex flex-col">
+                  <a href="tel:+919051707811" className="font-bold text-slate-900 hover:text-blue-600">
+                    +91 90517 07811
+                  </a>
+                  <a href="tel:+918250341835" className="text-[11px] font-medium text-slate-500 hover:text-blue-600 mt-0.5">
+                    Alt: +91 82503 41835
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <Mail className="w-3.5 h-3.5" />
+                </div>
+                <a href="mailto:leadosia5@gmail.com" className="text-slate-700 hover:text-blue-600">
+                  leadosia5@gmail.com
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5 text-slate-500">
+                <div className="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <MapPin className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-medium">Office: Kolkata only</span>
+              </div>
+            </div>
             <Link
               href="/book-a-call"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-heading font-semibold text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 shadow-md text-sm"
+              className="relative overflow-hidden w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-heading font-semibold text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 shadow-lg text-sm"
             >
+              <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none animate-shimmer-sweep" />
               <PhoneCall className="w-4 h-4" />
-              Book a Strategy Call
+              <span>Book a Strategy Call</span>
             </Link>
           </div>
         </div>

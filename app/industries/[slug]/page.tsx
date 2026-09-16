@@ -74,29 +74,7 @@ export default function IndustrySubPage({ params }: IndustryPageProps) {
         </div>
       </section>
 
-      {/* 2. RESULTS SNAPSHOT */}
-      <section className="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-sm">
-        <div className="text-center mb-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-slate-400 font-heading">
-            Verified Sector Performance
-          </span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
-          {industry.resultsSnapshot.map((res, idx) => (
-            <div key={idx} className="p-4">
-              <div className="text-3xl sm:text-4xl font-extrabold font-heading text-blue-600">
-                {res.metric}
-              </div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-800 mt-2 font-heading">
-                {res.label}
-              </div>
-              <p className="text-xs text-slate-500 mt-1">{res.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. INDUSTRY CHALLENGES */}
+      {/* 2. INDUSTRY CHALLENGES */}
       <section className="space-y-8">
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-widest text-red-600 block mb-1 font-heading">
@@ -189,31 +167,7 @@ export default function IndustrySubPage({ params }: IndustryPageProps) {
         </div>
       </section>
 
-      {/* 6. TESTIMONIAL */}
-      <section className="bg-white rounded-3xl p-8 md:p-10 border border-slate-200 shadow-soft-sm max-w-3xl mx-auto">
-        <div className="text-blue-600 text-3xl font-serif mb-2">“</div>
-        <p className="text-slate-800 text-sm md:text-base italic leading-relaxed mb-6">
-          {industry.testimonial.quote}
-        </p>
-        <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
-          <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs">
-            {industry.testimonial.clientName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-900">
-              {industry.testimonial.clientName}
-            </div>
-            <div className="text-[11px] text-slate-500">
-              {industry.testimonial.title}, {industry.testimonial.company}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. DYNAMIC INDUSTRY INTAKE */}
+      {/* 5. DYNAMIC INDUSTRY INTAKE */}
       <section id="intake" className="max-w-2xl mx-auto pt-6">
         <div className="text-center mb-6">
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-1 font-heading">

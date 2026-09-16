@@ -6,10 +6,10 @@ export interface BlogPost {
   content: string;
   category: string;
   tags: string[];
-  author: {
-    name: string;
-    role: string;
-    avatar: string;
+  author?: {
+    name?: string;
+    role?: string;
+    avatar?: string;
   };
   featuredImage: string;
   readTime: string;

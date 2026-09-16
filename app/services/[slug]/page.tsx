@@ -157,34 +157,7 @@ export default function ServiceSubPage({ params }: ServicePageProps) {
         </div>
       </section>
 
-      {/* 5. RELEVANT CASE STUDY SNIPPET */}
-      <section className="rounded-3xl bg-navy-950 text-white p-8 md:p-10 border border-navy-800">
-        <div className="max-w-3xl">
-          <span className="text-xs font-bold uppercase tracking-widest text-blue-400 mb-2 block font-heading">
-            Proven Commercial Impact
-          </span>
-          <h3 className="text-2xl font-bold font-heading text-white mb-2">
-            Case Study: {service.caseSnippet.client}
-          </h3>
-          <div className="text-xl font-bold font-heading text-blue-400 mb-3">
-            Result: {service.caseSnippet.result}
-          </div>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            {service.caseSnippet.detail}
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/case-studies"
-              className="inline-flex items-center gap-2 text-xs font-bold text-blue-400 hover:text-blue-300"
-            >
-              <span>Explore full client case study breakdown</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. FAQ ACCORDION */}
+      {/* 5. FAQ ACCORDION */}
       <section className="space-y-6 max-w-3xl mx-auto">
         <div className="text-center">
           <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-1 font-heading">

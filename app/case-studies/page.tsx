@@ -19,13 +19,13 @@ export default function CaseStudiesIndexPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
       <div className="text-center max-w-3xl mx-auto">
         <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          Case Studies & Breakdowns
+          Execution Playbooks & Frameworks
         </span>
         <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
-          How We Scaled Commercial Revenue
+          How We Architect Customer Acquisition
         </h1>
         <p className="mt-3 text-slate-600 text-sm sm:text-base leading-relaxed">
-          Deep dives into real customer acquisition challenges, direct-response creative tests, and closed-loop qualification implementations.
+          In-depth strategic breakdowns of our direct-response creative frameworks, 0–100 qualification scoring logic, and closed-loop acquisition funnels for high-ticket verticals.
         </p>
       </div>
 

@@ -15,19 +15,24 @@ import {
   Instagram,
   ShieldCheck,
 } from 'lucide-react';
+import { DataService } from '@/lib/firebase/firestore';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) return;
     setStatus('loading');
-    setTimeout(() => {
+    try {
+      await DataService.createSubscriber(email, 'Website Footer');
       setStatus('success');
       setEmail('');
-    }, 800);
+    } catch (err) {
+      console.error('Newsletter subscription error', err);
+      setStatus('idle');
+    }
   };
 
   return (
@@ -49,16 +54,25 @@ export default function Footer() {
 
             <div className="space-y-2 text-xs text-slate-400 mb-6">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-blue-400" />
-                <span>Major Operations: Kolkata • Bangalore • San Francisco</span>
+                <MapPin className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <span>Office: Kolkata, West Bengal, India</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <Phone className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
+                <div className="flex flex-col">
+                  <a href="tel:+919051707811" className="hover:text-white transition-colors">
+                    Direct Inquiries: +91 90517 07811
+                  </a>
+                  <a href="tel:+918250341835" className="hover:text-white transition-colors text-slate-400 text-[11px] mt-0.5">
+                    Alternative Line: +91 82503 41835
+                  </a>
+                </div>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-blue-400" />
-                <span>Direct Inquiries: +1 (800) 555-0199</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-blue-400" />
-                <span>Partnerships: growth@leadosia.com</span>
+                <Mail className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <a href="mailto:leadosia5@gmail.com" className="hover:text-white transition-colors">
+                  Email: leadosia5@gmail.com
+                </a>
               </div>
             </div>
 

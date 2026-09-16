@@ -1,22 +1,39 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar as CalendarIcon,
   Clock,
   Globe,
   CheckCircle2,
-  PhoneCall,
   Sparkles,
   ArrowRight,
   ShieldCheck,
+  AlertCircle,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import {
+  APPOINTMENT_TIME_SLOTS,
+  DEFAULT_APPOINTMENT_TIMEZONE,
+  getAvailableBusinessDates,
+  getFirstAvailableSlot,
+  isTimeSlotPassed,
+  formatAppointmentDateLabel,
+  AvailableDateItem,
+} from '@/lib/utils/appointmentValidation';
 
 export default function BookCallWidget() {
-  const [selectedDate, setSelectedDate] = useState<string>('2026-09-15');
-  const [selectedTime, setSelectedTime] = useState<string>('11:00 AM - 11:45 AM');
-  const [timezone, setTimezone] = useState<string>('Asia/Kolkata (IST)');
+  const [availableDates, setAvailableDates] = useState<AvailableDateItem[]>(() => getAvailableBusinessDates());
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const dates = getAvailableBusinessDates();
+    return getFirstAvailableSlot(dates).date;
+  });
+  const [selectedTime, setSelectedTime] = useState<string>(() => {
+    const dates = getAvailableBusinessDates();
+    return getFirstAvailableSlot(dates).timeSlot;
+  });
+  const [timezone, setTimezone] = useState<string>(DEFAULT_APPOINTMENT_TIMEZONE);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -30,28 +47,28 @@ export default function BookCallWidget() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isBooked, setIsBooked] = useState(false);
 
-  // Generate next 7 selectable business dates
-  const availableDates = [
-    { date: '2026-09-14', label: 'Mon, Sep 14' },
-    { date: '2026-09-15', label: 'Tue, Sep 15' },
-    { date: '2026-09-16', label: 'Wed, Sep 16' },
-    { date: '2026-09-17', label: 'Thu, Sep 17' },
-    { date: '2026-09-18', label: 'Fri, Sep 18' },
-    { date: '2026-09-21', label: 'Mon, Sep 21' },
-    { date: '2026-09-22', label: 'Tue, Sep 22' },
-  ];
-
-  const timeSlots = [
-    '10:00 AM - 10:45 AM',
-    '11:00 AM - 11:45 AM',
-    '02:00 PM - 02:45 PM',
-    '03:30 PM - 04:15 PM',
-    '05:00 PM - 05:45 PM',
-  ];
+  // Keep available dates fresh at runtime
+  useEffect(() => {
+    const freshDates = getAvailableBusinessDates();
+    setAvailableDates(freshDates);
+    if (isTimeSlotPassed(selectedDate, selectedTime)) {
+      const valid = getFirstAvailableSlot(freshDates);
+      setSelectedDate(valid.date);
+      setSelectedTime(valid.timeSlot);
+    }
+  }, []);
 
   const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError(null);
+
     if (!name || !email || !phone) return;
+
+    // Runtime validation: verify slot is in the future
+    if (isTimeSlotPassed(selectedDate, selectedTime)) {
+      setValidationError('This time slot has already passed. Please choose a future time.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -67,18 +84,59 @@ export default function BookCallWidget() {
         timeSlot: selectedTime,
         timezone,
         notes,
-        assignedTo: 'Aditya Roy (Senior Growth Partner)',
       });
 
       setIsBooked(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Booking failed', err);
+      setValidationError(
+        err?.message || 'This time slot has already passed. Please choose a future time.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   if (isBooked) {
+    const isPast = isTimeSlotPassed(selectedDate, selectedTime);
+    if (isPast) {
+      return (
+        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-soft-lg border border-amber-200 text-center max-w-2xl mx-auto animate-in fade-in zoom-in-95 duration-300">
+          <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8" />
+          </div>
+          <span className="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-2">
+            Session In Past
+          </span>
+          <h3 className="text-2xl md:text-3xl font-bold font-heading text-slate-900 mb-2">
+            This Time Slot Has Already Passed
+          </h3>
+          <p className="text-slate-600 text-sm max-w-md mx-auto mb-6">
+            The session for{' '}
+            <span className="font-semibold text-slate-900">
+              {formatAppointmentDateLabel(selectedDate, selectedTime)} ({selectedTime})
+            </span>{' '}
+            has already passed and cannot be confirmed as an upcoming session. Please select an upcoming slot.
+          </p>
+
+          <button
+            onClick={() => {
+              setIsBooked(false);
+              const freshDates = getAvailableBusinessDates();
+              setAvailableDates(freshDates);
+              const slot = getFirstAvailableSlot(freshDates);
+              setSelectedDate(slot.date);
+              setSelectedTime(slot.timeSlot);
+              setValidationError(null);
+            }}
+            className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors shadow-sm"
+          >
+            Select a Future Slot →
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div className="bg-white rounded-3xl p-8 md:p-12 shadow-soft-lg border border-emerald-100 text-center max-w-2xl mx-auto animate-in fade-in zoom-in-95 duration-300">
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
@@ -98,7 +156,7 @@ export default function BookCallWidget() {
           <div className="flex items-center gap-2 text-slate-700">
             <CalendarIcon className="w-4 h-4 text-blue-600" />
             <span className="font-semibold">
-              {availableDates.find((d) => d.date === selectedDate)?.label || selectedDate}
+              {formatAppointmentDateLabel(selectedDate, selectedTime)}
             </span>
           </div>
           <div className="flex items-center gap-2 text-slate-700">
@@ -109,14 +167,18 @@ export default function BookCallWidget() {
             <Globe className="w-4 h-4 text-blue-600" />
             <span>Timezone: {timezone}</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-700 pt-2 border-t border-slate-200">
-            <PhoneCall className="w-4 h-4 text-blue-600" />
-            <span>Host: Aditya Roy (Head of Growth Architecture)</span>
-          </div>
         </div>
 
         <button
-          onClick={() => setIsBooked(false)}
+          onClick={() => {
+            setIsBooked(false);
+            const freshDates = getAvailableBusinessDates();
+            setAvailableDates(freshDates);
+            const slot = getFirstAvailableSlot(freshDates);
+            setSelectedDate(slot.date);
+            setSelectedTime(slot.timeSlot);
+            setValidationError(null);
+          }}
           className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
         >
           Book another slot or edit details →
@@ -145,20 +207,36 @@ export default function BookCallWidget() {
             1. Select Session Date
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-            {availableDates.map((item) => (
-              <button
-                key={item.date}
-                type="button"
-                onClick={() => setSelectedDate(item.date)}
-                className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition-all text-center ${
-                  selectedDate === item.date
-                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            {availableDates.map((item) => {
+              const isDisabled = item.isPast || !item.hasAvailableSlots;
+              return (
+                <button
+                  key={item.date}
+                  type="button"
+                  disabled={isDisabled}
+                  onClick={() => {
+                    if (isDisabled) return;
+                    setSelectedDate(item.date);
+                    setValidationError(null);
+                    if (isTimeSlotPassed(item.date, selectedTime)) {
+                      const firstSlot = APPOINTMENT_TIME_SLOTS.find(
+                        (s) => !isTimeSlotPassed(item.date, s)
+                      );
+                      if (firstSlot) setSelectedTime(firstSlot);
+                    }
+                  }}
+                  className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition-all text-center ${
+                    selectedDate === item.date
+                      ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                      : isDisabled
+                      ? 'border-slate-100 text-slate-300 bg-slate-50/60 cursor-not-allowed'
+                      : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className={isDisabled ? 'line-through opacity-60' : ''}>{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -168,24 +246,41 @@ export default function BookCallWidget() {
               2. Select Available Slot
             </label>
             <div className="grid grid-cols-1 gap-2">
-              {timeSlots.map((slot) => (
-                <button
-                  key={slot}
-                  type="button"
-                  onClick={() => setSelectedTime(slot)}
-                  className={`py-2 px-3 rounded-xl border text-xs font-medium text-left transition-all flex items-center justify-between ${
-                    selectedTime === slot
-                      ? 'bg-blue-50 border-blue-600 text-blue-700 font-bold'
-                      : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Clock className="w-3.5 h-3.5 text-blue-500" />
-                    {slot}
-                  </span>
-                  {selectedTime === slot && <CheckCircle2 className="w-4 h-4 text-blue-600" />}
-                </button>
-              ))}
+              {APPOINTMENT_TIME_SLOTS.map((slot) => {
+                const isSlotPassed = isTimeSlotPassed(selectedDate, slot);
+                return (
+                  <button
+                    key={slot}
+                    type="button"
+                    disabled={isSlotPassed}
+                    onClick={() => {
+                      if (isSlotPassed) return;
+                      setSelectedTime(slot);
+                      setValidationError(null);
+                    }}
+                    className={`py-2 px-3 rounded-xl border text-xs font-medium text-left transition-all flex items-center justify-between ${
+                      isSlotPassed
+                        ? 'border-slate-100 bg-slate-50/70 text-slate-300 cursor-not-allowed opacity-60'
+                        : selectedTime === slot
+                        ? 'bg-blue-50 border-blue-600 text-blue-700 font-bold'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Clock className={`w-3.5 h-3.5 ${isSlotPassed ? 'text-slate-300' : 'text-blue-500'}`} />
+                      <span className={isSlotPassed ? 'line-through' : ''}>{slot}</span>
+                      {isSlotPassed && (
+                        <span className="text-[10px] font-normal text-slate-400 italic">
+                          (Passed)
+                        </span>
+                      )}
+                    </span>
+                    {selectedTime === slot && !isSlotPassed && (
+                      <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -325,10 +420,17 @@ export default function BookCallWidget() {
           </div>
         </div>
 
+        {validationError && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-3 animate-in fade-in duration-200">
+            <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+            <span className="font-semibold">{validationError}</span>
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue transition-all flex items-center justify-center gap-2 active:scale-98"
+          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue transition-all flex items-center justify-center gap-2 active:scale-98 disabled:opacity-50"
         >
           {isSubmitting ? (
             'Holding Calendar Slot...'

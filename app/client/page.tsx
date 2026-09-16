@@ -20,12 +20,20 @@ import {
 import { DataService } from '@/lib/firebase/firestore';
 import { Lead, LeadStatus, ClientFeedback } from '@/types/lead';
 import { Client } from '@/types/client';
+import { useClientAuth } from '@/lib/auth/ClientAuthContext';
 
 export default function ClientPortalPage() {
+  const { clientUser, switchClient } = useClientAuth();
   const [clients, setClients] = useState<Client[]>([]);
-  const [selectedClientId, setSelectedClientId] = useState<string>('client-heritage-realty');
+  const [selectedClientId, setSelectedClientId] = useState<string>(clientUser?.id || 'client-heritage-realty');
   const [allLeads, setAllLeads] = useState<Lead[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+
+  useEffect(() => {
+    if (clientUser?.id) {
+      setSelectedClientId(clientUser.id);
+    }
+  }, [clientUser]);
 
   // Feedback widget state
   const [feedbackCategory, setFeedbackCategory] = useState<ClientFeedback['category']>('relevant');
@@ -103,7 +111,9 @@ export default function ClientPortalPage() {
           <select
             value={selectedClientId}
             onChange={(e) => {
-              setSelectedClientId(e.target.value);
+              const newId = e.target.value;
+              setSelectedClientId(newId);
+              switchClient(newId);
               setSelectedLead(null);
             }}
             className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none"

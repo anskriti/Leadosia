@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import BrandLogo from '@/components/public/BrandLogo';
+import { AdminAuthProvider, useAdminAuth, AdminRole } from '@/lib/auth/AdminAuthContext';
 import {
   LayoutDashboard,
   Users,
@@ -20,16 +21,41 @@ import {
   ChevronDown,
   LogOut,
   ExternalLink,
+  ShieldAlert,
+  Lock,
 } from 'lucide-react';
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [role, setRole] = useState<'superAdmin' | 'marketing' | 'sales' | 'seo'>('superAdmin');
+  const router = useRouter();
+  const { adminUser, isAuthenticated, isLoading, logout, switchRole } = useAdminAuth();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+
+  // If on login page, render children directly (no sidebar/header)
+  const isLoginPage = pathname === '/admin/login';
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated && !isLoginPage) {
+      router.replace('/admin/login');
+    }
+  }, [isAuthenticated, isLoading, isLoginPage, router]);
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
+
+  // Loading state while verifying credentials from localStorage
+  if (isLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-[#070D1D] flex flex-col items-center justify-center text-white">
+        <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-4" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 tracking-wider uppercase font-heading">
+          <Lock className="w-3.5 h-3.5 text-blue-400" />
+          <span>Verifying Security Clearance...</span>
+        </div>
+      </div>
+    );
+  }
 
   const navItems = [
     { label: 'Overview', href: '/admin', icon: LayoutDashboard },
@@ -48,6 +74,11 @@ export default function AdminLayout({
     { title: 'Campaign Alert', desc: 'New Town Luxury Residences pacing at 3.8x ROAS', time: '3h ago' },
   ];
 
+  const handleLogout = async () => {
+    await logout();
+    router.replace('/admin/login');
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col antialiased">
       <div className="flex flex-1">
@@ -63,7 +94,7 @@ export default function AdminLayout({
                     Control Room
                   </div>
                   <div className="text-[9px] text-blue-600 font-semibold tracking-wide">
-                    Mission Control
+                    Internal System
                   </div>
                 </div>
               </Link>
@@ -105,15 +136,15 @@ export default function AdminLayout({
             </nav>
           </div>
 
-          {/* Quick Cross-links & Role switcher */}
+          {/* User Profile & Role Switcher & Logout */}
           <div className="p-4 border-t border-slate-100 space-y-3 bg-slate-50/60">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                Active Simulation Role
+                Active Clearance Role
               </label>
               <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as any)}
+                value={adminUser?.role || 'superAdmin'}
+                onChange={(e) => switchRole(e.target.value as AdminRole)}
                 className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 font-medium focus:outline-none"
               >
                 <option value="superAdmin">Super Admin (Full Access)</option>
@@ -123,22 +154,34 @@ export default function AdminLayout({
               </select>
             </div>
 
-            <div className="flex flex-col space-y-1 text-xs">
-              <Link
-                href="/client"
-                className="flex items-center justify-between py-1 text-slate-600 hover:text-blue-600 font-medium"
+            {/* Current Account Details */}
+            <div className="p-2.5 rounded-xl bg-white border border-slate-200/80 flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center flex-shrink-0">
+                  {adminUser?.name?.charAt(0) || 'A'}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-800 truncate">{adminUser?.name}</div>
+                  <div className="text-[10px] text-slate-400 truncate">{adminUser?.email}</div>
+                </div>
+              </div>
+              <button
+                onClick={handleLogout}
+                title="Sign Out"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                aria-label="Sign out"
               >
-                <span>Switch to Client Portal</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="/"
-                className="flex items-center justify-between py-1 text-slate-600 hover:text-blue-600 font-medium"
-              >
-                <span>View Public Website</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
             </div>
+
+            <button
+              onClick={handleLogout}
+              className="w-full py-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-xs font-semibold text-slate-600 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </aside>
 
@@ -192,15 +235,25 @@ export default function AdminLayout({
 
               <div className="h-6 w-px bg-slate-200" />
 
-              {/* User Avatar */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white font-bold text-xs flex items-center justify-center">
-                  AR
+              {/* User Avatar & Logout */}
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+                    {adminUser?.name?.charAt(0) || 'A'}
+                  </div>
+                  <div className="hidden sm:block text-left">
+                    <div className="text-xs font-bold text-slate-900 leading-tight">{adminUser?.name}</div>
+                    <div className="text-[10px] text-slate-400 font-medium capitalize">{adminUser?.roleTitle}</div>
+                  </div>
                 </div>
-                <div className="hidden sm:block text-left">
-                  <div className="text-xs font-bold text-slate-900 leading-tight">Aditya Roy</div>
-                  <div className="text-[10px] text-slate-400 font-medium capitalize">{role}</div>
-                </div>
+
+                <button
+                  onClick={handleLogout}
+                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 text-xs font-medium transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Logout</span>
+                </button>
               </div>
             </div>
           </header>
@@ -210,5 +263,13 @@ export default function AdminLayout({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AdminAuthProvider>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </AdminAuthProvider>
   );
 }

@@ -28,9 +28,9 @@ export default function TermsPage() {
           leadosia provides performance marketing, conversion rate optimization, direct-response creative, and algorithmic lead qualification services. Specific deliverables, payment schedules, and performance incentives are outlined in your signed Statement of Work (SOW).
         </p>
 
-        <h3 className="text-lg font-bold font-heading text-slate-900">2. Zero-Junk SLA Policy</h3>
+        <h3 className="text-lg font-bold font-heading text-slate-900">2. Lead Qualification Standards</h3>
         <p>
-          For clients operating under our pay-per-lead or hybrid performance models, any delivered lead demonstrating an invalid contact number or falling outside mutually agreed qualification parameters can be flagged in the Client Opportunity Portal within 5 business days for replacement credit.
+          For clients operating under performance marketing models, delivered inquiries are generated via targeted direct-response advertising and multi-step intake funnels based on mutually agreed campaign specifications and qualification criteria outlined in your Statement of Work (SOW).
         </p>
 
         <h3 className="text-lg font-bold font-heading text-slate-900">3. Intellectual Property</h3>

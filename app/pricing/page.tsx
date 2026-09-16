@@ -61,8 +61,8 @@ export default function PricingPage() {
       popular: false,
       deliverables: [
         'Full custom lead intake & qualification infrastructure',
-        'Guaranteed zero-junk policy with verified mobile & budget',
-        'Pre-screened site visits or scheduled clinic consultations',
+        'Multi-step qualification forms with budget & timeline screening',
+        'High-intent buyer funnel targeting and direct lead capture',
         'Client Opportunity Portal with 1-click lead feedback',
         'Outcome-based revenue reconciliation at month end',
         'Exclusive geographic vertical territory lock',
@@ -152,14 +152,14 @@ export default function PricingPage() {
         ))}
       </div>
 
-      {/* Trust Guarantee Band */}
+      {/* Qualification Standard Band */}
       <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-sm text-center max-w-3xl mx-auto space-y-3">
-        <ShieldCheck className="w-8 h-8 text-emerald-600 mx-auto" />
+        <ShieldCheck className="w-8 h-8 text-blue-600 mx-auto" />
         <h3 className="text-xl font-bold font-heading text-slate-900">
-          The leadosia Zero-Junk SLA Guarantee
+          The leadosia Qualification Standard
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
-          If any lead delivered to your dashboard has a disconnected phone number or falls outside your agreed minimum qualification criteria, you can flag it with 1 click for instant replacement credit.
+          Every inquiry is captured through custom multi-step funnels with strict parameter validation on budget, location, and requirement before being routed to your CRM.
         </p>
       </div>
     </div>

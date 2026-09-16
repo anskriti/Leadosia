@@ -9,6 +9,7 @@ export interface ServiceData {
   whatsIncluded: { title: string; description: string }[];
   process: { step: number; title: string; description: string }[];
   kpis: { label: string; value: string; desc: string }[];
+  coreMetric: { label: string; value: string };
   caseSnippet: {
     client: string;
     industry: string;
@@ -44,6 +45,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'CAC Reduction', value: '-38%', desc: 'Through server-side tracking and creative testing' },
       { label: 'Attributed Return on Ad Spend', value: '4.2x', desc: 'Verified client average' },
     ],
+    coreMetric: {
+      label: 'Outcome Focus',
+      value: 'ROAS & CAC',
+    },
     caseSnippet: {
       client: 'Marina Bay Realty Group',
       industry: 'Luxury Real Estate',
@@ -81,6 +86,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Cost Per Qualified Lead', value: '-42%', desc: 'Through negative keyword pruning' },
       { label: 'Lead-to-Opportunity Rate', value: '31%', desc: 'Compared to industry standard of 14%' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Conversion Rate',
+    },
     caseSnippet: {
       client: 'Apex Specialty Clinics',
       industry: 'Elective Healthcare',
@@ -117,6 +126,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Click-Through Rate', value: '2.8%', desc: 'Above industry average of 1.1%' },
       { label: 'Monthly Lead Scale', value: '1,500+', desc: 'Consistent volume per high-growth partner' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Qualified Leads',
+    },
     caseSnippet: {
       client: 'Vanguard B2B Software',
       industry: 'Enterprise SaaS',
@@ -153,6 +166,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Lead Gen Form Completion', value: '18.2%', desc: 'Native in-app completion rate' },
       { label: 'Opportunity Pipeline', value: '$2.8M', desc: 'Generated across enterprise B2B clients' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Lead Quality',
+    },
     caseSnippet: {
       client: 'CloudSync Enterprise',
       industry: 'B2B Cloud Security',
@@ -189,6 +206,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Post-View Conversions', value: '+35%', desc: 'Lift in organic and direct brand searches' },
       { label: 'Cost Per Video View', value: '$0.03', desc: 'Highly cost-effective brand immersion' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'View-to-Conversion',
+    },
     caseSnippet: {
       client: 'Nirvana Wellness Resorts',
       industry: 'Hospitality & Real Estate',
@@ -225,6 +246,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Hold Rate', value: '22%', desc: 'Users watching past the midway point' },
       { label: 'Click-Through Rate Lift', value: '+65%', desc: 'Compared to generic agency creative' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Creative Conversion Rate',
+    },
     caseSnippet: {
       client: 'Zenith Orthopedic Care',
       industry: 'Specialized Healthcare',
@@ -261,6 +286,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Page Load Speed', value: '< 0.8s', desc: 'Optimized for high mobile Core Web Vitals' },
       { label: 'Form Completion Rate', value: '14.8%', desc: 'On multi-step qualification flows' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Conversion Rate',
+    },
     caseSnippet: {
       client: 'Kolkata Prime Properties',
       industry: 'Real Estate Developer',
@@ -293,10 +322,14 @@ export const servicesData: Record<string, ServiceData> = {
       { step: 4, title: 'Warm Routing & Hand-off', description: 'Delivering enriched lead cards with verified contact data and score explanations.' },
     ],
     kpis: [
-      { label: 'Lead Contact Rate', value: '88%', desc: 'Prospects reached within 1 hour' },
-      { label: 'Zero-Junk Guarantee', value: '< 2%', desc: 'Invalid phone or email rate' },
-      { label: 'Average Intent Score', value: '84/100', desc: 'Across delivered client opportunities' },
+      { label: 'Speed to Lead', value: '< 60s', desc: 'Instant automated lead routing' },
+      { label: 'Form Qualification', value: 'Multi-Step', desc: 'Budget & requirement screening' },
+      { label: 'Average Intent Score', value: '84/100', desc: 'Across qualified client opportunities' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Lead Quality Score',
+    },
     caseSnippet: {
       client: 'Greenfield Industrial Park',
       industry: 'Commercial Real Estate',
@@ -333,6 +366,10 @@ export const servicesData: Record<string, ServiceData> = {
       { label: 'Appointment Show-Up Rate', value: '86%', desc: 'Achieved through automated WhatsApp/SMS reminders' },
       { label: 'Pipeline Leakage', value: '0%', desc: 'Every prospect tracked through closed outcome' },
     ],
+    coreMetric: {
+      label: 'Core Metric',
+      value: 'Lead Response Time',
+    },
     caseSnippet: {
       client: 'Aura Aesthetic Institute',
       industry: 'Medical Aesthetics',

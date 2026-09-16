@@ -64,7 +64,7 @@ export default function AdminSeoSuitePage() {
     setIsGeneratingAi(true);
     setTimeout(() => {
       setAiSuggestions([
-        `High-Intent ${activePage.focusKeyword.toUpperCase()} | 3.4x Verified ROAS — leadosia`,
+        `High-Intent ${activePage.focusKeyword.toUpperCase()} | Targeted Pipeline Growth — leadosia`,
         `Scale Pipeline with ${activePage.focusKeyword} | 0–100 Scoring Engine`,
         `Predictable Customer Acquisition: ${activePage.focusKeyword} Sprints`,
       ]);

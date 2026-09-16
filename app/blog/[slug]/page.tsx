@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
-import { initialBlogPosts } from '@/lib/firebase/initialData';
+import { DataService } from '@/lib/firebase/firestore';
 
 interface BlogPostPageProps {
   params: {
@@ -19,25 +19,27 @@ interface BlogPostPageProps {
   };
 }
 
-export function generateStaticParams() {
-  return initialBlogPosts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const posts = await DataService.getBlogPosts(false);
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: BlogPostPageProps) {
-  const post = initialBlogPosts.find((p) => p.slug === params.slug);
+export async function generateMetadata({ params }: BlogPostPageProps) {
+  const post = await DataService.getBlogPostBySlug(params.slug, false);
   if (!post) return { title: 'Post Not Found | leadosia' };
 
   return {
-    title: post.seo.metaTitle,
-    description: post.seo.metaDescription,
+    title: post.seo?.metaTitle || post.title,
+    description: post.seo?.metaDescription || post.excerpt,
   };
 }
 
-export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
-  const post = initialBlogPosts.find((p) => p.slug === params.slug);
+export default async function BlogPostDetailPage({ params }: BlogPostPageProps) {
+  const post = await DataService.getBlogPostBySlug(params.slug, false);
   if (!post) notFound();
 
-  const relatedPosts = initialBlogPosts.filter((p) => p.slug !== post.slug);
+  const allPosts = await DataService.getBlogPosts(false);
+  const relatedPosts = allPosts.filter((p) => p.slug !== post.slug);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-12">
@@ -62,17 +64,23 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
         </h1>
 
         <div className="flex flex-wrap items-center justify-between gap-4 py-3 border-y border-slate-200 text-xs text-slate-500">
-          <div className="flex items-center gap-3">
-            <img
-              src={post.author.avatar}
-              alt={post.author.name}
-              className="w-10 h-10 rounded-full object-cover shadow-sm"
-            />
-            <div>
-              <div className="font-bold text-slate-900">{post.author.name}</div>
-              <div className="text-slate-400">{post.author.role}</div>
+          {post.author?.name ? (
+            <div className="flex items-center gap-3">
+              {post.author.avatar && (
+                <img
+                  src={post.author.avatar}
+                  alt={post.author.name}
+                  className="w-10 h-10 rounded-full object-cover shadow-sm"
+                />
+              )}
+              <div>
+                <div className="font-bold text-slate-900">{post.author.name}</div>
+                {post.author.role && <div className="text-slate-400">{post.author.role}</div>}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div />
+          )}
 
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">

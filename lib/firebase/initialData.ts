@@ -501,11 +501,6 @@ This informs Google and Meta to target users who actually buy, lowering your rea
     `,
     category: 'Strategy & Unit Economics',
     tags: ['Performance Marketing', 'Lead Scoring', 'CPL vs CAC', 'Meta CAPI'],
-    author: {
-      name: 'Aditya Roy',
-      role: 'Head of Growth Architecture',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    },
     featuredImage: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
     readTime: '6 min read',
     status: 'published',

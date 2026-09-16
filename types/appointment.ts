@@ -12,7 +12,7 @@ export interface Appointment {
   timeSlot: string;
   timezone: string;
   status: 'upcoming' | 'completed' | 'rescheduled' | 'no-show' | 'cancelled';
-  assignedTo: string;
+  assignedTo?: string;
   createdAt: string;
 }
 

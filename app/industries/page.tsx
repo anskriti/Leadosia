@@ -69,7 +69,7 @@ export default function IndustriesHubPage() {
 
             <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
               <div className="text-xs text-slate-500">
-                Attributed: <span className="font-bold text-blue-700">{industry.resultsSnapshot[0].metric}</span>
+                Focus: <span className="font-bold text-blue-700">Pre-Qualified Pipeline</span>
               </div>
               <Link
                 href={`/industries/${industry.slug}`}

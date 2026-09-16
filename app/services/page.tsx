@@ -86,7 +86,7 @@ export default function ServicesHubPage() {
 
               <div className="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between">
                 <div className="text-xs text-slate-500">
-                  Expected Impact: <span className="font-bold text-blue-700">{service.kpis[0].value}</span>
+                  {service.coreMetric.label}: <span className="font-bold text-blue-700">{service.coreMetric.value}</span>
                 </div>
                 <Link
                   href={`/services/${service.slug}`}

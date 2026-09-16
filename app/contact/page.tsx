@@ -31,6 +31,7 @@ export default function ContactPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const toggleService = (srv: string) => {
     setSelectedServices((prev) =>
@@ -43,6 +44,8 @@ export default function ContactPage() {
     if (!contactName || !email || !phone) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
+
     try {
       await DataService.createLead({
         name: contactName,
@@ -65,8 +68,9 @@ export default function ContactPage() {
       });
 
       setIsSuccess(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Contact submission error', err);
+      setSubmitError(err?.message || 'Submission failed. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -101,8 +105,42 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="font-bold text-slate-900">Phone / WhatsApp</div>
-                  <div className="text-slate-600 mt-0.5">+1 (800) 555-0199 / +91 98300 11223</div>
-                  <div className="text-[11px] text-slate-400">Monday–Friday, 9am–7pm IST</div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <a
+                      href="tel:+919051707811"
+                      className="text-slate-900 font-semibold hover:text-blue-600 transition-colors"
+                    >
+                      +91 90517 07811
+                    </a>
+                    <span className="text-slate-300">•</span>
+                    <a
+                      href="https://wa.me/919051707811"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 font-medium hover:underline text-xs"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] text-slate-500 font-medium">Alternative:</span>
+                    <a
+                      href="tel:+918250341835"
+                      className="text-slate-800 font-medium hover:text-blue-600 transition-colors text-xs"
+                    >
+                      +91 82503 41835
+                    </a>
+                    <span className="text-slate-300">•</span>
+                    <a
+                      href="https://wa.me/918250341835"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 font-medium hover:underline text-xs"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-1">Monday–Saturday, 9am–7pm IST</div>
                 </div>
               </div>
 
@@ -112,8 +150,15 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="font-bold text-slate-900">Email Inquiries</div>
-                  <div className="text-slate-600 mt-0.5">growth@leadosia.com</div>
-                  <div className="text-[11px] text-slate-400">Response within 2 hours guaranteed</div>
+                  <div className="mt-0.5">
+                    <a
+                      href="mailto:leadosia5@gmail.com"
+                      className="text-slate-900 font-semibold hover:text-blue-600 transition-colors"
+                    >
+                      leadosia5@gmail.com
+                    </a>
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Response within 2 hours guaranteed</div>
                 </div>
               </div>
 
@@ -122,10 +167,11 @@ export default function ContactPage() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="font-bold text-slate-900">Headquarters</div>
-                  <div className="text-slate-600 mt-0.5">
-                    Kolkata Tech Hub • Bangalore • San Francisco
+                  <div className="font-bold text-slate-900">Office Location</div>
+                  <div className="text-slate-900 font-semibold mt-0.5">
+                    Kolkata, West Bengal, India
                   </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Headquarters & Operating Hub</div>
                 </div>
               </div>
             </div>
@@ -332,6 +378,12 @@ export default function ContactPage() {
                     className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:border-blue-500"
                   />
                 </div>
+
+                {submitError && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+                    <span className="font-semibold">{submitError}</span>
+                  </div>
+                )}
 
                 <button
                   type="submit"

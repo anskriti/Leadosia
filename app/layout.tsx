@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter, Sora } from 'next/font/google';
 import './globals.css';
-import Header from '@/components/public/Header';
-import Footer from '@/components/public/Footer';
-import WhatsAppWidget from '@/components/public/WhatsAppWidget';
-import BackToTop from '@/components/public/BackToTop';
-import CookieBanner from '@/components/public/CookieBanner';
-import Preloader from '@/components/public/Preloader';
+import PublicShell from '@/components/layout/PublicShell';
+import { AuthProvider } from '@/lib/auth/AuthContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -70,14 +66,10 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
-      <body className="font-sans antialiased bg-brand-bg text-brand-ink selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
-        <Preloader />
-        <Header />
-        <main className="flex-grow pt-[72px]">{children}</main>
-        <Footer />
-        <WhatsAppWidget />
-        <BackToTop />
-        <CookieBanner />
+      <body className="font-sans antialiased text-brand-ink selection:bg-blue-600 selection:text-white min-h-screen flex flex-col">
+        <AuthProvider>
+          <PublicShell>{children}</PublicShell>
+        </AuthProvider>
       </body>
     </html>
   );

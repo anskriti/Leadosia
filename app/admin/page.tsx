@@ -24,51 +24,32 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar,
 } from 'recharts';
 import { DataService } from '@/lib/firebase/firestore';
 import { Lead } from '@/types/lead';
 import { Client } from '@/types/client';
 import { Campaign } from '@/types/campaign';
-
-const leadTrendData = [
-  { day: 'Mon', totalLeads: 24, qualified: 18, delivered: 15 },
-  { day: 'Tue', totalLeads: 32, qualified: 26, delivered: 22 },
-  { day: 'Wed', totalLeads: 28, qualified: 22, delivered: 20 },
-  { day: 'Thu', totalLeads: 41, qualified: 34, delivered: 29 },
-  { day: 'Fri', totalLeads: 48, qualified: 40, delivered: 36 },
-  { day: 'Sat', totalLeads: 36, qualified: 29, delivered: 25 },
-  { day: 'Sun', totalLeads: 29, qualified: 23, delivered: 21 },
-];
-
-const funnelData = [
-  { stage: 'Ad Impressions', count: 485000, pct: '100%' },
-  { stage: 'Funnels Clicks', count: 14200, pct: '2.9%' },
-  { stage: 'Form Starts', count: 3100, pct: '21.8%' },
-  { stage: 'Leads Created', count: 1840, pct: '59.3%' },
-  { stage: 'Qualified (60+ Score)', count: 1420, pct: '77.1%' },
-  { stage: 'Delivered to Clients', count: 1180, pct: '83.1%' },
-  { stage: 'Appointments Booked', count: 412, pct: '34.9%' },
-  { stage: 'Closed Revenue Deals', count: 96, pct: '23.3%' },
-];
+import { Appointment } from '@/types/appointment';
 
 export default function AdminOverviewPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
-      const [leadsData, clientsData, campaignsData] = await Promise.all([
+      const [leadsData, clientsData, campaignsData, appointmentsData] = await Promise.all([
         DataService.getLeads(),
         DataService.getClients(),
         DataService.getCampaigns(),
+        DataService.getAppointments(),
       ]);
       setLeads(leadsData);
       setClients(clientsData);
       setCampaigns(campaignsData);
+      setAppointments(appointmentsData);
       setLoading(false);
     }
     loadData();
@@ -77,7 +58,92 @@ export default function AdminOverviewPage() {
   const totalLeadsCount = leads.length;
   const qualifiedCount = leads.filter((l) => l.score >= 60).length;
   const highIntentCount = leads.filter((l) => l.score >= 80).length;
-  const deliveredCount = leads.filter((l) => l.status === 'delivered' || l.status === 'appointment' || l.status === 'converted').length;
+  const unassignedCount = leads.filter((l) => !l.assignedClientId).length;
+  const unassignedHighIntentCount = leads.filter((l) => l.score >= 80 && !l.assignedClientId).length;
+
+  // Last 7 days dynamic calculation
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const leadsLast7Days = leads.filter((l) => {
+    if (!l.createdAt) return false;
+    return new Date(l.createdAt) >= sevenDaysAgo;
+  });
+
+  // Top Location calculation
+  const locationCounts: Record<string, number> = {};
+  leads.forEach((l) => {
+    if (l.location && l.location !== 'Not specified') {
+      locationCounts[l.location] = (locationCounts[l.location] || 0) + 1;
+    }
+  });
+  const topLocationEntry = Object.entries(locationCounts).sort((a, b) => b[1] - a[1])[0];
+  const topLocation = topLocationEntry ? topLocationEntry[0] : 'No lead data yet';
+
+  // Top Campaign calculation
+  const topCampaign =
+    campaigns.length > 0
+      ? [...campaigns].sort((a, b) => (b.leadsGenerated || 0) - (a.leadsGenerated || 0))[0]
+      : null;
+
+  // Capacity calculation
+  const totalMonthlyCapacity = clients.reduce((sum, c) => sum + (c.monthlyCapacity || 0), 0);
+  const openCapacityClients = clients.filter((c) => (c.leadsDeliveredCount || 0) < (c.monthlyCapacity || 0));
+
+  // Dynamic 7-day pacing trend chart data
+  const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const today = new Date();
+  const trendData = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(today.getDate() - i);
+    const dayStr = d.toISOString().split('T')[0];
+    const dayName = daysOfWeek[d.getDay()];
+
+    const dayLeads = leads.filter((l) => l.createdAt && l.createdAt.startsWith(dayStr));
+    trendData.push({
+      day: dayName,
+      totalLeads: dayLeads.length,
+      qualified: dayLeads.filter((l) => l.score >= 60).length,
+      delivered: dayLeads.filter((l) => ['delivered', 'appointment', 'converted'].includes(l.status)).length,
+    });
+  }
+
+  // Dynamic Funnel calculations from real records
+  const totalImpressions = campaigns.reduce((sum, c) => sum + (c.impressions || 0), 0);
+  const totalClicks = campaigns.reduce((sum, c) => sum + (c.clicks || 0), 0);
+  const deliveredCount = leads.filter((l) => ['delivered', 'appointment', 'converted'].includes(l.status)).length;
+  const convertedDealsCount = leads.filter((l) => l.status === 'converted').length;
+  const appointmentsCount = appointments.length;
+
+  const funnelSteps = [
+    { stage: 'Ad Impressions', count: totalImpressions, pct: totalImpressions > 0 ? '100%' : 'No data yet' },
+    {
+      stage: 'Funnel Clicks',
+      count: totalClicks,
+      pct: totalImpressions > 0 ? `${((totalClicks / totalImpressions) * 100).toFixed(1)}%` : 'No data yet',
+    },
+    { stage: 'Leads Created', count: totalLeadsCount, pct: totalClicks > 0 ? `${((totalLeadsCount / totalClicks) * 100).toFixed(1)}%` : totalLeadsCount > 0 ? '100%' : 'No data yet' },
+    {
+      stage: 'Qualified (60+ Score)',
+      count: qualifiedCount,
+      pct: totalLeadsCount > 0 ? `${((qualifiedCount / totalLeadsCount) * 100).toFixed(1)}%` : 'No data yet',
+    },
+    {
+      stage: 'Delivered to Clients',
+      count: deliveredCount,
+      pct: qualifiedCount > 0 ? `${((deliveredCount / qualifiedCount) * 100).toFixed(1)}%` : 'No data yet',
+    },
+    {
+      stage: 'Appointments Booked',
+      count: appointmentsCount,
+      pct: totalLeadsCount > 0 ? `${((appointmentsCount / totalLeadsCount) * 100).toFixed(1)}%` : appointmentsCount > 0 ? '100%' : 'No data yet',
+    },
+    {
+      stage: 'Closed Deals',
+      count: convertedDealsCount,
+      pct: deliveredCount > 0 ? `${((convertedDealsCount / deliveredCount) * 100).toFixed(1)}%` : convertedDealsCount > 0 ? '100%' : 'No data yet',
+    },
+  ];
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -113,10 +179,10 @@ export default function AdminOverviewPage() {
             What Happened?
           </div>
           <div className="text-xl font-bold font-heading text-slate-900 mt-1">
-            +247 Leads
+            +{leadsLast7Days.length} Leads
           </div>
           <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">
-            +18% vs last 7 days
+            Last 7 days intake
           </p>
         </div>
 
@@ -124,8 +190,8 @@ export default function AdminOverviewPage() {
           <div className="text-[11px] font-bold uppercase text-slate-400 font-heading">
             Where?
           </div>
-          <div className="text-xl font-bold font-heading text-slate-900 mt-1">
-            New Town (RE)
+          <div className="text-xl font-bold font-heading text-slate-900 mt-1 truncate" title={topLocation}>
+            {topLocation}
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
             Top catchment volume
@@ -136,11 +202,13 @@ export default function AdminOverviewPage() {
           <div className="text-[11px] font-bold uppercase text-slate-400 font-heading">
             Why?
           </div>
-          <div className="text-xl font-bold font-heading text-blue-600 mt-1">
-            4K Drone Reels
+          <div className="text-xl font-bold font-heading text-blue-600 mt-1 truncate" title={topCampaign?.name || 'Campaign Pacing'}>
+            {topCampaign ? topCampaign.name : 'No campaigns yet'}
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Hook CTR reached 3.8%
+            {topCampaign && topCampaign.impressions > 0
+              ? `${((topCampaign.clicks / topCampaign.impressions) * 100).toFixed(1)}% CTR`
+              : 'Performance campaign attribution'}
           </p>
         </div>
 
@@ -149,10 +217,10 @@ export default function AdminOverviewPage() {
             Needs Attention?
           </div>
           <div className="text-xl font-bold font-heading text-amber-600 mt-1">
-            3 Unassigned
+            {unassignedCount} Unassigned
           </div>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Score &gt; 80 awaiting match
+            {unassignedHighIntentCount} high-intent (80+) awaiting client
           </p>
         </div>
 
@@ -160,11 +228,15 @@ export default function AdminOverviewPage() {
           <div className="text-[11px] font-bold uppercase text-slate-400 font-heading">
             What Next?
           </div>
-          <div className="text-xl font-bold font-heading text-slate-900 mt-1">
-            Client Delivery
+          <div className="text-xl font-bold font-heading text-slate-900 mt-1 truncate">
+            {openCapacityClients.length > 0 ? 'Client Delivery' : clients.length > 0 ? 'Capacity Full' : 'Onboard Clients'}
           </div>
-          <p className="text-[11px] text-blue-600 font-semibold mt-0.5">
-            Heritage Realty slots open
+          <p className="text-[11px] text-blue-600 font-semibold mt-0.5 truncate">
+            {openCapacityClients.length > 0
+              ? `${openCapacityClients[0].companyName} slots open`
+              : clients.length > 0
+              ? 'All partner quotas filled'
+              : 'Add partner clients'}
           </p>
         </div>
       </div>
@@ -194,10 +266,10 @@ export default function AdminOverviewPage() {
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold font-heading text-emerald-600 mt-2">
-            {totalLeadsCount > 0 ? Math.round((qualifiedCount / totalLeadsCount) * 100) : 85}%
+            {totalLeadsCount > 0 ? Math.round((qualifiedCount / totalLeadsCount) * 100) : 0}%
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            Scored 60+ on criteria
+            {qualifiedCount} scored 60+ on criteria
           </div>
         </div>
 
@@ -212,7 +284,7 @@ export default function AdminOverviewPage() {
             {clients.length}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            180 monthly capacity target
+            {totalMonthlyCapacity > 0 ? `${totalMonthlyCapacity} monthly quota target` : 'No partner quota configured'}
           </div>
         </div>
 
@@ -223,11 +295,11 @@ export default function AdminOverviewPage() {
             </span>
             <TrendingUp className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold font-heading text-purple-600 mt-2">
-            3.6x
+          <div className="text-xl sm:text-2xl font-extrabold font-heading text-slate-700 mt-2">
+            No data yet
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            Closed revenue attribution
+            Requires closed revenue postbacks
           </div>
         </div>
       </div>
@@ -252,7 +324,7 @@ export default function AdminOverviewPage() {
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={leadTrendData}>
+              <AreaChart data={trendData}>
                 <defs>
                   <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#1E4FD8" stopOpacity={0.3} />
@@ -265,7 +337,7 @@ export default function AdminOverviewPage() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                 <XAxis dataKey="day" stroke="#94A3B8" fontSize={11} />
-                <YAxis stroke="#94A3B8" fontSize={11} />
+                <YAxis stroke="#94A3B8" fontSize={11} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#0A1B3D',
@@ -308,7 +380,7 @@ export default function AdminOverviewPage() {
           </p>
 
           <div className="space-y-2.5">
-            {funnelData.slice(1).map((step, idx) => (
+            {funnelSteps.map((step, idx) => (
               <div key={idx} className="flex items-center justify-between text-xs">
                 <span className="text-slate-600 truncate max-w-[150px]">{step.stage}</span>
                 <div className="flex items-center gap-2 font-mono">
@@ -340,52 +412,59 @@ export default function AdminOverviewPage() {
           </Link>
         </div>
 
-        <div className="divide-y divide-slate-100">
-          {leads.slice(0, 3).map((lead) => (
-            <div
-              key={lead.id}
-              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center">
-                  {lead.score}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span>{lead.name}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase font-semibold">
-                      {lead.industry}
-                    </span>
+        {leads.length === 0 ? (
+          <div className="py-8 text-center text-xs text-slate-400">
+            No incoming leads yet. Once leads are submitted, high-intent opportunities will appear here for priority action.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {leads.slice(0, 3).map((lead) => (
+              <div
+                key={lead.id}
+                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center">
+                    {lead.score}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Budget: {lead.budget || 'Not stated'} • Location: {lead.location}
+                  <div>
+                    <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                      <span>{lead.name}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase font-semibold">
+                        {lead.industry}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      Budget: {lead.budget || 'Not stated'} • Location: {lead.location}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex items-center gap-3">
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                    lead.status === 'delivered'
-                      ? 'bg-blue-50 text-blue-700'
-                      : lead.status === 'appointment'
-                      ? 'bg-purple-50 text-purple-700'
-                      : 'bg-emerald-50 text-emerald-700'
-                  }`}
-                >
-                  {lead.status}
-                </span>
-                <Link
-                  href="/admin/leads"
-                  className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-semibold transition-colors"
-                >
-                  Inspect & Match
-                </Link>
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                      lead.status === 'delivered'
+                        ? 'bg-blue-50 text-blue-700'
+                        : lead.status === 'appointment'
+                        ? 'bg-purple-50 text-purple-700'
+                        : 'bg-emerald-50 text-emerald-700'
+                    }`}
+                  >
+                    {lead.status}
+                  </span>
+                  <Link
+                    href="/admin/leads"
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-semibold transition-colors"
+                  >
+                    Inspect & Match
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
 }
+

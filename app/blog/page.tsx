@@ -1,17 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Clock, ArrowRight, BookOpen, Tag } from 'lucide-react';
-import { initialBlogPosts } from '@/lib/firebase/initialData';
+import { DataService } from '@/lib/firebase/firestore';
+import { BlogPost } from '@/types/cms';
 
 export default function BlogIndexPage() {
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = ['All', 'Strategy & Unit Economics', 'Real Estate Growth'];
+  useEffect(() => {
+    async function load() {
+      setIsLoading(true);
+      try {
+        const data = await DataService.getBlogPosts(false);
+        setPosts(data);
+      } catch (err) {
+        console.error('Failed to load blog posts:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    load();
+  }, []);
 
-  const filteredPosts = initialBlogPosts.filter((post) => {
+  const categories = ['All', ...Array.from(new Set(posts.map((p) => p.category).filter(Boolean)))];
+
+  const filteredPosts = posts.filter((post) => {
     const matchesSearch =
       post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
@@ -65,7 +83,27 @@ export default function BlogIndexPage() {
       </div>
 
       {/* Blog Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+      {isLoading ? (
+        <div className="py-24 text-center">
+          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs text-slate-500">Loading articles...</p>
+        </div>
+      ) : filteredPosts.length === 0 ? (
+        <div className="py-20 text-center bg-white rounded-3xl border border-slate-200 shadow-soft-sm max-w-2xl mx-auto p-8">
+          <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <BookOpen className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-bold text-slate-900 mb-1">
+            {posts.length === 0 ? 'No articles published yet' : 'No matching articles found'}
+          </h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            {posts.length === 0
+              ? 'Check back soon for tactical acquisition essays, unit economics breakdowns, and industry benchmarks.'
+              : 'Try clearing your search query or selecting another topic category.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
         {filteredPosts.map((post) => (
           <article
             key={post.id}
@@ -113,16 +151,22 @@ export default function BlogIndexPage() {
             </div>
 
             <div className="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <img
-                  src={post.author.avatar}
-                  alt={post.author.name}
-                  className="w-7 h-7 rounded-full object-cover"
-                />
-                <span className="text-xs font-semibold text-slate-700">
-                  {post.author.name}
-                </span>
-              </div>
+              {post.author?.name ? (
+                <div className="flex items-center gap-2.5">
+                  {post.author.avatar && (
+                    <img
+                      src={post.author.avatar}
+                      alt={post.author.name}
+                      className="w-7 h-7 rounded-full object-cover"
+                    />
+                  )}
+                  <span className="text-xs font-semibold text-slate-700">
+                    {post.author.name}
+                  </span>
+                </div>
+              ) : (
+                <div />
+              )}
               <Link
                 href={`/blog/${post.slug}`}
                 className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 group-hover:translate-x-1 transition-all"
@@ -134,6 +178,7 @@ export default function BlogIndexPage() {
           </article>
         ))}
       </div>
+      )}
     </div>
   );
 }

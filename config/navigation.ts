@@ -58,7 +58,7 @@ export const servicesNavigation: NavItem[] = [
   {
     label: 'Lead Generation & Qualification',
     href: '/services/lead-generation',
-    description: '0–100 algorithmic intent scoring and verified phone/email customer pre-screening.',
+    description: '0–100 algorithmic intent scoring and multi-step customer requirement screening.',
     icon: 'CheckCircle',
   },
   {
