@@ -190,7 +190,7 @@ export default function HeroSlider({
           <button
             onClick={handlePrev}
             aria-label="Previous Slide"
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-sm backdrop-blur-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-slate-200/80 opacity-0 group-hover:opacity-100 sm:opacity-75 sm:group-hover:opacity-100"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm backdrop-blur-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-slate-200/80 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
           >
             <ChevronLeft className="w-4 h-4 text-slate-700" />
           </button>
@@ -199,7 +199,7 @@ export default function HeroSlider({
           <button
             onClick={handleNext}
             aria-label="Next Slide"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-sm backdrop-blur-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-slate-200/80 opacity-0 group-hover:opacity-100 sm:opacity-75 sm:group-hover:opacity-100"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm backdrop-blur-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 border border-slate-200/80 opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
           >
             <ChevronRight className="w-4 h-4 text-slate-700" />
           </button>

@@ -23,7 +23,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       <Preloader />
       <Header />
       <PageBackground />
-      <main className="flex-grow pt-[72px] relative z-10">
+      <main className="flex-grow pt-16 sm:pt-[70px] lg:pt-[76px] relative z-10">
         {children}
       </main>
       <Footer />

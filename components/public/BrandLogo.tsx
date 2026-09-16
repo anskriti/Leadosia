@@ -88,7 +88,7 @@ export default function BrandLogo({
         alt="Leadoosia - Lead Today. Grow Tomorrow."
         width={stackedW}
         height={stackedH}
-        className="object-contain"
+        className="object-contain max-h-[46px] sm:max-h-[58px] lg:max-h-[70px] w-auto"
         priority
       />
     </div>

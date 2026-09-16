@@ -24,12 +24,15 @@ html {
   color-scheme: light;
   background-color: #FAFAF8;
   color: #0F1729;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-inter);
   background-color: #FAFAF8;
   color: #0F1729;
+  max-width: 100%;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

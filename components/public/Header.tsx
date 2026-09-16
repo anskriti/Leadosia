@@ -69,22 +69,47 @@ export default function Header() {
     setActiveDropdown(null);
   }, [pathname]);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
+  // Close desktop dropdowns on mobile resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setActiveDropdown(null);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const isCurrentPage = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.08)] pt-3 pb-2'
-          : 'bg-white/85 backdrop-blur-lg border-b border-slate-200/60 shadow-[0_2px_15px_rgba(15,23,42,0.04)] pt-3.5 pb-2.5'
+        isMobileMenuOpen
+          ? 'bg-white border-b border-slate-200 shadow-sm'
+          : isScrolled
+          ? 'bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.08)]'
+          : 'bg-white/85 backdrop-blur-lg border-b border-slate-200/60 shadow-[0_2px_15px_rgba(15,23,42,0.04)]'
       }`}
     >
       {/* Animated Top Flowing Gradient Stream */}
       <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-blue-600 via-cyan-400 via-indigo-600 to-blue-500 animate-header-gradient" />
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between">
+      <div className="w-full h-16 sm:h-[70px] lg:h-[76px] px-3 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between">
         {/* Left Section: Brand Logo & Live Engine Status */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
           <Link href="/" className="flex items-center group relative">
             <div className="absolute -inset-2 bg-gradient-to-r from-blue-500/15 to-cyan-500/15 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             <BrandLogo
@@ -454,34 +479,35 @@ export default function Header() {
         </div>
 
         {/* Mobile Hamburger Toggle */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <a
             href="tel:+919051707811"
-            className="p-2 rounded-xl text-blue-600 hover:bg-blue-50 focus:outline-none"
+            className="p-1.5 sm:p-2 rounded-xl text-blue-600 hover:bg-blue-50 focus:outline-none transition-colors"
             title="Call Kolkata Office: +91 90517 07811"
+            aria-label="Call Kolkata Office"
           >
-            <Phone className="w-5 h-5 animate-phone-ring" />
+            <Phone className="w-4 h-4 sm:w-5 sm:h-5 animate-phone-ring" />
           </a>
           <Link
             href="/book-a-call"
-            className="relative overflow-hidden px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-navy-900 to-blue-600 shadow-sm"
+            className="relative overflow-hidden px-2.5 sm:px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold text-white bg-gradient-to-r from-navy-900 to-blue-600 shadow-sm whitespace-nowrap flex-shrink-0"
           >
             <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none animate-shimmer-sweep" />
             <span className="relative z-10">Book Call</span>
           </Link>
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none transition-colors"
+            className="p-1.5 sm:p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none transition-colors flex-shrink-0"
             aria-label="Toggle navigation menu"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-[62px] bg-white/98 backdrop-blur-2xl z-40 overflow-y-auto px-6 py-8 flex flex-col justify-between border-t border-slate-200 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="lg:hidden fixed inset-x-0 top-16 sm:top-[70px] bottom-0 bg-white z-50 overflow-y-auto px-5 sm:px-6 py-6 flex flex-col justify-between border-t border-slate-200 shadow-2xl animate-in fade-in duration-200">
           <div className="space-y-6">
             <div className="flex flex-col space-y-2.5 font-heading font-semibold text-base text-slate-900">
               <Link

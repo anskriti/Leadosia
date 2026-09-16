@@ -206,48 +206,48 @@ export default function DynamicLeadForm({
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 md:p-10 shadow-soft-lg border border-slate-200 text-slate-900">
+    <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-10 shadow-soft-lg border border-slate-200 text-slate-900">
       {/* Industry Tabs */}
       <div className="mb-6">
         <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
           Select Your Industry
         </label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => handleIndustrySelect('real-estate')}
-            className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
               industry === 'real-estate'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Real Estate</span>
+            <Building2 className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Real Estate</span>
           </button>
           <button
             type="button"
             onClick={() => handleIndustrySelect('healthcare')}
-            className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
               industry === 'healthcare'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span>Healthcare</span>
+            <Stethoscope className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Healthcare</span>
           </button>
           <button
             type="button"
             onClick={() => handleIndustrySelect('b2b')}
-            className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+            className={`py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
               industry === 'b2b'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>B2B / SaaS</span>
+            <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">B2B / SaaS</span>
           </button>
         </div>
       </div>

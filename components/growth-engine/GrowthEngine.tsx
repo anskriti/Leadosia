@@ -167,10 +167,10 @@ export default function GrowthEngine() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto rounded-3xl bg-navy-950 border border-navy-700/60 p-6 md:p-10 shadow-2xl overflow-hidden relative text-white">
+    <div className="w-full max-w-6xl mx-auto rounded-3xl bg-navy-950 border border-navy-700/60 p-4 sm:p-6 md:p-10 shadow-2xl overflow-hidden relative text-white">
       {/* Background ambient lighting */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-brand-cyan/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 -left-32 w-96 max-w-full h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -right-32 w-96 max-w-full h-96 bg-brand-cyan/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-navy-700/60 relative z-10">
@@ -203,7 +203,7 @@ export default function GrowthEngine() {
 
       {/* Interactive Horizontal Pipeline Visual */}
       <div className="my-8 relative z-10">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3">
           {STAGES.map((stage) => {
             const Icon = stage.icon;
             const isActive = stage.id === activeStageId;
@@ -214,9 +214,9 @@ export default function GrowthEngine() {
                   setIsSimulating(false);
                   setActiveStageId(stage.id);
                 }}
-                className={`flex flex-col items-start p-3.5 rounded-2xl border transition-all text-left relative ${
+                className={`flex flex-col items-start p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all text-left relative ${
                   isActive
-                    ? 'bg-navy-800 border-blue-400 shadow-glow-blue scale-[1.03]'
+                    ? 'bg-navy-800 border-blue-400 shadow-glow-blue scale-[1.02]'
                     : 'bg-navy-900/80 border-navy-700/50 hover:bg-navy-800/60 hover:border-navy-600'
                 }`}
               >
