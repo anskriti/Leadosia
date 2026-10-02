@@ -27,8 +27,8 @@ export const SLIDES: SlideItem[] = [
     id: 'slider-2',
     industryKey: 'healthcare',
     label: 'Healthcare',
-    image: '/sliders/slider-2.jpg',
-    alt: 'Modern specialty healthcare hospital and medical center',
+    image: '/sliders/slider-2-healthcare.jpg',
+    alt: 'Modern IVF and fertility healthcare clinic and patient consultation center',
   },
   {
     id: 'slider-3',

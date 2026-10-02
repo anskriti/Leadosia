@@ -20,7 +20,7 @@ export default function DisclaimerPage() {
 
       <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
         <p>
-          The performance metrics, case study results (e.g. ₹62 Cr in real estate transactions, 3.4x average ROAS), and conversion rates published across this website are derived from actual verified client campaigns and representative operational benchmarks.
+          All operational frameworks, workflow architectures, and delivery benchmarks described across this website represent our technical methodologies, intake systems, and performance standards.
         </p>
         <p>
           Results in paid media and customer acquisition inherently depend on multiple factors outside our exclusive control, including your market demand, pricing, inventory availability, sales team responsiveness, and regional economic conditions. Past campaign success is not a guarantee of future identical performance.

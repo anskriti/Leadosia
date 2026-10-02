@@ -367,7 +367,7 @@ export default function BookCallWidget() {
                 type="text"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="e.g. Heritage Realty / heritagerealty.in"
+                placeholder="e.g. Apex Global / apexglobal.in"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-500"
               />
             </div>

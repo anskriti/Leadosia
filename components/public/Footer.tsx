@@ -41,15 +41,15 @@ export default function Footer() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-24 bg-blue-600/10 blur-3xl pointer-events-none" />
 
       {/* Main Footer Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-navy-800/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16 pb-12 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-12 sm:pb-14 border-b border-navy-800/80">
           {/* Brand Col */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-block mb-4">
               <BrandLogo variant="full" theme="dark" size="lg" />
             </Link>
-            <p className="text-slate-400 text-sm leading-relaxed mb-6 max-w-sm">
-              Lead Today. Grow Tomorrow. We build performance-driven customer acquisition systems and closed-loop lead qualification infrastructure for high-growth businesses.
+            <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6 max-w-sm">
+              AI-Ready Websites. Performance Acquisition. WhatsApp Commerce. We don’t just build websites or run ads. We build customer acquisition systems connecting discovery, qualification, conversation and conversion.
             </p>
 
             <div className="space-y-2 text-xs text-slate-400 mb-6">
@@ -107,55 +107,53 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Services Col */}
+          {/* Systems & Capabilities Col */}
           <div className="lg:col-span-3">
             <h4 className="text-xs font-bold uppercase tracking-widest text-blue-400 mb-4 font-heading">
-              Capabilities & Channels
+              Acquisition Systems
             </h4>
             <ul className="space-y-2 text-xs text-slate-300">
               <li>
-                <Link href="/services/performance-marketing" className="hover:text-blue-400 transition-colors">
-                  Performance Marketing
+                <Link href="/services/ai-search-geo" className="hover:text-blue-400 transition-colors font-medium">
+                  AI Search & GEO (Pillar 01)
                 </Link>
               </li>
               <li>
-                <Link href="/services/google-ads" className="hover:text-blue-400 transition-colors">
-                  Google Ads (Search & PMax)
+                <Link href="/services/performance-acquisition" className="hover:text-blue-400 transition-colors font-medium">
+                  Performance Acquisition (Pillar 02)
                 </Link>
               </li>
               <li>
-                <Link href="/services/meta-ads" className="hover:text-blue-400 transition-colors">
-                  Meta Ads (FB & Instagram)
+                <Link href="/services/whatsapp-commerce" className="hover:text-emerald-400 transition-colors font-medium">
+                  WhatsApp Commerce (Pillar 03)
+                </Link>
+              </li>
+              <li className="pt-2 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                Specialized Verticals
+              </li>
+              <li>
+                <Link href="/services/resale-property" className="hover:text-blue-400 transition-colors">
+                  Resale Property Acquisition
                 </Link>
               </li>
               <li>
-                <Link href="/services/linkedin-ads" className="hover:text-blue-400 transition-colors">
-                  LinkedIn Ads (B2B ABM)
+                <Link href="/services/ivf-fertility" className="hover:text-blue-400 transition-colors">
+                  IVF & Fertility Acquisition
                 </Link>
               </li>
               <li>
-                <Link href="/services/youtube-ads" className="hover:text-blue-400 transition-colors">
-                  YouTube Video Ads
+                <Link href="/services/study-abroad" className="hover:text-blue-400 transition-colors">
+                  Study Abroad Acquisition
                 </Link>
               </li>
               <li>
-                <Link href="/services/performance-creative" className="hover:text-blue-400 transition-colors">
-                  Performance Creative
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/cro" className="hover:text-blue-400 transition-colors">
-                  Landing Pages & CRO
+                <Link href="/services/corporate-events" className="hover:text-blue-400 transition-colors">
+                  Corporate Events Acquisition
                 </Link>
               </li>
               <li>
                 <Link href="/services/lead-generation" className="hover:text-blue-400 transition-colors">
-                  Lead Scoring Engine
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/marketing-automation" className="hover:text-blue-400 transition-colors">
-                  Marketing Automation & CRM
+                  0–100 Lead Scoring Engine
                 </Link>
               </li>
             </ul>
@@ -189,7 +187,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/case-studies" className="hover:text-blue-400 transition-colors">
-                  Case Studies
+                  Architecture Blueprints
                 </Link>
               </li>
               <li>
@@ -237,13 +235,13 @@ export default function Footer() {
               Growth Newsletter
             </h4>
             <p className="text-slate-400 text-xs leading-relaxed mb-4">
-              Get our weekly breakdown of high-converting ad angles, algorithmic updates, and CRO teardowns.
+              Get our weekly breakdown of high-converting acquisition systems, AI search updates, and CRO teardowns.
             </p>
 
             {status === 'success' ? (
               <div className="p-3 rounded-xl bg-green-950/80 border border-green-700/60 text-green-300 text-xs flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-brand-success flex-shrink-0" />
-                <span>You're subscribed to leadosia Growth Briefs!</span>
+                <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                <span>You&apos;re subscribed to Leadosia Growth Briefs!</span>
               </div>
             ) : (
               <form onSubmit={handleSubscribe} className="space-y-2">
@@ -269,7 +267,7 @@ export default function Footer() {
             )}
 
             <div className="mt-6 pt-6 border-t border-navy-800 flex items-center gap-2 text-slate-500 text-[11px]">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
               <span>Enterprise-Grade Privacy & Zero-Spam Guarantee</span>
             </div>
           </div>
@@ -278,9 +276,9 @@ export default function Footer() {
         {/* Bottom Bar & Legal */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            © {new Date().getFullYear()} leadosia Performance Agency. All rights reserved. &quot;Lead Today. Grow Tomorrow.&quot;
+            © {new Date().getFullYear()} Leadosia Customer Acquisition Systems. All rights reserved. &quot;AI-Ready Websites. Performance Acquisition. WhatsApp Commerce.&quot;
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">
               Privacy Policy
             </Link>

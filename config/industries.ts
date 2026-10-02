@@ -10,13 +10,6 @@ export interface IndustryDetail {
   challenges: { problem: string; impact: string }[];
   tailoredApproach: { title: string; description: string }[];
   channelsUsed: { name: string; share: string; role: string }[];
-  resultsSnapshot: { metric: string; label: string; desc: string }[];
-  testimonial: {
-    quote: string;
-    clientName: string;
-    title: string;
-    company: string;
-  };
   formConfig: {
     headline: string;
     subheadline: string;
@@ -44,7 +37,7 @@ export const industriesData: Record<string, IndustryDetail> = {
     challenges: [
       {
         problem: 'High volume of unqualified tyre-kickers',
-        impact: 'Sales teams spend 80% of their day calling fake phone numbers and students without buying capacity.',
+        impact: 'Sales teams spend valuable hours filtering non-serious inquiries and individuals without buying capacity.',
       },
       {
         problem: 'High cost per confirmed site visit',
@@ -78,17 +71,6 @@ export const industriesData: Record<string, IndustryDetail> = {
       { name: 'Google Search & Maps', share: '35%', role: 'Capturing buyers searching "[Location] luxury 3 BHK flats for sale"' },
       { name: 'YouTube Video Ads', share: '20%', role: 'Immersive 4K walkthroughs with founder and architect interviews' },
     ],
-    resultsSnapshot: [
-      { metric: '₹62 Cr+', label: 'Attributed Inventory Sold', desc: 'Across luxury and premium residential projects' },
-      { metric: '74%', label: 'Confirmed Site Visit Show Rate', desc: 'With automated WhatsApp confirmation sequences' },
-      { metric: '₹1.2Cr+', label: 'Avg Qualified Buyer Budget', desc: 'Pre-screened before sales hand-off' },
-    ],
-    testimonial: {
-      quote: 'leadosia changed our entire sales operations. Instead of handing our team 500 junk leads, they delivered 60 high-intent buyers with verified budgets. We closed 18 units in 45 days.',
-      clientName: 'Sanjay Mukherjee',
-      title: 'Managing Director',
-      company: 'Heritage Realty Developers',
-    },
     formConfig: {
       headline: 'Find Your Next Premium Property Opportunity',
       subheadline: 'Tell us your preferred location, unit configuration, and investment horizon.',
@@ -128,7 +110,7 @@ export const industriesData: Record<string, IndustryDetail> = {
     tailoredApproach: [
       {
         title: 'Doctor-Led Educational Creative & Trust Signals',
-        description: 'Video explanations addressing patient anxieties, before-and-after results (policy-compliant), and credential breakdowns.',
+        description: 'Video explanations addressing patient anxieties, clinical protocol walkthroughs, and credential breakdowns.',
       },
       {
         title: 'Symptom-to-Solution Consultation Funnels',
@@ -145,20 +127,9 @@ export const industriesData: Record<string, IndustryDetail> = {
     ],
     channelsUsed: [
       { name: 'Google Search & Local', share: '50%', role: 'Capturing urgent patient searches with high treatment intent' },
-      { name: 'Meta Ads (FB & IG)', share: '35%', role: 'Educational treatment videos and smile transformation cases' },
-      { name: 'YouTube Ads', share: '15%', role: 'Surgeon interviews and patient testimonial documentaries' },
+      { name: 'Meta Ads (FB & IG)', share: '35%', role: 'Educational treatment videos and clinic protocol walkthroughs' },
+      { name: 'YouTube Ads', share: '15%', role: 'Surgeon interviews and patient care journey documentaries' },
     ],
-    resultsSnapshot: [
-      { metric: '1,280+', label: 'Surgical Consultations Booked', desc: 'Across partner dental and orthopedic clinics' },
-      { metric: '89%', label: 'Consultation Attendance Rate', desc: 'Reduced no-show rate to under 11%' },
-      { metric: '4.8x', label: 'Average Practice ROAS', desc: 'Based on verified treatment revenue' },
-    ],
-    testimonial: {
-      quote: 'Before working with leadosia, half our implant consultation slots went unfilled due to no-shows. Now our calendar is booked 3 weeks in advance with patients who have already researched the procedure and are ready to proceed.',
-      clientName: 'Dr. Arindam Bose, MDS',
-      title: 'Clinical Director',
-      company: 'Apex Advanced Dental & Implant Centers',
-    },
     formConfig: {
       headline: 'Book Your Confidential Specialist Consultation',
       subheadline: 'Select your required treatment and preferred clinic location for priority scheduling.',
@@ -210,25 +181,14 @@ export const industriesData: Record<string, IndustryDetail> = {
       },
       {
         title: 'Continuous Pipeline Velocity Nurturing',
-        description: 'Multi-touch retargeting of entire buying committees during active procurement cycles with case studies and ROI calculations.',
+        description: 'Multi-touch retargeting of entire buying committees during active procurement cycles with solution overviews and architecture specifications.',
       },
     ],
     channelsUsed: [
       { name: 'LinkedIn Ads', share: '50%', role: 'Account list targeting and executive Sponsored Content' },
       { name: 'Google Search Ads', share: '30%', role: 'Enterprise solution and software category intent terms' },
-      { name: 'Meta Retargeting', share: '20%', role: 'Social proof and customer video case studies for buying committees' },
+      { name: 'Meta Retargeting', share: '20%', role: 'Solution overviews and interactive product walkthroughs for buying committees' },
     ],
-    resultsSnapshot: [
-      { metric: '$18.4M', label: 'Verified Pipeline Value', desc: 'Generated across enterprise B2B clients' },
-      { metric: '94%', label: 'Director & VP Level Lead Rate', desc: 'Pre-qualified executive authority' },
-      { metric: '34%', label: 'Meeting-to-Opportunity Win Rate', desc: 'High-intent sales ready prospects' },
-    ],
-    testimonial: {
-      quote: 'leadosia understands the complexity of enterprise B2B sales. They helped us target 250 named enterprise accounts and generated 42 qualified CISO meetings that converted into $1.4M in closed ARR.',
-      clientName: 'Vikramaditya Sengupta',
-      title: 'VP of Global Sales',
-      company: 'CyberShield Cloud Infrastructure',
-    },
     formConfig: {
       headline: 'Scale Your B2B Customer Pipeline',
       subheadline: 'Enter your company parameters to review our account-based acquisition blueprint.',

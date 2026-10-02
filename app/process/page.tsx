@@ -76,7 +76,7 @@ export default function ProcessPage() {
       title: 'Aggressive Capital Scale',
       badge: 'Weeks 7–12',
       icon: TrendingUp,
-      desc: 'Once unit economics are proven and show-up rates exceed 70%, we systematically ramp media spend to expand market share.',
+      desc: 'Once unit economics are proven and meeting show-up rates are validated, we systematically ramp media spend to expand market share.',
       deliverables: [
         'Horizontal audience expansion (Lookalikes & Broad)',
         'Channel diversification (Search to YouTube to Native)',

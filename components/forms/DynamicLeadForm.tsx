@@ -4,9 +4,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Building2,
   Stethoscope,
-  Briefcase,
+  GraduationCap,
   CheckCircle2,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Zap,
@@ -38,33 +37,53 @@ export default function DynamicLeadForm({
     utmTerm?: string;
   }>({});
 
-  const [industry, setIndustry] = useState<IndustryType>(initialIndustry);
+  // Normalize initialIndustry to one of the 3 primary Growth Engine choices
+  const resolveInitialIndustry = (ind?: IndustryType): IndustryType => {
+    if (ind === 'healthcare') return 'ivf-fertility';
+    if (ind === 'b2b') return 'study-abroad-events';
+    if (ind === 'ivf-fertility' || ind === 'study-abroad-events') return ind;
+    return 'real-estate';
+  };
+
+  const [industry, setIndustry] = useState<IndustryType>(resolveInitialIndustry(initialIndustry));
+
+  // Universal fields
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [company, setCompany] = useState('');
-  const [budget, setBudget] = useState('');
-  const [timeline, setTimeline] = useState('Within 30 Days (Immediate)');
-  const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
 
-  // Industry-specific states
-  const [bhk, setBhk] = useState('3 BHK');
-  const [propertyType, setPropertyType] = useState('Luxury Apartment');
-  const [purpose, setPurpose] = useState('Self-Use');
+  // 1. Real Estate state
+  const [rePropertyType, setRePropertyType] = useState('Resale / Pre-Owned Property');
+  const [rePropertyConfig, setRePropertyConfig] = useState('3 BHK');
+  const [reBudget, setReBudget] = useState('₹1 Crore – ₹2 Crore');
+  const [reLocation, setReLocation] = useState('');
+  const [reTimeline, setReTimeline] = useState('Immediate / Within 30 Days');
 
-  const [serviceRequired, setServiceRequired] = useState('Dental Implants');
-  const [preferredDate, setPreferredDate] = useState('');
+  // 2. IVF & Fertility state
+  const [ivfTreatment, setIvfTreatment] = useState('IVF');
+  const [ivfTimeline, setIvfTimeline] = useState('Immediate');
+  const [ivfLocation, setIvfLocation] = useState('');
 
-  const [companySize, setCompanySize] = useState('50-250 employees');
-  const [jobTitle, setJobTitle] = useState('');
+  // 3. Study Abroad & Corporate Events state
+  const [eventsSubCategory, setEventsSubCategory] = useState<'study-abroad' | 'corporate-events'>('study-abroad');
+  const [studyAbroadService, setStudyAbroadService] = useState('University / College Admissions');
+  const [studyDestination, setStudyDestination] = useState('');
+  const [studyTimeline, setStudyTimeline] = useState('Immediate / Upcoming Intake');
+
+  const [eventRequirement, setEventRequirement] = useState('Conference');
+  const [corporateCompany, setCorporateCompany] = useState('');
+  const [eventTimeline, setEventTimeline] = useState('Immediate / Within 30 Days');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedLead, setSubmittedLead] = useState<Lead | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialIndustry) setIndustry(initialIndustry);
+    if (initialIndustry) {
+      const resolved = resolveInitialIndustry(initialIndustry);
+      setIndustry(resolved);
+    }
 
     // Parse URL params for UTM tracking
     if (typeof window !== 'undefined') {
@@ -79,25 +98,55 @@ export default function DynamicLeadForm({
     }
   }, [initialIndustry]);
 
+  const handleIndustrySelect = (newInd: IndustryType) => {
+    setIndustry(newInd);
+    onIndustryChange?.(newInd);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !phone) return;
+    if (!name.trim() || !email.trim() || !phone.trim()) return;
 
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
       const industryData: Record<string, any> = {};
+
       if (industry === 'real-estate') {
-        if (bhk) industryData.bhk = bhk;
-        if (propertyType) industryData.propertyType = propertyType;
-        if (purpose) industryData.purpose = purpose;
-      } else if (industry === 'healthcare') {
-        if (serviceRequired) industryData.serviceRequired = serviceRequired;
-        if (preferredDate) industryData.preferredDate = preferredDate;
-      } else if (industry === 'b2b') {
-        if (companySize) industryData.companySize = companySize;
-        if (jobTitle) industryData.jobTitle = jobTitle;
+        industryData.propertyType = rePropertyType;
+        industryData.propertyConfiguration = rePropertyConfig;
+        // Backwards compatibility mappings for legacy viewers & rules:
+        industryData.bhk = rePropertyConfig;
+        industryData.unitConfiguration = rePropertyConfig;
+        industryData.budgetBracket = reBudget;
+        industryData.targetLocation = reLocation.trim();
+        industryData.purchaseHorizon = reTimeline;
+      } else if (industry === 'ivf-fertility' || (industry as string) === 'healthcare') {
+        industryData.treatment = ivfTreatment;
+        industryData.appointmentTimeline = ivfTimeline;
+        // Backwards compatibility mappings:
+        industryData.serviceRequired = ivfTreatment;
+        industryData.urgency = ivfTimeline;
+        industryData.targetLocation = ivfLocation.trim();
+        industryData.preferredCatchment = ivfLocation.trim();
+      } else if (industry === 'study-abroad-events' || (industry as string) === 'b2b') {
+        industryData.subCategory = eventsSubCategory;
+        if (eventsSubCategory === 'study-abroad') {
+          industryData.studyAbroadService = studyAbroadService;
+          industryData.serviceRequired = studyAbroadService;
+          industryData.targetDestination = studyDestination.trim();
+          industryData.studyTimeline = studyTimeline;
+          industryData.timeline = studyTimeline;
+        } else {
+          industryData.eventRequirement = eventRequirement;
+          industryData.serviceRequired = eventRequirement;
+          industryData.eventTimeline = eventTimeline;
+          industryData.timeline = eventTimeline;
+          if (corporateCompany.trim()) {
+            industryData.company = corporateCompany.trim();
+          }
+        }
       }
 
       const leadPayload: Parameters<typeof DataService.createLead>[0] = {
@@ -111,15 +160,27 @@ export default function DynamicLeadForm({
         landingPage: typeof window !== 'undefined' ? window.location.pathname : '/',
       };
 
-      const resolvedCompany = company.trim() || (industry === 'b2b' && jobTitle ? jobTitle.trim() : '');
-      if (resolvedCompany) leadPayload.company = resolvedCompany;
+      if (industry === 'real-estate') {
+        leadPayload.budget = reBudget;
+        leadPayload.timeline = reTimeline;
+        if (reLocation.trim()) leadPayload.location = reLocation.trim();
+      } else if (industry === 'ivf-fertility' || (industry as string) === 'healthcare') {
+        leadPayload.budget = 'Clinical Intake';
+        leadPayload.timeline = ivfTimeline;
+        if (ivfLocation.trim()) leadPayload.location = ivfLocation.trim();
+      } else {
+        if (eventsSubCategory === 'study-abroad') {
+          leadPayload.budget = 'Academic Program';
+          leadPayload.timeline = studyTimeline;
+          if (studyDestination.trim()) leadPayload.location = studyDestination.trim();
+        } else {
+          leadPayload.budget = 'Corporate Event Scope';
+          leadPayload.timeline = eventTimeline;
+          if (corporateCompany.trim()) leadPayload.company = corporateCompany.trim();
+        }
+      }
 
-      const resolvedBudget = budget || (industry === 'real-estate' ? '₹1 Cr - ₹2 Cr' : industry === 'healthcare' ? '₹2L - ₹4L' : '$20k - $50k');
-      if (resolvedBudget) leadPayload.budget = resolvedBudget;
-
-      if (timeline) leadPayload.timeline = timeline;
-      if (location && location.trim()) leadPayload.location = location.trim();
-      if (notes && notes.trim()) leadPayload.notes = notes.trim();
+      if (notes.trim()) leadPayload.notes = notes.trim();
       if (campaignId) leadPayload.campaignId = campaignId;
       if (campaignName) leadPayload.campaignName = campaignName;
 
@@ -141,26 +202,35 @@ export default function DynamicLeadForm({
   };
 
   if (submittedLead) {
+    const formattedIndustry =
+      submittedLead.industry === 'real-estate'
+        ? 'Real Estate'
+        : submittedLead.industry === 'ivf-fertility'
+        ? 'IVF & Fertility'
+        : submittedLead.industry === 'study-abroad-events'
+        ? 'Study Abroad & Events'
+        : submittedLead.industry;
+
     return (
       <div className="bg-white rounded-3xl p-8 md:p-10 shadow-soft-lg border border-emerald-100 text-center animate-in fade-in zoom-in-95 duration-300">
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-2">
-          Qualification Confirmed
+          Assessment Intake Confirmed
         </span>
         <h3 className="text-2xl font-bold font-heading text-slate-900 mb-2">
           Thank you, {submittedLead.name.split(' ')[0]}!
         </h3>
         <p className="text-slate-600 text-sm max-w-md mx-auto mb-6">
-          Your inquiry has been processed through the leadosia Lead Engine and routed to our dedicated senior team.
+          Your requirement has been processed through the Leadosia Growth Engine and routed for qualification.
         </p>
 
         {/* Lead Intelligence Card */}
         <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left max-w-md mx-auto mb-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs font-semibold text-slate-500">
             <span>Reference ID: {submittedLead.id}</span>
-            <span className="text-blue-600 font-bold uppercase">{submittedLead.industry}</span>
+            <span className="text-blue-600 font-bold uppercase">{formattedIndustry}</span>
           </div>
           <div className="py-3 flex items-center justify-between">
             <div>
@@ -191,6 +261,10 @@ export default function DynamicLeadForm({
             setEmail('');
             setPhone('');
             setNotes('');
+            setReLocation('');
+            setIvfLocation('');
+            setStudyDestination('');
+            setCorporateCompany('');
           }}
           className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
         >
@@ -199,11 +273,6 @@ export default function DynamicLeadForm({
       </div>
     );
   }
-
-  const handleIndustrySelect = (newInd: IndustryType) => {
-    setIndustry(newInd);
-    onIndustryChange?.(newInd);
-  };
 
   return (
     <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-10 shadow-soft-lg border border-slate-200 text-slate-900">
@@ -227,65 +296,66 @@ export default function DynamicLeadForm({
           </button>
           <button
             type="button"
-            onClick={() => handleIndustrySelect('healthcare')}
+            onClick={() => handleIndustrySelect('ivf-fertility')}
             className={`py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
-              industry === 'healthcare'
+              industry === 'ivf-fertility' || (industry as string) === 'healthcare'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
             <Stethoscope className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">Healthcare</span>
+            <span className="truncate">IVF & Fertility</span>
           </button>
           <button
             type="button"
-            onClick={() => handleIndustrySelect('b2b')}
+            onClick={() => handleIndustrySelect('study-abroad-events')}
             className={`py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
-              industry === 'b2b'
+              industry === 'study-abroad-events' || (industry as string) === 'b2b'
                 ? 'bg-blue-50 border-blue-600 text-blue-700 shadow-sm'
                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">B2B / SaaS</span>
+            <GraduationCap className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">Study Abroad & Events</span>
           </button>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Dynamic Industry Fields */}
+        {/* Dynamic Industry Fields: Real Estate */}
         {industry === 'real-estate' && (
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Unit Configuration
+                  Property Type
                 </label>
                 <select
-                  value={bhk}
-                  onChange={(e) => setBhk(e.target.value)}
+                  value={rePropertyType}
+                  onChange={(e) => setRePropertyType(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="2 BHK">2 BHK Luxury</option>
-                  <option value="3 BHK">3 BHK Premium</option>
-                  <option value="4 BHK">4 BHK Duplex</option>
-                  <option value="Penthouse">Sky Penthouse</option>
-                  <option value="Commercial Plot">Commercial / Retail Space</option>
+                  <option value="Resale / Pre-Owned Property">Resale / Pre-Owned Property</option>
+                  <option value="New Property / New Project">New Property / New Project</option>
+                  <option value="Both Resale & New Projects">Both Resale & New Projects</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Budget Bracket
+                  Property Configuration
                 </label>
                 <select
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
+                  value={rePropertyConfig}
+                  onChange={(e) => setRePropertyConfig(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="₹50L - ₹80L">₹50 Lakhs - ₹80 Lakhs</option>
-                  <option value="₹80L - ₹1.2 Cr">₹80 Lakhs - ₹1.2 Crore</option>
-                  <option value="₹1.2 Cr - ₹2 Cr">₹1.2 Crore - ₹2 Crore</option>
-                  <option value="₹2 Cr - ₹5 Cr">₹2 Crore - ₹5 Crore+</option>
+                  <option value="1 BHK">1 BHK</option>
+                  <option value="2 BHK">2 BHK</option>
+                  <option value="3 BHK">3 BHK</option>
+                  <option value="4+ BHK">4+ BHK</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Plot">Plot</option>
+                  <option value="Commercial">Commercial</option>
                 </select>
               </div>
             </div>
@@ -293,148 +363,239 @@ export default function DynamicLeadForm({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Target Catchment / Location
-                </label>
-                <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g. New Town, Rajarhat, South Kolkata"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Purchase Horizon
+                  Budget Range
                 </label>
                 <select
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
+                  value={reBudget}
+                  onChange={(e) => setReBudget(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="Immediate / Ready to move">Immediate / Within 30 Days</option>
-                  <option value="1 - 3 Months">1 - 3 Months</option>
-                  <option value="3 - 6 Months">3 - 6 Months</option>
-                  <option value="Exploring for investment">Exploring Investment Yield</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {industry === 'healthcare' && (
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Clinical Specialty / Procedure
-                </label>
-                <select
-                  value={serviceRequired}
-                  onChange={(e) => setServiceRequired(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                >
-                  <option value="Dental Implants">Full Arch Dental Implants</option>
-                  <option value="Clear Aligners">Clear Aligners / Invisalign</option>
-                  <option value="Cosmetic Surgery">Cosmetic & Plastic Surgery</option>
-                  <option value="Joint Replacement">Orthopedic / Joint Replacement</option>
-                  <option value="Specialist Consultation">Specialist Senior Consultation</option>
+                  <option value="Under ₹50 Lakhs">Under ₹50 Lakhs</option>
+                  <option value="₹50 Lakhs – ₹1 Crore">₹50 Lakhs – ₹1 Crore</option>
+                  <option value="₹1 Crore – ₹2 Crore">₹1 Crore – ₹2 Crore</option>
+                  <option value="₹2 Crore – ₹5 Crore">₹2 Crore – ₹5 Crore</option>
+                  <option value="₹5 Crore+">₹5 Crore+</option>
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Appointment Urgency
+                  Purchase Timeline
                 </label>
                 <select
-                  value={timeline}
-                  onChange={(e) => setTimeline(e.target.value)}
+                  value={reTimeline}
+                  onChange={(e) => setReTimeline(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="Urgent (This Week)">Urgent (Within 48-72 Hours)</option>
-                  <option value="Within 2 Weeks">Within 2 Weeks</option>
-                  <option value="Flexible Consultation">Flexible Scheduling</option>
+                  <option value="Immediate / Within 30 Days">Immediate / Within 30 Days</option>
+                  <option value="1–3 Months">1–3 Months</option>
+                  <option value="3–6 Months">3–6 Months</option>
+                  <option value="6+ Months">6+ Months</option>
                 </select>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Preferred Clinic Proximity
+                Target Location
               </label>
               <input
                 type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Salt Lake, Ballygunge, Park Street"
+                value={reLocation}
+                onChange={(e) => setReLocation(e.target.value)}
+                placeholder="e.g. New Town, Rajarhat, South Kolkata, Whitefield"
                 className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
               />
             </div>
           </div>
         )}
 
-        {industry === 'b2b' && (
+        {/* Dynamic Industry Fields: IVF & Fertility */}
+        {(industry === 'ivf-fertility' || (industry as string) === 'healthcare') && (
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Company Name
+                  Treatment / Service
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="e.g. Acme Technologies Ltd"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
-                />
+                <select
+                  value={ivfTreatment}
+                  onChange={(e) => setIvfTreatment(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+                >
+                  <option value="IVF">IVF</option>
+                  <option value="ICSI">ICSI</option>
+                  <option value="IUI">IUI</option>
+                  <option value="Fertility Consultation">Fertility Consultation</option>
+                  <option value="Egg / Sperm Freezing">Egg / Sperm Freezing</option>
+                  <option value="Other Fertility Treatment">Other Fertility Treatment</option>
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Company Size
+                  Appointment / Treatment Timeline
                 </label>
                 <select
-                  value={companySize}
-                  onChange={(e) => setCompanySize(e.target.value)}
+                  value={ivfTimeline}
+                  onChange={(e) => setIvfTimeline(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 >
-                  <option value="1-20 employees">1-20 employees</option>
-                  <option value="20-50 employees">20-50 employees</option>
-                  <option value="50-250 employees">50-250 employees</option>
-                  <option value="250-1000 employees">250-1,000 employees</option>
-                  <option value="1000+ employees">1,000+ Enterprise</option>
+                  <option value="Immediate">Immediate</option>
+                  <option value="Within 1–3 Months">Within 1–3 Months</option>
+                  <option value="3–6 Months">3–6 Months</option>
+                  <option value="Just Exploring">Just Exploring</option>
                 </select>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Decision Maker Role
-                </label>
-                <input
-                  type="text"
-                  value={jobTitle}
-                  onChange={(e) => setJobTitle(e.target.value)}
-                  placeholder="e.g. VP Marketing, COO, Director"
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Annual Budget Range
-                </label>
-                <select
-                  value={budget}
-                  onChange={(e) => setBudget(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Preferred Clinic Location / Catchment
+              </label>
+              <input
+                type="text"
+                value={ivfLocation}
+                onChange={(e) => setIvfLocation(e.target.value)}
+                placeholder="e.g. Salt Lake, Ballygunge, Park Street, Metro Area"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Dynamic Industry Fields: Study Abroad & Corporate Events */}
+        {(industry === 'study-abroad-events' || (industry as string) === 'b2b') && (
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Requirement Category
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEventsSubCategory('study-abroad')}
+                  className={`py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                    eventsSubCategory === 'study-abroad'
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
                 >
-                  <option value="$10k - $25k">$10,000 - $25,000 / yr</option>
-                  <option value="$25k - $60k">$25,000 - $60,000 / yr</option>
-                  <option value="$60k - $150k">$60,000 - $150,000 / yr</option>
-                  <option value="$150k+">$150,000+ Enterprise</option>
-                </select>
+                  Study Abroad
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEventsSubCategory('corporate-events')}
+                  className={`py-1.5 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                    eventsSubCategory === 'corporate-events'
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  Corporate Events
+                </button>
               </div>
             </div>
+
+            {eventsSubCategory === 'study-abroad' ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Service / Requirement
+                    </label>
+                    <select
+                      value={studyAbroadService}
+                      onChange={(e) => setStudyAbroadService(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="University / College Admissions">University / College Admissions</option>
+                      <option value="Study Abroad Counselling">Study Abroad Counselling</option>
+                      <option value="Visa Assistance">Visa Assistance</option>
+                      <option value="Test Preparation">Test Preparation</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Target Intake Timeline
+                    </label>
+                    <select
+                      value={studyTimeline}
+                      onChange={(e) => setStudyTimeline(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="Immediate / Upcoming Intake">Immediate / Upcoming Intake</option>
+                      <option value="Within 6 Months">Within 6 Months</option>
+                      <option value="Next Academic Year">Next Academic Year</option>
+                      <option value="Just Exploring">Just Exploring</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Target Destination / Country
+                  </label>
+                  <input
+                    type="text"
+                    value={studyDestination}
+                    onChange={(e) => setStudyDestination(e.target.value)}
+                    placeholder="e.g. USA, UK, Canada, Australia, Germany"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Event Requirement
+                    </label>
+                    <select
+                      value={eventRequirement}
+                      onChange={(e) => setEventRequirement(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="Conference">Conference</option>
+                      <option value="Product Launch">Product Launch</option>
+                      <option value="Corporate Meeting">Corporate Meeting</option>
+                      <option value="Award / Recognition Event">Award / Recognition Event</option>
+                      <option value="Exhibition / Trade Show">Exhibition / Trade Show</option>
+                      <option value="Corporate Celebration">Corporate Celebration</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Event Timeline
+                    </label>
+                    <select
+                      value={eventTimeline}
+                      onChange={(e) => setEventTimeline(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="Immediate / Within 30 Days">Immediate / Within 30 Days</option>
+                      <option value="1–3 Months">1–3 Months</option>
+                      <option value="3–6 Months">3–6 Months</option>
+                      <option value="6+ Months">6+ Months</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Organization / Corporate Name
+                  </label>
+                  <input
+                    type="text"
+                    value={corporateCompany}
+                    onChange={(e) => setCorporateCompany(e.target.value)}
+                    placeholder="e.g. Acme Technologies Ltd"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -490,7 +651,7 @@ export default function DynamicLeadForm({
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Share any special preferences, floor choice, or clinical history..."
+            placeholder="Share any special preferences, property specs, or requirements..."
             className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
           />
         </div>
@@ -512,7 +673,7 @@ export default function DynamicLeadForm({
             </span>
           ) : (
             <>
-              <span>Get Qualified Options & Pricing</span>
+              <span>Get Your Growth Assessment</span>
               <ArrowRight className="w-4 h-4" />
             </>
           )}

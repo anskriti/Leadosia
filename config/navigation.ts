@@ -12,60 +12,146 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+export interface ServiceVerticalItem {
+  label: string;
+  href: string;
+  badge?: string;
+  description: string;
+  icon: string;
+}
+
+export interface ServicePillarNav {
+  id: string;
+  label: string;
+  href: string;
+  badge?: string;
+  tagline: string;
+  description: string;
+  icon: string;
+  verticals?: ServiceVerticalItem[];
+}
+
+export const servicesPillarsNavigation: ServicePillarNav[] = [
+  {
+    id: 'ai-search-geo',
+    label: 'AI Search & GEO',
+    href: '/services/ai-search-geo',
+    badge: '01 Discovery',
+    tagline: 'Build a Website That AI Search Can Understand',
+    description: 'Technical SEO, machine-readable structured entities, schema data, and AI-ready website architecture.',
+    icon: 'Cpu',
+  },
+  {
+    id: 'performance-acquisition',
+    label: 'Performance Acquisition',
+    href: '/services/performance-acquisition',
+    badge: '02 Acquisition',
+    tagline: 'Turn Ad Spend Into Qualified Customer Opportunities',
+    description: 'Full-funnel customer acquisition, sub-second conversion funnels, and algorithmic 0–100 lead qualification.',
+    icon: 'Target',
+    verticals: [
+      {
+        label: 'Resale Property Acquisition',
+        href: '/services/resale-property',
+        badge: 'Real Estate',
+        description: 'Micro-location buyer intent, budget screening, and confirmed site visits.',
+        icon: 'Building2',
+      },
+      {
+        label: 'IVF & Fertility Acquisition',
+        href: '/services/ivf-fertility',
+        badge: 'Healthcare',
+        description: 'Ethical patient acquisition, clinical credibility funnels, and consultation bookings.',
+        icon: 'Stethoscope',
+      },
+      {
+        label: 'Study Abroad Acquisition',
+        href: '/services/study-abroad',
+        badge: 'Education',
+        description: 'Country & course-intent funnels, student qualification, and counselling bookings.',
+        icon: 'Briefcase',
+      },
+      {
+        label: 'Corporate Events Acquisition',
+        href: '/services/corporate-events',
+        badge: 'B2B Events',
+        description: 'Corporate planner enquiries, headcount/budget screening, and proposal hand-offs.',
+        icon: 'Network',
+      },
+    ],
+  },
+  {
+    id: 'whatsapp-commerce',
+    label: 'WhatsApp Commerce',
+    href: '/services/whatsapp-commerce',
+    badge: '03 Conversation',
+    tagline: 'Turn Website Visitors Into WhatsApp Conversations',
+    description: 'Website + WhatsApp Commerce Infrastructure, interactive catalogues, and automated conversation funnels.',
+    icon: 'Zap',
+  },
+];
+
 export const servicesNavigation: NavItem[] = [
   {
-    label: 'Performance Marketing',
-    href: '/services/performance-marketing',
-    description: 'Cross-channel media buying designed for measurable customer acquisition and high ROAS.',
+    label: 'AI Search & GEO',
+    href: '/services/ai-search-geo',
+    description: 'Build a website that traditional search and modern AI engines can understand.',
+    icon: 'Cpu',
+    badge: 'Pillar 01',
+  },
+  {
+    label: 'Performance Acquisition',
+    href: '/services/performance-acquisition',
+    description: 'Turn paid media budget into pre-screened commercial buyer opportunities.',
     icon: 'Target',
+    badge: 'Pillar 02',
   },
   {
-    label: 'Google Ads (Search & PMax)',
-    href: '/services/google-ads',
-    description: 'Capture high-intent searchers at the exact moment they need your product or service.',
-    icon: 'Search',
+    label: 'WhatsApp Commerce',
+    href: '/services/whatsapp-commerce',
+    description: 'Turn website traffic and campaigns into high-converting WhatsApp conversations.',
+    icon: 'Zap',
+    badge: 'Pillar 03',
   },
   {
-    label: 'Meta Ads (FB & IG)',
-    href: '/services/meta-ads',
-    description: 'Full-funnel visual advertising that generates qualified leads at scalable unit economics.',
-    icon: 'Share2',
+    label: 'Resale Property Acquisition',
+    href: '/services/resale-property',
+    description: 'Buyer-intent campaigns, budget qualification, and confirmed property site visits.',
+    icon: 'Building2',
+    badge: 'Vertical',
   },
   {
-    label: 'LinkedIn Ads',
-    href: '/services/linkedin-ads',
-    description: 'Target B2B executives, procurement heads, and enterprise decision-makers.',
+    label: 'IVF & Fertility Acquisition',
+    href: '/services/ivf-fertility',
+    description: 'Ethical patient acquisition, clinical credibility funnels, and scheduled consultations.',
+    icon: 'Stethoscope',
+    badge: 'Vertical',
+  },
+  {
+    label: 'Study Abroad Acquisition',
+    href: '/services/study-abroad',
+    description: 'Country/course intent, student budget screening, and counselling bookings.',
     icon: 'Briefcase',
+    badge: 'Vertical',
   },
   {
-    label: 'YouTube Ads',
-    href: '/services/youtube-ads',
-    description: 'High-converting video funnels that drive attention, intent, and customer conversion.',
-    icon: 'Video',
-  },
-  {
-    label: 'Performance Creative',
-    href: '/services/performance-creative',
-    description: 'Data-driven visual assets, direct-response copy, and video hooks engineered for clicks.',
-    icon: 'Palette',
+    label: 'Corporate Events Acquisition',
+    href: '/services/corporate-events',
+    description: 'B2B event enquiries, headcount/date qualification, and rapid proposal hand-off.',
+    icon: 'Network',
+    badge: 'Vertical',
   },
   {
     label: 'Landing Pages & CRO',
     href: '/services/cro',
-    description: 'High-velocity split testing and UX redesigns that turn traffic into qualified pipeline.',
+    description: 'High-speed sub-second funnels and dynamic qualification micro-commitments.',
     icon: 'Sliders',
   },
   {
-    label: 'Lead Generation & Qualification',
+    label: '0–100 Lead Intelligence',
     href: '/services/lead-generation',
-    description: '0–100 algorithmic intent scoring and multi-step customer requirement screening.',
+    description: 'Algorithmic point evaluation screening out junk leads before sales delivery.',
     icon: 'CheckCircle',
-  },
-  {
-    label: 'Marketing Automation & CRM',
-    href: '/services/marketing-automation',
-    description: 'Instant lead-to-client routing, WhatsApp alerts, and automated nurturing cycles.',
-    icon: 'Zap',
   },
 ];
 
@@ -92,14 +178,14 @@ export const industriesNavigation: NavItem[] = [
 
 export const resultsNavigation: NavItem[] = [
   {
-    label: 'Results & Metrics Hub',
+    label: 'Performance Delivery Framework',
     href: '/results',
-    description: 'Transparent aggregate acquisition figures across all client portfolios.',
+    description: 'Our 4-pillar delivery standards, 0–100 intent scoring, and founding commitment.',
   },
   {
-    label: 'Case Studies Index',
+    label: 'Acquisition Architecture & Workflows',
     href: '/case-studies',
-    description: 'Detailed breakdowns of challenge, strategy, execution, and verified ROAS.',
+    description: 'In-depth capability blueprints showing how our funnels connect traffic to sales handoff.',
   },
 ];
 

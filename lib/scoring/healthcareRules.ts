@@ -24,7 +24,20 @@ export function evaluateHealthcareLead(data: HealthcareLeadInput): {
   let budgetScore = 12;
   let budgetReason = 'General consultation requested';
   const service = (data.serviceRequired || '').toLowerCase();
-  if (service.includes('implant') || service.includes('surgery') || service.includes('orthodontics') || service.includes('invisalign') || service.includes('cosmetic') || service.includes('cardio') || service.includes('joint')) {
+  if (
+    service.includes('ivf') ||
+    service.includes('icsi') ||
+    service.includes('iui') ||
+    service.includes('fertility') ||
+    service.includes('freezing') ||
+    service.includes('implant') ||
+    service.includes('surgery') ||
+    service.includes('orthodontics') ||
+    service.includes('invisalign') ||
+    service.includes('cosmetic') ||
+    service.includes('cardio') ||
+    service.includes('joint')
+  ) {
     budgetScore = 25;
     budgetReason = 'High-ticket elective / clinical procedure requested';
   } else if (data.serviceRequired) {
@@ -58,12 +71,25 @@ export function evaluateHealthcareLead(data: HealthcareLeadInput): {
   let timelineScore = 8;
   let timelineReason = 'Routine scheduling horizon';
   const urgency = (data.urgency || '').toLowerCase();
-  if (urgency.includes('immediate') || urgency.includes('this week') || urgency.includes('urgent') || urgency.includes('asap')) {
+  if (
+    urgency.includes('immediate') ||
+    urgency.includes('this week') ||
+    urgency.includes('urgent') ||
+    urgency.includes('asap')
+  ) {
     timelineScore = 20;
-    timelineReason = 'Urgent or immediate appointment intent (within 48–72 hrs)';
-  } else if (urgency.includes('next week') || urgency.includes('flexible')) {
-    timelineScore = 15;
-    timelineReason = 'Target booking within 7–14 days';
+    timelineReason = 'Urgent or immediate appointment intent';
+  } else if (
+    urgency.includes('1-3') ||
+    urgency.includes('1–3') ||
+    urgency.includes('next week') ||
+    urgency.includes('flexible')
+  ) {
+    timelineScore = 16;
+    timelineReason = 'Target booking within 1–3 months';
+  } else if (urgency.includes('3-6') || urgency.includes('3–6')) {
+    timelineScore = 12;
+    timelineReason = 'Planned booking horizon (3–6 months)';
   }
   factors.push({
     label: 'Patient Scheduling Urgency',

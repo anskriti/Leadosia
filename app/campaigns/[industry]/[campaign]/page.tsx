@@ -32,19 +32,19 @@ export function generateMetadata({ params }: CampaignPageProps) {
   const { industry, campaign } = params;
   if (industry === 'real-estate' && campaign === 'kolkata') {
     return {
-      title: 'Luxury 3 & 4 BHK Residences in New Town Kolkata | Heritage Marina Bay',
-      description: 'Pre-launch pricing from ₹1.2 Cr. Exclusive 50,000 sq.ft clubhouse and golf-facing balconies. Schedule your private site inspection.',
+      title: 'High-Ticket Property Acquisition | Interactive Funnel Demonstration',
+      description: 'Demonstration of Leadosia property acquisition funnel with interactive layout selection and site visit scheduling.',
     };
   }
   if (industry === 'healthcare' && campaign === 'dental') {
     return {
-      title: 'Specialized Full-Arch Dental Implants | Apex Advanced Dental Centers',
-      description: 'Painless computer-guided 3D navigation implants. Same-day fixed teeth protocol by senior maxillofacial surgeons.',
+      title: 'Specialized Healthcare Intake | Interactive Clinical Funnel Demonstration',
+      description: 'Demonstration of Leadosia patient intake funnel with treatment pre-screening and priority consultation scheduling.',
     };
   }
   return {
-    title: 'Enterprise Cloud Infrastructure & Security | CloudSync Demo',
-    description: 'Zero-trust cloud data sovereignty for high-growth enterprises. Book your custom architecture evaluation.',
+    title: 'Enterprise Pipeline Generation | Interactive B2B Funnel Demonstration',
+    description: 'Demonstration of Leadosia B2B qualification funnel with corporate verification and calendar scheduling.',
   };
 }
 
@@ -66,44 +66,40 @@ export default function CampaignLandingPage({ params }: CampaignPageProps) {
                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                 <span>
                   {isRealEstate
-                    ? 'Exclusive Pre-Launch Opportunity'
+                    ? 'Property Acquisition Funnel Demonstration'
                     : isHealthcare
-                    ? 'Specialist Clinical Protocol'
-                    : 'Enterprise Priority Access'}
+                    ? 'Specialist Healthcare Funnel Demonstration'
+                    : 'Enterprise B2B Funnel Demonstration'}
                 </span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-navy-900 tracking-tight leading-tight">
-                {isRealEstate && 'Marina Bay Luxury Towers — New Town Kolkata'}
-                {isHealthcare && 'Precision 3D Computer-Guided Dental Implants'}
-                {isB2B && 'CloudSync Enterprise Cloud & Zero-Trust Infrastructure'}
+                {isRealEstate && 'High-Ticket Property Acquisition Demonstration'}
+                {isHealthcare && 'Specialized Clinical Intake & Scheduling Demonstration'}
+                {isB2B && 'Enterprise B2B Pipeline Qualification Demonstration'}
               </h1>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 {isRealEstate &&
-                  'Experience ultra-luxury high-rise residences with panoramic golf views, private elevators, and a 50,000 sq.ft international clubhouse. Verified possession starting Q4 2027.'}
+                  'Illustrative demonstration of an intent-focused property acquisition funnel: capturing floorplan interest, move-in timelines, verified budget tiers, and site visit appointments.'}
                 {isHealthcare &&
-                  'Restore full chewing function and aesthetic confidence in 48 hours with digital CBCT surgical navigation and lifelong implant warranty.'}
+                  'Illustrative demonstration of an empathetic clinical intake funnel: pre-screening patient requirements, clarifying procedure urgency, and booking priority doctor consultations.'}
                 {isB2B &&
-                  'Reduce multi-cloud latency and eliminate ransomware vulnerability with single-pane SOC2 zero-trust security architecture.'}
+                  'Illustrative demonstration of an account-based B2B qualification funnel: validating company size, technical requirements, and scheduling executive discovery calls.'}
               </p>
 
-              {/* Urgency / Highlights */}
+              {/* Architecture Highlights */}
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-xs text-slate-500 font-medium">Pricing / Range</div>
+                  <div className="text-xs text-slate-500 font-medium">Intake Method</div>
                   <div className="text-base font-bold font-heading text-blue-600">
-                    {isRealEstate && 'From ₹1.2 Cr'}
-                    {isHealthcare && '₹1.5L - ₹3.5L'}
-                    {isB2B && 'Custom Tier'}
+                    Multi-Step Qualification
                   </div>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-xs text-slate-500 font-medium">Availability</div>
+                  <div className="text-xs text-slate-500 font-medium">Speed to Lead</div>
                   <div className="text-base font-bold font-heading text-emerald-600">
-                    {isRealEstate && 'Only 14 Units Left'}
-                    {isHealthcare && 'Senior Surgeon Slots'}
-                    {isB2B && 'Priority POC'}
+                    Instant CRM Handoff
                   </div>
                 </div>
               </div>
@@ -112,17 +108,13 @@ export default function CampaignLandingPage({ params }: CampaignPageProps) {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>
-                    {isRealEstate && 'Pre-sanctioned HDFC & SBI home loans with special 8.35% interest rate'}
-                    {isHealthcare && 'Zero-cost EMI options and cashless insurance support'}
-                    {isB2B && 'Dedicated solutions architect assigned for 30-day sandbox pilot'}
+                    Intent-driven parameter screening filtering tyre-kickers before sales outreach
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   <span>
-                    {isRealEstate && 'HIRA / RERA Approved Project (WBHIRA/P/NOR/2026/00142)'}
-                    {isHealthcare && 'NABH accredited sterile surgical operating theaters'}
-                    {isB2B && 'SOC2 Type II, ISO 27001, and HIPAA certified'}
+                    Automated WhatsApp confirmation routing with closed-loop attribution sync
                   </span>
                 </div>
               </div>

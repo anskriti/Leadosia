@@ -17,10 +17,10 @@ import {
 } from 'lucide-react';
 
 const CUTE_SPEECHES = [
-  { text: 'Ring ring! A verified ₹4.5 Cr buyer is on the line! 📞', tag: '✨ Hot Buyer' },
-  { text: 'I blocked 840+ junk bots so you get real clients! 🛡️', tag: '🚫 Zero Spam' },
-  { text: 'New luxury penthouse site visit confirmed! 🏡', tag: '⭐ 96/100 Intent' },
-  { text: 'Handing you ready-to-buy clients on a silver platter! 🎁', tag: '🚀 4.2x ROAS' },
+  { text: 'Filtering unqualified clicks to deliver real buyers! 📞', tag: '✨ High Intent' },
+  { text: 'Bot filtering active — protecting your sales team time! 🛡️', tag: '🚫 Zero Spam' },
+  { text: 'Lead qualification engine scoring incoming traffic! 🏡', tag: '⭐ Intent Scoring' },
+  { text: 'Delivering sales-ready inquiries directly to your CRM! 🎁', tag: '🚀 Sales Ready' },
 ];
 
 export default function HeroCuteAdvisor() {

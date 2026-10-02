@@ -185,7 +185,7 @@ export default function ResultsPage() {
               </div>
               <div className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-1.5 flex-shrink-0" />
-                <span><strong>Budget Filtering:</strong> Pre-qualification on purchasing capacity (e.g. ₹60L+, ₹1.5Cr+) prior to sales hand-off.</span>
+                <span><strong>Budget Filtering:</strong> Pre-qualification on purchasing capacity and verified budget tiers prior to sales hand-off.</span>
               </div>
               <div className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-1.5 flex-shrink-0" />

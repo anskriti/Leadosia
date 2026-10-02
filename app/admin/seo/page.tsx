@@ -39,7 +39,7 @@ export default function AdminSeoSuitePage() {
       title: 'Real Estate Vertical',
       focusKeyword: 'real estate lead generation kolkata',
       metaTitle: 'Real Estate Customer Acquisition & High-Net-Worth Lead Funnels | leadosia',
-      metaDescription: 'Acquire high-ticket residential and luxury property buyers with verified budgets exceeding ₹1.5 Cr and 74% confirmed site visit attendance.',
+      metaDescription: 'Acquire high-ticket residential and luxury property buyers with pre-screened budgets and automated site visit confirmation workflows.',
       seoScore: 89,
       readabilityScore: 88,
     },

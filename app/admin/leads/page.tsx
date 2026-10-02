@@ -116,7 +116,11 @@ export default function AdminLeadsPage() {
       l.phone.includes(search) ||
       (l.company && l.company.toLowerCase().includes(search.toLowerCase()));
 
-    const matchesIndustry = industryFilter === 'all' || l.industry === industryFilter;
+    const matchesIndustry =
+      industryFilter === 'all' ||
+      l.industry === industryFilter ||
+      (industryFilter === 'ivf-fertility' && (l.industry as string) === 'healthcare') ||
+      (industryFilter === 'study-abroad-events' && (l.industry as string) === 'b2b');
     const matchesStatus = statusFilter === 'all' || l.status === statusFilter;
     const matchesScore = l.score >= parseInt(minScoreFilter, 10);
 
@@ -167,8 +171,10 @@ export default function AdminLeadsPage() {
         >
           <option value="all">All Industries</option>
           <option value="real-estate">Real Estate</option>
-          <option value="healthcare">Healthcare</option>
-          <option value="b2b">B2B SaaS</option>
+          <option value="ivf-fertility">IVF & Fertility</option>
+          <option value="study-abroad-events">Study Abroad & Corporate Events</option>
+          <option value="healthcare">Healthcare (Legacy)</option>
+          <option value="b2b">B2B SaaS (Legacy)</option>
         </select>
 
         {/* Status Filter */}
@@ -250,10 +256,23 @@ export default function AdminLeadsPage() {
                     {/* Industry */}
                     <td className="py-3 px-4">
                       <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold uppercase text-[10px] mb-1">
-                        {lead.industry}
+                        {lead.industry === 'real-estate'
+                          ? 'Real Estate'
+                          : lead.industry === 'ivf-fertility'
+                          ? 'IVF & Fertility'
+                          : lead.industry === 'study-abroad-events'
+                          ? 'Study Abroad & Events'
+                          : lead.industry}
                       </span>
                       <div className="text-[11px] text-slate-500 truncate max-w-[180px]">
-                        {lead.location || 'Metropolitan'}
+                        {lead.industryData?.propertyConfiguration ||
+                          lead.industryData?.bhk ||
+                          lead.industryData?.treatment ||
+                          lead.industryData?.studyAbroadService ||
+                          lead.industryData?.eventRequirement ||
+                          lead.industryData?.serviceRequired ||
+                          lead.location ||
+                          'Metropolitan'}
                       </div>
                     </td>
 
@@ -405,6 +424,85 @@ export default function AdminLeadsPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Industry Requirements & Specifications */}
+              {selectedLead.industryData && Object.keys(selectedLead.industryData).length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 font-heading">
+                    Industry Requirements & Intake Specs
+                  </h4>
+                  <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    {selectedLead.industryData.propertyType && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Property Type</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.propertyType}</span>
+                      </div>
+                    )}
+                    {(selectedLead.industryData.propertyConfiguration || selectedLead.industryData.bhk) && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Configuration</span>
+                        <span className="font-semibold text-slate-900">
+                          {selectedLead.industryData.propertyConfiguration || selectedLead.industryData.bhk}
+                        </span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.purchaseHorizon && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Purchase Horizon</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.purchaseHorizon}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.treatment && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Treatment / Service</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.treatment}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.appointmentTimeline && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Appointment Timeline</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.appointmentTimeline}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.studyAbroadService && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Study Abroad Service</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.studyAbroadService}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.targetDestination && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Target Destination</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.targetDestination}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.eventRequirement && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Event Requirement</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.eventRequirement}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.eventTimeline && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Event Timeline</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.eventTimeline}</span>
+                      </div>
+                    )}
+                    {selectedLead.industryData.company && (
+                      <div>
+                        <span className="text-slate-400 block text-[10px]">Company / Organization</span>
+                        <span className="font-semibold text-slate-900">{selectedLead.industryData.company}</span>
+                      </div>
+                    )}
+                    {selectedLead.notes && (
+                      <div className="col-span-2">
+                        <span className="text-slate-400 block text-[10px]">Notes / Preferences</span>
+                        <span className="font-medium text-slate-800">{selectedLead.notes}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* 0-100 Score Breakdown Visualization */}
               <div className="space-y-2">

@@ -18,7 +18,12 @@ export function matchLeadToClients(lead: Lead, clients: Client[]): ClientMatchRe
     const reasons: string[] = [];
 
     // 1. Industry match (Mandatory 40 points)
-    if (client.industry === lead.industry) {
+    const isIndustryMatch =
+      client.industry === lead.industry ||
+      (client.industry === 'healthcare' && lead.industry === 'ivf-fertility') ||
+      (client.industry === 'b2b' && lead.industry === 'study-abroad-events');
+
+    if (isIndustryMatch) {
       score += 40;
       reasons.push(`Industry aligned: ${lead.industry.toUpperCase()}`);
     } else {

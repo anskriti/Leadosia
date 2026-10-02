@@ -1,4 +1,10 @@
-export type IndustryType = 'real-estate' | 'healthcare' | 'b2b' | 'other';
+export type IndustryType =
+  | 'real-estate'
+  | 'ivf-fertility'
+  | 'study-abroad-events'
+  | 'healthcare'
+  | 'b2b'
+  | 'other';
 
 export type LeadType = 'general' | 'specific' | 'business-enquiry' | 'growth-audit' | 'consultation-call';
 

@@ -4,7 +4,6 @@ import Image from 'next/image';
 import {
   ShieldCheck,
   TrendingUp,
-  Award,
   Users,
   Target,
   Sparkles,
@@ -78,7 +77,7 @@ export default function AboutPage() {
             Bridging The Gap Between Ad Spend & Signed Deals
           </h2>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-            Every business leader knows the pain: your digital marketing dashboard shows 400 "leads", but when you walk onto the sales floor, your team is demoralized from calling people who never answered or claimed they "clicked by mistake".
+            Every business leader knows the pain: traditional digital marketing dashboards show high click counts or raw form submissions, but when you walk onto the sales floor, your team is demoralized from calling people who never answered or claimed they clicked by mistake.
           </p>
           <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
             At leadosia, we reimagined customer acquisition as a connected system:
@@ -99,10 +98,10 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Award className="w-6 h-6 text-blue-600 flex-shrink-0" />
+            <TrendingUp className="w-6 h-6 text-blue-600 flex-shrink-0" />
             <div>
-              <div className="text-xs font-bold text-slate-900">Certified Growth Architects</div>
-              <div className="text-[11px] text-slate-500">Google Premier & Meta Business Certified specialists.</div>
+              <div className="text-xs font-bold text-slate-900">Engineering-Led Acquisition</div>
+              <div className="text-[11px] text-slate-500">Custom CAPI tracking, Next.js conversion funnels, and sub-second speed.</div>
             </div>
           </div>
           <div className="flex items-center gap-3">
