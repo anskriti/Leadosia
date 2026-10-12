@@ -113,6 +113,8 @@ if (typeof window !== 'undefined' || isRealFirebaseConfigured) {
     if (typeof window !== 'undefined') {
       if (status.isLive) {
         console.info(`%c[Firebase Live]%c ${status.message}`, 'color: #10B981; font-weight: bold', 'color: inherit');
+      } else if (process.env.NODE_ENV === 'production') {
+        console.error('[CRITICAL PRODUCTION WARNING] Live Cloud Firebase credentials are not active in production build.');
       } else if (status.state === 'missing_api_key') {
         console.warn(`%c[Firebase Alert]%c ${status.message}`, 'color: #F59E0B; font-weight: bold', 'color: inherit');
       }

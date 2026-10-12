@@ -17,33 +17,32 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: 'leadosia — Lead Today. Grow Tomorrow. | Performance Marketing Agency',
+  title: 'Leadosia | Two-Sided Verified Lead Generation & Matchmaking Marketplace',
   description:
-    'Full-stack performance customer acquisition agency. We scale qualified customer pipeline for Real Estate, Healthcare, and B2B enterprises using algorithmic 0–100 lead scoring, high-converting creative, and Meta/Google CAPI funnels.',
+    'Find the right match. Connect with confidence. Leadosia helps people and businesses discover, qualify, and connect through verified, structured matching across property, fertility, and specialized services.',
   keywords: [
-    'performance marketing agency',
-    'lead acquisition platform',
-    'real estate lead generation',
-    'healthcare patient acquisition',
-    'b2b demand generation',
-    'lead scoring engine',
-    'meta ads conversion api',
-    'google ads performance max',
+    'verified marketplace',
+    'real estate matchmaking',
+    'verified property leads',
+    'ivf clinic directory',
+    'fertility clinic matching',
+    'builder project leads',
+    'buyer requirement matching',
   ],
-  authors: [{ name: 'leadosia Growth Architects' }],
+  authors: [{ name: 'Leadosia Operations' }],
   metadataBase: new URL('https://leadosia.com'),
   openGraph: {
-    title: 'leadosia — Customer Acquisition & Lead Intelligence Platform',
+    title: 'Leadosia | Verified Matchmaking & Qualified Connections',
     description:
-      'Lead Today. Grow Tomorrow. Algorithmic lead qualification and multi-channel acquisition that scales revenue, not just clicks.',
+      'Find the right match. Connect with confidence. Structured requirement collection, title & clinic verification, and deterministic matchmaking.',
     url: 'https://leadosia.com',
-    siteName: 'leadosia',
+    siteName: 'Leadosia',
     images: [
       {
         url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
         width: 1200,
         height: 630,
-        alt: 'leadosia Growth Engine',
+        alt: 'Leadosia Marketplace',
       },
     ],
     locale: 'en_US',
@@ -51,8 +50,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'leadosia — Performance Marketing & Lead Intelligence',
-    description: 'Lead Today. Grow Tomorrow. Closed-loop customer acquisition systems.',
+    title: 'Leadosia | Verified Matching & Qualified Connections',
+    description: 'Find the right match. Connect with confidence across real estate and healthcare.',
   },
 };
 

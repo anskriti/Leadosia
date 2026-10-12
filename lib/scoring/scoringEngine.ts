@@ -38,6 +38,7 @@ export function calculateLeadScore(input: LeadScoringInput): ScoringResult {
       break;
 
     case 'healthcare':
+    case 'ivf':
     case 'ivf-fertility':
       result = evaluateHealthcareLead({
         serviceRequired:

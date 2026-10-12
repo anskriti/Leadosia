@@ -25,7 +25,9 @@ export interface Client {
   pricingModel: 'pay_per_lead' | 'retainer' | 'performance_hybrid';
   pricePerLead?: number;
   targetCriteria: ClientTargetCriteria;
+  partnerId?: string; // Optional bridge reference to Partner record
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
+

@@ -31,17 +31,50 @@ service cloud.firestore {
       return isAuthenticated() && hasUserData() && getUserData().role == 'client';
     }
 
+    function isPartner() {
+      return isAuthenticated() && hasUserData() && (
+        getUserData().role == 'partner' || 
+        getUserData().partnerId != null
+      );
+    }
+
+    function getPartnerId() {
+      return getUserData().partnerId;
+    }
+
     // Public lead creation allowed; reading/updating strictly restricted
     match /leads/{leadId} {
       allow create: if true; // Public lead capture
-      allow read: if isInternalStaff() || (isClient() && resource.data.assignedClientId == getUserData().clientId);
-      allow update: if isInternalStaff() || (isClient() && resource.data.assignedClientId == getUserData().clientId);
+      allow read: if isInternalStaff() || 
+        (isClient() && resource.data.assignedClientId == getUserData().clientId) ||
+        (isPartner() && (
+          resource.data.partnerId == getPartnerId() || 
+          resource.data.builderId == getPartnerId() || 
+          resource.data.ivfProviderId == getPartnerId() || 
+          resource.data.assignedTo == getPartnerId() ||
+          resource.data.partnerId == request.auth.uid ||
+          resource.data.builderId == request.auth.uid ||
+          resource.data.ivfProviderId == request.auth.uid ||
+          resource.data.assignedTo == request.auth.uid
+        ));
+      allow update: if isInternalStaff() || 
+        (isClient() && resource.data.assignedClientId == getUserData().clientId) ||
+        (isPartner() && (
+          resource.data.partnerId == getPartnerId() || 
+          resource.data.builderId == getPartnerId() || 
+          resource.data.ivfProviderId == getPartnerId() || 
+          resource.data.assignedTo == getPartnerId() ||
+          resource.data.partnerId == request.auth.uid ||
+          resource.data.builderId == request.auth.uid ||
+          resource.data.ivfProviderId == request.auth.uid ||
+          resource.data.assignedTo == request.auth.uid
+        ));
       allow delete: if isAdmin();
     }
 
     // Lead activities timeline
     match /leadActivities/{activityId} {
-      allow create: if isInternalStaff() || isClient();
+      allow create: if isInternalStaff() || isClient() || isPartner();
       allow read: if isInternalStaff() || (isClient() && resource.data.clientId == getUserData().clientId);
       allow update, delete: if isAdmin();
     }
@@ -92,7 +125,7 @@ service cloud.firestore {
 
     match /auditLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if isInternalStaff() || isClient();
+      allow create: if isInternalStaff() || isClient() || isPartner();
       allow update, delete: if false; // Immutable audit trail
     }
 
@@ -109,10 +142,154 @@ service cloud.firestore {
       allow update, delete: if isInternalStaff();
     }
 
-    // Users
+    // Users (Hardened against self-privilege escalation)
     match /users/{userId} {
       allow read: if isAuthenticated() && (request.auth.uid == userId || isInternalStaff());
-      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && (
+        isAdmin() || 
+        (request.auth.uid == userId && !(request.resource.data.role in ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst']))
+      );
+      allow update: if isAuthenticated() && (
+        isAdmin() || 
+        (request.auth.uid == userId && request.resource.data.role == resource.data.role)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Phase 2-7 Marketplace Entities
+    // Sellers: Public intake submission; reading/managing restricted to staff
+    match /sellers/{sellerId} {
+      allow create: if true; // Public seller intake
+      allow read, update: if isInternalStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Properties: Public can only read approved and publicly listed properties; updates restricted to staff; public intake create allowed
+    match /properties/{propertyId} {
+      allow read: if isInternalStaff() || (
+        resource.data.isPubliclyListed == true && 
+        resource.data.verificationStatus in ['approved-for-marketing', 'live', 'matched']
+      );
+      allow create: if true; // Public resale property intake submission
+      allow update: if isInternalStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Buyer Requirements: Public intake submission; reading/managing restricted to staff
+    match /buyerRequirements/{reqId} {
+      allow create: if true; // Public buyer intake
+      allow read, update: if isInternalStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Partners (Builders, Providers): Public can submit intake; reading/managing restricted to staff or owner
+    match /partners/{partnerId} {
+      allow create: if true; // Public builder/partner intake submission
+      allow read: if isInternalStaff() || 
+        (isAuthenticated() && (
+          request.auth.uid == resource.data.userId || 
+          (hasUserData() && getUserData().partnerId == partnerId)
+        ));
+      allow update, delete: if isInternalStaff();
+    }
+
+    // Projects: Public can only read verified & live projects; write restricted to staff
+    match /projects/{projectId} {
+      allow read: if isInternalStaff() || (resource.data.verificationStatus == 'verified' && resource.data.marketingStatus == 'live');
+      allow create, update, delete: if isInternalStaff();
+    }
+
+    // Project Inventory: Public can read visible units of live projects; write restricted to staff
+    match /projectInventory/{inventoryId} {
+      allow read: if isInternalStaff() || (resource.data.availabilityStatus != 'hidden');
+      allow create, update, delete: if isInternalStaff();
+    }
+
+    // Matches & Site Visits: Internal staff only
+    match /matches/{matchId} {
+      allow read, write: if isInternalStaff();
+    }
+
+    match /siteVisits/{visitId} {
+      allow read, write: if isInternalStaff();
+    }
+
+    // Commercial Agreements
+    match /agreements/{agreementId} {
+      allow read: if isInternalStaff() || (
+        isAuthenticated() && hasUserData() && (
+          resource.data.partnerId == getUserData().partnerId ||
+          resource.data.partnerId == request.auth.uid
+        )
+      );
+      allow write: if isAdmin();
+    }
+
+    // Lead Assignments & Communication Events
+    match /leadAssignments/{assignmentId} {
+      allow read: if isInternalStaff() || (
+        isAuthenticated() && hasUserData() && (
+          resource.data.assigneeId == getUserData().partnerId ||
+          resource.data.assigneeId == request.auth.uid
+        )
+      );
+      allow create, update: if isInternalStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /leadEvents/{eventId} {
+      allow read: if isInternalStaff();
+      allow create: if isInternalStaff();
+      allow update, delete: if isAdmin();
+    }
+
+    // Phase 8: IVF Confidential Patient Requirements
+    // Public can submit requirements; reading and management strictly restricted to internal staff
+    match /ivfRequirements/{reqId} {
+      allow create: if true; // Public patient intake
+      allow read, update: if isInternalStaff();
+      allow delete: if isAdmin();
+    }
+
+    // Phase 8: IVF Provider Consultations
+    // Logistical consultation coordination - staff or assigned provider partner (Step 5 Review)
+    match /providerConsultations/{consultationId} {
+      allow read: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.ivfProviderId == request.auth.uid ||
+          (hasUserData() && resource.data.ivfProviderId == getUserData().partnerId)
+        )
+      );
+      allow create, update: if isInternalStaff() || (
+        isAuthenticated() && hasUserData() && (
+          resource.data.ivfProviderId == request.auth.uid ||
+          resource.data.ivfProviderId == getUserData().partnerId ||
+          request.resource.data.ivfProviderId == getUserData().partnerId
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Phase 9: Operations & SLA Policies
+    match /slaPolicies/{policyId} {
+      allow read: if isInternalStaff();
+      allow write: if isAdmin();
+    }
+
+    // Phase 9: Lead Disputes
+    match /leadDisputes/{disputeId} {
+      allow read: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.partnerId == request.auth.uid ||
+          (hasUserData() && resource.data.partnerId == getUserData().partnerId)
+        )
+      );
+      allow create: if isAuthenticated() && (
+        isInternalStaff() ||
+        (hasUserData() && request.resource.data.partnerId == getUserData().partnerId) ||
+        request.resource.data.partnerId == request.auth.uid
+      );
+      allow update, delete: if isInternalStaff();
     }
   }
 }

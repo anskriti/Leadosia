@@ -86,45 +86,19 @@ export function onAuthStateChange(callback: (user: User | null) => void): () => 
  */
 export async function fetchUserProfile(uid: string, email?: string): Promise<UserProfile | null> {
   if (!db) {
-    console.error('[Auth Debug] Firestore db instance is undefined! Check lib/firebase/config.ts initialization.');
     throw new Error('Firestore is not initialized.');
   }
 
   const userDocRef = doc(db, 'users', uid);
-  const docPath = userDocRef.path;
-  const currentEmail = email || auth?.currentUser?.email || '(unknown)';
-
-  console.log('--- [TEMPORARY DEBUG START] ---');
-  console.log('1. Firebase Auth user.uid:', uid);
-  console.log('2. Firebase Auth user.email:', currentEmail);
-  console.log('3. exact Firestore path requested:', docPath);
 
   try {
     const snap = await getDoc(userDocRef);
-    console.log('4. snap.exists() result:', snap.exists());
-    console.log('--- [TEMPORARY DEBUG END] ---');
-
-    if (typeof window !== 'undefined') {
-      (window as any).__AUTH_DIAGNOSIS__ = {
-        uid,
-        email: currentEmail,
-        firestorePath: docPath,
-        getDocSucceeded: true,
-        snapExists: snap.exists(),
-        error: null,
-      };
-    }
 
     if (snap.exists()) {
       const data = snap.data();
-      console.log(`[Auth Debug] Firestore document found at /${docPath}:`, {
-        uid: data.uid,
-        email: data.email,
-        role: data.role,
-      });
       return {
         uid,
-        email: data.email || '',
+        email: data.email || email || '',
         displayName: data.displayName || data.name || '',
         role: data.role,
         clientId: data.clientId,
@@ -135,28 +109,12 @@ export async function fetchUserProfile(uid: string, email?: string): Promise<Use
       } as UserProfile;
     }
 
-    console.warn(`[Auth Debug] Firestore document does NOT exist at /${docPath} (snap.exists() is false).`);
     return null;
   } catch (err: any) {
-    if (typeof window !== 'undefined') {
-      (window as any).__AUTH_DIAGNOSIS__ = {
-        uid,
-        email: currentEmail,
-        firestorePath: docPath,
-        getDocSucceeded: false,
-        snapExists: null,
-        error: {
-          code: err?.code || 'unknown',
-          message: err?.message || String(err),
-        },
-      };
-    }
-    console.error('5. exact Firestore error code/message if getDoc() fails:', {
+    console.error('[Auth Error] Failed to fetch user profile:', {
       code: err?.code,
       message: err?.message,
-      name: err?.name,
     });
-    console.log('--- [TEMPORARY DEBUG END WITH ERROR] ---');
     throw err;
   }
 }

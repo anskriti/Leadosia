@@ -7,179 +7,146 @@ import { usePathname } from 'next/navigation';
 interface BackgroundConfig {
   id: string;
   imageSrc: string;
-  veilColor: string;
-  gradientFade: string;
+  badge?: string;
   ambientGlowPrimary: string;
   ambientGlowSecondary: string;
   accentGlow?: string;
-  badge?: string;
+  veilGradient: string;
+  imageOpacity: string;
 }
 
 export default function PageBackground() {
   const pathname = usePathname() || '/';
 
-  // Determine classy photographic architectural backdrop and mood based on route
+  // Dynamic photographic architectural backdrop & ambient atmosphere based on current route
   const getConfig = (): BackgroundConfig => {
-    // 1. Home (Hero has its own embedded skyline, but we provide ambient coverage for the rest of page)
-    if (pathname === '/') {
+    // 1. Real Estate Vertical & Properties (/real-estate, /real-estate/*)
+    if (pathname.startsWith('/real-estate')) {
       return {
-        id: 'home',
-        imageSrc: '/images/hero-skyline.jpg',
-        veilColor: 'bg-white/55 backdrop-blur-[0.5px]',
-        gradientFade: 'from-white/40 via-white/20 to-white/95',
-        ambientGlowPrimary: 'bg-blue-600/12 top-0 left-1/4 w-[800px] h-[550px]',
-        ambientGlowSecondary: 'bg-cyan-400/10 top-1/2 right-10 w-[650px] h-[500px]',
+        id: 'real-estate',
+        imageSrc: '/images/bg-real-estate.jpg',
+        badge: 'VERIFIED REAL ESTATE MARKETPLACE',
+        ambientGlowPrimary: 'bg-blue-600/12 top-0 left-1/4 w-[850px] h-[550px]',
+        ambientGlowSecondary: 'bg-amber-500/10 top-1/2 right-10 w-[700px] h-[500px]',
+        accentGlow: 'bg-cyan-500/8 bottom-20 left-10 w-[600px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-40',
       };
     }
 
-    // 2. Services (/services, /services/*)
+    // 2. IVF & Healthcare Vertical (/ivf, /ivf/*)
+    if (pathname.startsWith('/ivf')) {
+      return {
+        id: 'healthcare',
+        imageSrc: '/sliders/37eaf168-f544-4e8f-a460-910a0f9680b8.png',
+        badge: 'HEALTHCARE & FERTILITY MATCHMAKING',
+        ambientGlowPrimary: 'bg-teal-600/12 -top-10 left-10 w-[850px] h-[550px]',
+        ambientGlowSecondary: 'bg-emerald-500/10 top-1/3 right-10 w-[700px] h-[500px]',
+        accentGlow: 'bg-blue-600/8 bottom-10 left-1/3 w-[600px] h-[450px]',
+        veilGradient: 'from-white/75 via-white/45 to-white/90',
+        imageOpacity: 'opacity-35',
+      };
+    }
+
+    // 3. Customer Acquisition Services & Infrastructure (/services, /services/*)
     if (pathname.startsWith('/services')) {
       return {
         id: 'services',
         imageSrc: '/images/bg-corporate-towers.jpg',
-        veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/50 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-blue-600/15 -top-10 left-10 w-[850px] h-[600px]',
-        ambientGlowSecondary: 'bg-indigo-600/12 top-1/2 right-5 w-[700px] h-[550px]',
-        accentGlow: 'bg-cyan-500/10 bottom-10 left-1/3 w-[600px] h-[450px]',
-        badge: 'ENGINEERING & CRO ARCHITECTURE',
+        badge: 'CUSTOMER ACQUISITION ARCHITECTURE',
+        ambientGlowPrimary: 'bg-blue-600/14 -top-10 left-10 w-[850px] h-[600px]',
+        ambientGlowSecondary: 'bg-indigo-600/10 top-1/2 right-5 w-[700px] h-[550px]',
+        accentGlow: 'bg-cyan-400/10 bottom-10 left-1/3 w-[600px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-40',
       };
     }
 
-    // 3. Industries & Verticals
-    if (pathname.startsWith('/industries')) {
-      if (pathname.includes('real-estate')) {
-        return {
-          id: 'industries-real-estate',
-          imageSrc: '/images/bg-real-estate.jpg',
-          veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-          gradientFade: 'from-white/45 via-white/25 to-white/95',
-          ambientGlowPrimary: 'bg-amber-500/15 -top-10 right-10 w-[850px] h-[600px]',
-          ambientGlowSecondary: 'bg-blue-600/10 top-1/3 left-5 w-[700px] h-[500px]',
-          accentGlow: 'bg-yellow-500/10 bottom-20 right-10 w-[550px] h-[450px]',
-          badge: 'LUXURY PROPERTY ACQUISITION',
-        };
-      }
-      if (pathname.includes('healthcare')) {
-        return {
-          id: 'industries-healthcare',
-          imageSrc: '/images/bg-corporate-towers.jpg',
-          veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-          gradientFade: 'from-white/45 via-white/25 to-white/95',
-          ambientGlowPrimary: 'bg-emerald-600/14 -top-10 left-10 w-[850px] h-[550px]',
-          ambientGlowSecondary: 'bg-teal-500/12 top-1/3 right-5 w-[700px] h-[500px]',
-          badge: 'CLINICAL PATIENT ACQUISITION',
-        };
-      }
-      if (pathname.includes('b2b')) {
-        return {
-          id: 'industries-b2b',
-          imageSrc: '/images/bg-corporate-towers.jpg',
-          veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-          gradientFade: 'from-white/45 via-white/25 to-white/95',
-          ambientGlowPrimary: 'bg-purple-600/14 -top-10 right-10 w-[850px] h-[550px]',
-          ambientGlowSecondary: 'bg-indigo-600/12 top-1/3 left-5 w-[700px] h-[500px]',
-          badge: 'ENTERPRISE B2B DEMAND ENGINE',
-        };
-      }
-      // General Industries Hub
+    // 4. Supply & Partner Onboarding (/partners, /partner, /partners/*, /partner/*)
+    if (pathname.startsWith('/partners') || pathname.startsWith('/partner')) {
       return {
-        id: 'industries-hub',
-        imageSrc: '/images/hero-skyline.jpg',
-        veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-blue-600/14 -top-10 left-10 w-[850px] h-[550px]',
-        ambientGlowSecondary: 'bg-cyan-500/12 top-1/3 right-10 w-[700px] h-[500px]',
-        badge: 'SPECIALIZED INDUSTRY VERTICALS',
-      };
-    }
-
-    // 4. Results
-    if (pathname.startsWith('/results')) {
-      return {
-        id: 'results',
-        imageSrc: '/images/hero-skyline.jpg',
-        veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-emerald-600/15 -top-10 left-1/3 w-[850px] h-[550px]',
-        ambientGlowSecondary: 'bg-blue-600/12 top-1/2 right-10 w-[700px] h-[500px]',
-        badge: 'DELIVERY STANDARDS & BENCHMARKS',
-      };
-    }
-
-    // 5. Process
-    if (pathname.startsWith('/process')) {
-      return {
-        id: 'process',
+        id: 'partners',
         imageSrc: '/images/bg-corporate-towers.jpg',
-        veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-cyan-600/14 -top-10 right-10 w-[850px] h-[550px]',
+        badge: 'VERIFIED SUPPLY & PARTNER NETWORK',
+        ambientGlowPrimary: 'bg-emerald-600/12 -top-10 right-10 w-[850px] h-[550px]',
         ambientGlowSecondary: 'bg-blue-600/12 top-1/3 left-10 w-[700px] h-[500px]',
-        badge: '6-STEP ACQUISITION ARCHITECTURE',
+        accentGlow: 'bg-teal-500/8 bottom-20 right-1/4 w-[600px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-40',
       };
     }
 
-    // 6. About
-    if (pathname.startsWith('/about')) {
+    // 5. Universal Onboarding & Intake (/get-started, /book-a-call)
+    if (pathname.startsWith('/get-started') || pathname.startsWith('/book-a-call')) {
       return {
-        id: 'about',
+        id: 'intake',
         imageSrc: '/images/hero-skyline.jpg',
-        veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-blue-700/14 -top-10 left-10 w-[850px] h-[550px]',
-        ambientGlowSecondary: 'bg-slate-500/12 top-1/3 right-10 w-[700px] h-[500px]',
+        badge: 'MATCHMAKING INTAKE DESK',
+        ambientGlowPrimary: 'bg-blue-600/14 -top-10 left-1/2 -translate-x-1/2 w-[900px] h-[600px]',
+        ambientGlowSecondary: 'bg-indigo-600/10 top-1/2 left-5 w-[650px] h-[500px]',
+        accentGlow: 'bg-cyan-500/10 bottom-20 right-10 w-[550px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-38',
+      };
+    }
+
+    // 6. About, Process, Results, Case Studies (/about, /process, /results, /case-studies)
+    if (
+      pathname.startsWith('/about') ||
+      pathname.startsWith('/process') ||
+      pathname.startsWith('/results') ||
+      pathname.startsWith('/case-studies')
+    ) {
+      return {
+        id: 'company',
+        imageSrc: '/images/about-meeting.jpg',
         badge: 'LEADOSIA GROWTH ARCHITECTS',
+        ambientGlowPrimary: 'bg-blue-700/12 -top-10 left-10 w-[850px] h-[550px]',
+        ambientGlowSecondary: 'bg-indigo-600/10 top-1/3 right-10 w-[700px] h-[500px]',
+        accentGlow: 'bg-cyan-600/8 bottom-20 left-1/3 w-[600px] h-[450px]',
+        veilGradient: 'from-white/75 via-white/45 to-white/90',
+        imageOpacity: 'opacity-35',
       };
     }
 
-    // 7. Contact
-    if (pathname.startsWith('/contact')) {
-      return {
-        id: 'contact',
-        imageSrc: '/images/hero-skyline.jpg',
-        veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-sky-600/15 -top-10 right-1/4 w-[850px] h-[600px]',
-        ambientGlowSecondary: 'bg-blue-600/12 top-1/2 left-5 w-[700px] h-[500px]',
-        badge: 'KOLKATA HQ // +91 90517 07811',
-      };
-    }
-
-    // 8. Book a Call
-    if (pathname.startsWith('/book-a-call')) {
-      return {
-        id: 'book-a-call',
-        imageSrc: '/images/bg-corporate-towers.jpg',
-        veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-blue-600/15 -top-10 left-1/2 -translate-x-1/2 w-[900px] h-[600px]',
-        ambientGlowSecondary: 'bg-indigo-600/12 top-1/2 left-5 w-[650px] h-[500px]',
-        badge: 'EXECUTIVE STRATEGY SESSION',
-      };
-    }
-
-    // 9. Pricing & Growth Audit
+    // 7. Commercial Models & Pricing (/pricing, /growth-audit)
     if (pathname.startsWith('/pricing') || pathname.startsWith('/growth-audit')) {
       return {
         id: 'commercial',
         imageSrc: '/images/bg-corporate-towers.jpg',
-        veilColor: 'bg-white/62 backdrop-blur-[0.8px]',
-        gradientFade: 'from-white/45 via-white/25 to-white/95',
-        ambientGlowPrimary: 'bg-purple-600/14 -top-10 left-10 w-[850px] h-[550px]',
+        badge: 'COMMERCIAL ENGAGEMENT MODELS',
+        ambientGlowPrimary: 'bg-purple-600/12 -top-10 left-10 w-[850px] h-[550px]',
         ambientGlowSecondary: 'bg-blue-600/12 top-1/3 right-10 w-[700px] h-[500px]',
-        badge: 'COMMERCIAL HYBRID ENGAGEMENT',
+        accentGlow: 'bg-indigo-500/8 bottom-10 left-1/3 w-[550px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-40',
       };
     }
 
-    // Default Fallback
+    // 8. Contact & Communications (/contact)
+    if (pathname.startsWith('/contact')) {
+      return {
+        id: 'contact',
+        imageSrc: '/images/hero-skyline.jpg',
+        badge: 'KOLKATA HQ // +91 90517 07811',
+        ambientGlowPrimary: 'bg-sky-600/14 -top-10 right-1/4 w-[850px] h-[600px]',
+        ambientGlowSecondary: 'bg-blue-600/12 top-1/2 left-5 w-[700px] h-[500px]',
+        accentGlow: 'bg-cyan-400/8 bottom-20 right-10 w-[600px] h-[450px]',
+        veilGradient: 'from-white/70 via-white/40 to-white/90',
+        imageOpacity: 'opacity-38',
+      };
+    }
+
+    // 9. Default Global Backdrop (Home, Resources, FAQs, Legal, etc.)
     return {
       id: 'default',
       imageSrc: '/images/hero-skyline.jpg',
-      veilColor: 'bg-white/60 backdrop-blur-[0.8px]',
-      gradientFade: 'from-white/45 via-white/25 to-white/95',
-      ambientGlowPrimary: 'bg-blue-600/12 -top-10 left-1/3 w-[800px] h-[500px]',
-      ambientGlowSecondary: 'bg-indigo-600/10 top-1/2 right-10 w-[650px] h-[450px]',
+      badge: 'TWO-SIDED VERIFIED MARKETPLACE',
+      ambientGlowPrimary: 'bg-blue-600/12 -top-10 left-1/4 w-[850px] h-[550px]',
+      ambientGlowSecondary: 'bg-cyan-400/10 top-1/2 right-10 w-[700px] h-[500px]',
+      accentGlow: 'bg-indigo-500/8 bottom-10 left-1/3 w-[600px] h-[450px]',
+      veilGradient: 'from-white/70 via-white/40 to-white/90',
+      imageOpacity: 'opacity-38',
     };
   };
 
@@ -190,30 +157,28 @@ export default function PageBackground() {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
     >
-      {/* 1. Classy Photographic Architectural Skyline Image (Matching the Hero Section) */}
+      {/* 1. Photographic Architectural Backdrop with Smooth Route Transition */}
       <div className="absolute inset-0 transition-opacity duration-700">
         <Image
+          key={config.id}
           src={config.imageSrc}
-          alt="Modern Corporate Architectural Skyline"
+          alt="Leadosia Architectural Atmosphere"
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className={`object-cover object-center ${config.imageOpacity} transition-opacity duration-700`}
         />
 
-        {/* 2. Light Luxury Protective Veil: Keeps the beautiful architectural glass visible while maintaining 100% crisp text contrast */}
-        <div className={`absolute inset-0 ${config.veilColor} transition-all duration-700`} />
-
-        {/* 3. Smooth Depth Gradient Fade */}
+        {/* 2. Protective Ambient Veil: Maintains 100% crisp text readability while preserving photographic depth */}
         <div
-          className={`absolute inset-0 bg-gradient-to-b ${config.gradientFade} transition-all duration-700`}
+          className={`absolute inset-0 bg-gradient-to-b ${config.veilGradient} backdrop-blur-[0.5px] transition-all duration-700`}
         />
       </div>
 
-      {/* 4. Elegant Subtle Dot Matrix (Exact same as hero section for cohesive corporate feel) */}
-      <div className="absolute inset-0 bg-[radial-gradient(#1E4FD8_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.035] pointer-events-none" />
+      {/* 3. Subtle Modern Architectural Dot-Grid Matrix */}
+      <div className="absolute inset-0 bg-[radial-gradient(#1E4FD8_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.038] pointer-events-none" />
 
-      {/* 5. Ambient Architectural Lighting (Soft, Executive Atmosphere) */}
+      {/* 4. Ambient Colored Lighting Orbs (Adds luminous life & depth across all pages) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
           className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 ${config.ambientGlowPrimary}`}
@@ -228,19 +193,19 @@ export default function PageBackground() {
         )}
       </div>
 
-      {/* 6. Subtle Modernist Architectural Label (Upper Right, Discreete) */}
+      {/* 5. Modernist Architectural Label (Upper Right on Desktop) */}
       {config.badge && (
-        <div className="hidden lg:block absolute top-24 right-10 pointer-events-none select-none">
-          <span className="font-heading text-[10px] font-extrabold uppercase tracking-[0.25em] text-slate-500/60 bg-white/70 border border-slate-200/60 px-3.5 py-1 rounded-full backdrop-blur-sm shadow-soft-xs">
+        <div className="hidden xl:block absolute top-24 right-10 pointer-events-none select-none z-10">
+          <span className="font-heading text-[10px] font-extrabold uppercase tracking-[0.22em] text-slate-500/70 bg-white/80 border border-slate-200/70 px-3.5 py-1 rounded-full backdrop-blur-md shadow-soft-2xs">
             {config.badge}
           </span>
         </div>
       )}
 
-      {/* 7. Header Clearance Vignette */}
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-white/90 via-white/40 to-transparent pointer-events-none" />
+      {/* 6. Header Clearance Vignette */}
+      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-white/85 via-white/35 to-transparent pointer-events-none" />
 
-      {/* 8. Footer Transition Vignette */}
+      {/* 7. Footer Clearance Vignette */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white via-white/60 to-transparent pointer-events-none" />
     </div>
   );

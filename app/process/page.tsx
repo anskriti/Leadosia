@@ -2,195 +2,212 @@ import React from 'react';
 import Link from 'next/link';
 import {
   Compass,
-  Lightbulb,
-  Rocket,
-  Sliders,
-  TrendingUp,
+  FileCheck2,
+  Sparkles,
+  Lock,
+  CalendarCheck,
   BarChart3,
   CheckCircle2,
   ArrowRight,
-  PhoneCall,
+  ShieldCheck,
+  Building2,
+  Stethoscope,
 } from 'lucide-react';
 
 export const metadata = {
-  title: 'Our Methodology & 6-Step Growth Process | leadosia',
-  description: 'A transparent look into our 6-step customer acquisition methodology: Discover, Strategise, Launch, Optimise, Scale, and Report.',
+  title: 'How Leadosia Works | 6-Step Verified Matchmaking Process',
+  description:
+    'A transparent look into our 6-step matchmaking framework: Tell Us What You Need, We Verify & Qualify, We Find Matches, We Connect You, You Explore/Visit, and We Track the Outcome.',
 };
 
 export default function ProcessPage() {
   const steps = [
     {
       num: '01',
-      title: 'Discover & Forensic Audit',
-      badge: 'Week 1',
+      title: 'Tell Us What You Need',
+      badge: 'Step 1: Requirement Intake',
       icon: Compass,
-      desc: 'We perform a forensic breakdown of your existing customer economics, ad accounts, pixel health, and competitive positioning.',
+      desc: 'Submit your structured preferences without tedious phone tag. Consumers and businesses share exact location, budget bands, BHK, or consultation formats.',
       deliverables: [
-        'CAC and LTV unit economics calibration',
-        'Tracking audit (Meta CAPI & Google Offline check)',
-        'Competitor ad intelligence & angle mapping',
-        'Sales qualification bottleneck identification',
+        'Structured forms capturing verified criteria',
+        'Buyer, seller, patient, or builder requirements',
+        'Masked contact info protected by default',
+        'Instant confirmation & reference tracking ID',
       ],
     },
     {
       num: '02',
-      title: 'Strategise & Growth Architecture',
-      badge: 'Week 2',
-      icon: Lightbulb,
-      desc: 'We build your bespoke customer acquisition blueprint, draft direct-response creative angles, and configure your 0–100 lead scoring rules.',
+      title: 'We Verify & Qualify',
+      badge: 'Step 2: Administrative Review',
+      icon: FileCheck2,
+      desc: 'Our operations team reviews submissions against verified registry criteria. We inspect title documents, RERA approvals, and clinic licenses.',
       deliverables: [
-        'High-converting hook and script matrices',
-        'Next.js landing page wireframes & CRO plan',
-        'Modular scoring criteria (Budget, location, timeline)',
-        'CRM & WhatsApp instant routing workflows',
+        'Resale deed & tax receipt reviews',
+        'RERA sanction plan & developer vetting',
+        'Healthcare clinic registration checks',
+        'Intent scoring to screen out casual enquiries',
       ],
     },
     {
       num: '03',
-      title: 'Build, Track & Launch',
-      badge: 'Week 3',
-      icon: Rocket,
-      desc: 'We deploy sub-second landing pages, production-ready ad creatives, and wire server-side conversion postbacks to ad networks.',
+      title: 'Deterministic Matchmaking',
+      badge: 'Step 3: Scoring & Compatibility',
+      icon: Sparkles,
+      desc: 'Our deterministic scoring engine compares stated requirements against verified active supply. We calculate transparent compatibility scores.',
       deliverables: [
-        'Full ad campaign architecture across Google/Meta/LinkedIn',
-        'Sub-second Next.js conversion funnels live',
-        'Automated calendar booking & reminder sequences',
-        'Meta CAPI & GA4 server-side verification',
+        'Location & micro-market distance alignment',
+        'Budget and pricing compatibility',
+        'Specific inventory & service matching',
+        'No random broker referrals or spam',
       ],
     },
     {
       num: '04',
-      title: 'Optimise & Creative Sprints',
-      badge: 'Weeks 4–6',
-      icon: Sliders,
-      desc: 'We run weekly A/B split tests on ad hooks, video creatives, copy, and qualification forms to rapidly drive down cost per qualified lead.',
+      title: 'Controlled Connection',
+      badge: 'Step 4: Contact Authorization',
+      icon: Lock,
+      desc: 'Zero broker spam. Direct contact information is only shared after mutual verification and explicit authorization by both sides.',
       deliverables: [
-        '10–15 fresh creative variants tested monthly',
-        'Negative keyword pruning & audience tiering',
-        'Landing page split tests (headlines, proof, CTAs)',
-        'Client lead-quality feedback review',
+        'Confidential patient and buyer privacy',
+        'Authorized introductions only',
+        'Protected phone and email masked routing',
+        'Audit-logged contact release',
       ],
     },
     {
       num: '05',
-      title: 'Aggressive Capital Scale',
-      badge: 'Weeks 7–12',
-      icon: TrendingUp,
-      desc: 'Once unit economics are proven and meeting show-up rates are validated, we systematically ramp media spend to expand market share.',
+      title: 'Explore, Consult & Visit',
+      badge: 'Step 5: Operational Coordination',
+      icon: CalendarCheck,
+      desc: 'We assist in coordinating scheduled site visits for properties and telehealth or in-person clinic consultations with dedicated follow-up.',
       deliverables: [
-        'Horizontal audience expansion (Lookalikes & Broad)',
-        'Channel diversification (Search to YouTube to Native)',
-        'Budget scaling rules to prevent CAC inflation',
-        'Sales capacity coordination with client team',
+        'Scheduled physical site visits',
+        'In-person or telemedicine clinic appointments',
+        'Managed reschedule and cancellation handling',
+        'Direct coordination support',
       ],
     },
     {
       num: '06',
-      title: 'Report & Feedback Loop',
-      badge: 'Ongoing',
+      title: 'Track the Outcome',
+      badge: 'Step 6: Resolution & Reporting',
       icon: BarChart3,
-      desc: 'Continuous bi-weekly strategy reviews comparing spend to closed revenue, feeding actual deals back into machine learning models.',
+      desc: 'All marketplace interactions are monitored with operational response SLAs, dispute resolution workflows, and outcome tracking to completion.',
       deliverables: [
-        'Client Opportunity Portal real-time dashboard',
-        'Offline revenue attribution postbacks to ad engines',
-        'Bi-weekly executive strategy sprint calls',
-        'Lead scoring weight adjustments',
+        'Strict first-response SLA monitoring',
+        'Partner dispute resolution workflow',
+        'Transparent negotiation progress tracking',
+        'Closed deal and outcome verification',
       ],
     },
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          Methodology
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
-          The 6-Step Systematic Growth Loop
-        </h1>
-        <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-          Predictable scale is not an accident. It is the result of disciplined auditing, creative velocity, and continuous algorithmic qualification.
-        </p>
-      </div>
+    <div className="min-h-screen bg-transparent text-slate-900 pb-24 space-y-20">
+      {/* 1. HERO */}
+      <section className="relative pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-blue-50/60 via-slate-50/40 to-white border-b border-slate-100 overflow-hidden">
+        <div className="max-w-4xl mx-auto text-center space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold shadow-soft-xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+            <span>The Matchmaking Framework</span>
+          </div>
 
-      {/* Timeline Steps */}
-      <div className="space-y-8 relative">
-        {/* Connecting line */}
-        <div className="hidden lg:block absolute left-1/2 top-10 bottom-10 w-0.5 bg-blue-100 -translate-x-1/2" />
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-slate-900 tracking-tight leading-[1.15]">
+            How Leadosia Works:{' '}
+            <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              From Intake to Outcome
+            </span>
+          </h1>
 
-        {steps.map((step, idx) => {
-          const Icon = step.icon;
-          const isEven = idx % 2 === 0;
-          return (
-            <div
-              key={step.num}
-              className={`flex flex-col lg:flex-row items-center gap-8 ${
-                isEven ? 'lg:flex-row-reverse' : ''
-              }`}
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            We built a managed two-sided marketplace designed to replace unverified lead lists with structured requirement capture, administrative verification, and deterministic matchmaking.
+          </p>
+
+          <div className="pt-2 flex items-center justify-center gap-3">
+            <Link
+              href="/get-started"
+              className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-sm flex items-center gap-2 transition-all"
             >
-              {/* Content Card */}
-              <div className="w-full lg:w-1/2">
-                <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-sm hover:shadow-soft-md hover:border-blue-300 transition-all">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-600 font-heading">
-                      Phase {step.num} • {step.badge}
-                    </span>
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                      <Icon className="w-5 h-5" />
+              <span>Get Started</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. 6-STEP PROCESS BREAKDOWN */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {steps.map((step) => {
+            const Icon = step.icon;
+            return (
+              <div
+                key={step.num}
+                className="p-8 rounded-3xl bg-white border border-slate-200 shadow-soft-xs space-y-5 hover:border-blue-300 hover:shadow-soft-md transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">
+                      {step.num}
                     </div>
+                    <span className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200/60">
+                      {step.badge}
+                    </span>
                   </div>
 
-                  <h3 className="text-2xl font-bold font-heading text-slate-900 mb-2">
+                  <h3 className="text-xl font-bold font-heading text-slate-900">
                     {step.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     {step.desc}
                   </p>
+                </div>
 
-                  <div className="space-y-2 pt-4 border-t border-slate-100">
-                    <span className="text-xs font-bold uppercase text-slate-400 block font-heading">
-                      Key Deliverables:
-                    </span>
+                <div className="pt-4 border-t border-slate-100 space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-heading">
+                    Key Deliverables
+                  </span>
+                  <ul className="space-y-1.5 text-xs text-slate-700">
                     {step.deliverables.map((d, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-slate-700">
-                        <CheckCircle2 className="w-4 h-4 text-brand-success flex-shrink-0 mt-0.5" />
+                      <li key={i} className="flex items-center gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         <span>{d}</span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </div>
+            );
+          })}
+        </div>
+      </section>
 
-              {/* Central Node */}
-              <div className="hidden lg:flex w-12 h-12 rounded-full bg-navy-950 border-4 border-white text-white items-center justify-center font-bold text-xs shadow-md z-10">
-                {step.num}
-              </div>
-
-              {/* Spacer */}
-              <div className="hidden lg:block w-1/2" />
-            </div>
-          );
-        })}
-      </div>
-
-      {/* CTA Bottom */}
-      <div className="rounded-3xl bg-navy-950 text-white p-10 md:p-14 text-center border border-navy-800">
-        <h3 className="text-2xl sm:text-3xl font-bold font-heading mb-3">
-          Ready to Run This Process For Your Business?
-        </h3>
-        <p className="text-slate-300 text-sm max-w-xl mx-auto mb-6">
-          Schedule your 45-minute growth architecture session and let us map Phase 01 for your brand.
-        </p>
-        <Link
-          href="/book-a-call"
-          className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white shadow-md"
-        >
-          <PhoneCall className="w-4 h-4" />
-          <span>Book Strategy Call</span>
-        </Link>
-      </div>
+      {/* 3. SAFETY NOTICE & BOTTOM CTA */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 text-center space-y-4">
+          <h3 className="text-2xl font-bold font-heading text-slate-900">
+            Find the Right Opportunity. Connect With Confidence.
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+            Whether you are searching for a verified home, looking for an audited fertility clinic, or listing a new project, our operations desk is here to help.
+          </p>
+          <div className="pt-2 flex items-center justify-center gap-3">
+            <Link
+              href="/get-started"
+              className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-sm transition-all"
+            >
+              Get Started Now
+            </Link>
+            <Link
+              href="/partners"
+              className="px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs border border-slate-200 transition-all"
+            >
+              Partner With Us
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

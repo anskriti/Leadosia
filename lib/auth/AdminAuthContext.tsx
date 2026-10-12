@@ -103,6 +103,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
 
   const switchRole = (newRole: AdminRole) => {
     if (!adminUser) return;
+    // Security check: Only authenticated superAdmin or admin may simulate alternative views
+    if (profile?.role !== 'superAdmin' && profile?.role !== 'admin') {
+      console.warn('[Security] Unauthorized attempt to switch clearance role by non-admin staff.');
+      return;
+    }
     setAdminUser({
       ...adminUser,
       role: newRole,

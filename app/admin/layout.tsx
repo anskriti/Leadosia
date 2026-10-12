@@ -25,7 +25,16 @@ import {
   Lock,
   Menu,
   X,
+  Home,
+  UserCheck,
+  Compass,
+  CalendarCheck,
+  Layers,
+  Award,
+  Activity,
+  Clock,
 } from 'lucide-react';
+import { DataService } from '@/lib/firebase/firestore';
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -33,6 +42,25 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const { adminUser, isAuthenticated, isLoading, logout, switchRole } = useAdminAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (!globalSearchQuery.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const results = await DataService.searchOperations(globalSearchQuery, { limit: 8 });
+        setSearchResults(results);
+      } catch (err) {
+        console.error('Operational search failed:', err);
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [globalSearchQuery]);
 
   // If on login page, render children directly (no sidebar/header)
   const isLoginPage = pathname === '/admin/login';
@@ -46,6 +74,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   // Close mobile drawer on route change
   useEffect(() => {
     setMobileNavOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   // Close mobile drawer on Escape key & manage body scroll lock
@@ -97,7 +126,21 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+    { label: 'SLA Dashboard', href: '/admin/operations/sla', icon: Clock, badge: 'SLA' },
+    { label: 'Visits & Calendar', href: '/admin/operations/calendar', icon: CalendarCheck, badge: 'Ops' },
+    { label: 'Disputes Queue', href: '/admin/disputes', icon: ShieldAlert, badge: 'Ops' },
+    { label: 'Partner Ops', href: '/admin/operations/partners', icon: Building2, badge: 'Ops' },
+    { label: 'Operational Reports', href: '/admin/reports', icon: TrendingUp, badge: 'Reports' },
     { label: 'Leads & Scoring', href: '/admin/leads', icon: Users, badge: 'Live' },
+    { label: 'Properties', href: '/admin/properties', icon: Home, badge: 'New' },
+    { label: 'Projects', href: '/admin/projects', icon: Layers, badge: 'Phase 7' },
+    { label: 'Builders', href: '/admin/builders', icon: Building2, badge: 'Phase 7' },
+    { label: 'IVF Clinics', href: '/admin/ivf-providers', icon: Activity, badge: 'Phase 8' },
+    { label: 'Sellers', href: '/admin/sellers', icon: UserCheck },
+    { label: 'Buyers', href: '/admin/buyers', icon: Compass, badge: 'Phase 4' },
+    { label: 'Matches', href: '/admin/matches', icon: Sparkles, badge: 'Phase 5' },
+    { label: 'Site Visits', href: '/admin/site-visits', icon: CalendarCheck, badge: 'Phase 6' },
+    { label: 'Deals & Outcomes', href: '/admin/deals', icon: Award, badge: 'Phase 6' },
     { label: 'Clients & Capacity', href: '/admin/clients', icon: Building2 },
     { label: 'Ad Campaigns', href: '/admin/campaigns', icon: TrendingUp },
     { label: 'Appointments', href: '/admin/appointments', icon: Calendar },
@@ -393,9 +436,70 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search..."
+                  value={globalSearchQuery}
+                  onChange={(e) => {
+                    setGlobalSearchQuery(e.target.value);
+                    setSearchOpen(true);
+                  }}
+                  onFocus={() => setSearchOpen(true)}
+                  placeholder="Search leads, matches, properties, partners, disputes..."
                   className="w-full pl-8 sm:pl-9 pr-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 truncate"
                 />
+
+                {/* Search Results Dropdown */}
+                {searchOpen && globalSearchQuery.trim().length > 0 && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-30" 
+                      onClick={() => setSearchOpen(false)} 
+                    />
+                    <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl shadow-xl border border-slate-200/80 p-2 z-40 max-h-80 overflow-y-auto">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
+                        Operational Search Results ({searchResults.length})
+                      </div>
+                      {searchResults.length === 0 ? (
+                        <div className="text-xs text-slate-500 p-3 text-center">
+                          No matching records found.
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          {searchResults.map((res) => (
+                            <Link
+                              key={`${res.entityType}-${res.id}`}
+                              href={res.link}
+                              onClick={() => {
+                                setSearchOpen(false);
+                                setGlobalSearchQuery('');
+                              }}
+                              className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors group"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                                    res.entityType === 'lead' ? 'bg-blue-50 text-blue-700' :
+                                    res.entityType === 'dispute' ? 'bg-amber-50 text-amber-700' :
+                                    res.entityType === 'partner' ? 'bg-purple-50 text-purple-700' :
+                                    res.entityType === 'match' ? 'bg-emerald-50 text-emerald-700' :
+                                    'bg-slate-100 text-slate-700'
+                                  }`}>
+                                    {res.entityType}
+                                  </span>
+                                  <span className="text-xs font-semibold text-slate-800 truncate group-hover:text-blue-600">
+                                    {res.title}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                                  {res.subtitle}
+                                </div>
+                              </div>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 ml-2 flex-shrink-0" />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 

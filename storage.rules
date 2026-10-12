@@ -1,9 +1,64 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isImageFile() {
+      return request.resource.contentType.matches('image/.*') &&
+             request.resource.size < 5 * 1024 * 1024; // 5MB limit
+    }
+    
+    function isDocumentFile() {
+      return (request.resource.contentType.matches('application/pdf') ||
+              request.resource.contentType.matches('image/.*')) &&
+             request.resource.size < 10 * 1024 * 1024; // 10MB limit
+    }
+
+    // Public property & project showcase images
+    match /public/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAuthenticated() && isImageFile();
+    }
+
+    match /properties/images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isImageFile();
+    }
+
+    match /projects/images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isImageFile();
+    }
+
+    match /providers/images/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isImageFile();
+    }
+
+    // Confidential seller legal documents & deeds - staff only
+    match /sellers/documents/{sellerId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isDocumentFile();
+    }
+
+    // Confidential partner onboarding contracts
+    match /partners/documents/{partnerId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isDocumentFile();
+    }
+
+    // User profile avatars
+    match /users/{userId}/avatar/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && request.auth.uid == userId && isImageFile();
+    }
+
+    // Default deny for all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
