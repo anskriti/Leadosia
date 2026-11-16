@@ -20,6 +20,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function IvfPartnerPage() {
   const [formData, setFormData] = useState({
@@ -133,6 +134,7 @@ export default function IvfPartnerPage() {
         monthlyLeadQuota: 50,
       });
 
+      fireSubmissionConfetti();
       setSubmittedPartner(partner);
     } catch (err: any) {
       console.error('IVF partner submission error:', err);
@@ -462,7 +464,7 @@ export default function IvfPartnerPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-soft-sm flex items-center justify-center gap-2 transition-all mt-4"
+                className="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-soft-sm hover:shadow-soft-md btn-interactive btn-gleam flex items-center justify-center gap-2 transition-all mt-4 disabled:opacity-60"
               >
                 <span>{loading ? 'Submitting Application...' : 'Partner With Leadosia'}</span>
                 <ArrowRight className="w-4 h-4" />

@@ -157,28 +157,44 @@ service cloud.firestore {
     }
 
     // Phase 2-7 Marketplace Entities
-    // Sellers: Public intake submission; reading/managing restricted to staff
+    // Sellers: Public intake submission; reading/managing restricted to staff or authenticated owner
     match /sellers/{sellerId} {
       allow create: if true; // Public seller intake
-      allow read, update: if isInternalStaff();
+      allow read, update: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.userId == request.auth.uid ||
+          sellerId == request.auth.uid
+        )
+      );
       allow delete: if isAdmin();
     }
 
-    // Properties: Public can only read approved and publicly listed properties; updates restricted to staff; public intake create allowed
+    // Properties: Public can only read approved and publicly listed properties; authenticated owner can view own submissions; updates restricted to staff; public intake create allowed
     match /properties/{propertyId} {
       allow read: if isInternalStaff() || (
         resource.data.isPubliclyListed == true && 
         resource.data.verificationStatus in ['approved-for-marketing', 'live', 'matched']
+      ) || (
+        isAuthenticated() && (
+          resource.data.sellerId == request.auth.uid ||
+          resource.data.userId == request.auth.uid
+        )
       );
       allow create: if true; // Public resale property intake submission
       allow update: if isInternalStaff();
       allow delete: if isAdmin();
     }
 
-    // Buyer Requirements: Public intake submission; reading/managing restricted to staff
+    // Buyer Requirements: Public intake submission; reading restricted to staff or authenticated owner
     match /buyerRequirements/{reqId} {
       allow create: if true; // Public buyer intake
-      allow read, update: if isInternalStaff();
+      allow read: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.userId == request.auth.uid ||
+          resource.data.buyerId == request.auth.uid
+        )
+      );
+      allow update: if isInternalStaff();
       allow delete: if isAdmin();
     }
 

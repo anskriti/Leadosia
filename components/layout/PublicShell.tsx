@@ -12,7 +12,10 @@ import PageBackground from '@/components/public/PageBackground';
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPortal = pathname?.startsWith('/admin') || pathname?.startsWith('/client');
+  const isPortal =
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/client') ||
+    pathname?.startsWith('/dashboard');
 
   if (isPortal) {
     return <>{children}</>;

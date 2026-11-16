@@ -184,6 +184,119 @@ h1, h2, h3, h4, .font-heading {
   animation: pulse-glow 5s ease-in-out infinite;
 }
 
+/* Ambient Drifting & Breathing Background Animations */
+@keyframes ambient-drift-slow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(35px, -45px) scale(1.08);
+  }
+  66% {
+    transform: translate(-30px, 25px) scale(0.95);
+  }
+}
+
+@keyframes ambient-drift-reverse {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 35px) scale(0.94);
+  }
+  66% {
+    transform: translate(30px, -30px) scale(1.07);
+  }
+}
+
+@keyframes ambient-pulse-breathe {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes float-particle {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-16px) translateX(8px);
+  }
+}
+
+@keyframes btn-gleam {
+  0% {
+    left: -70%;
+  }
+  25%, 100% {
+    left: 150%;
+  }
+}
+
+.animate-ambient-orb-1 {
+  animation: ambient-drift-slow 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ambient-orb-2 {
+  animation: ambient-drift-reverse 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ambient-orb-3 {
+  animation: ambient-pulse-breathe 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-particle {
+  animation: float-particle 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Interactive Form Submission & Button Click Animations */
+.btn-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-interactive:active:not(:disabled) {
+  transform: scale(0.965);
+  filter: brightness(0.95);
+}
+
+.btn-interactive:hover:not(:disabled) {
+  box-shadow: 0 10px 25px -4px rgba(30, 79, 216, 0.35);
+}
+
+.btn-gleam {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gleam::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -70%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: rotate(25deg);
+  pointer-events: none;
+  animation: btn-gleam 4.5s infinite ease-in-out;
+}
+
 /* Reduced motion preference respect */
 @media (prefers-reduced-motion: reduce) {
   * {

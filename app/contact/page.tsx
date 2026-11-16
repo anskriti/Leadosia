@@ -13,6 +13,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function ContactPage() {
   const [activeTab, setActiveTab] = useState<'general' | 'business'>('business');
@@ -67,6 +68,7 @@ export default function ContactPage() {
         landingPage: '/contact',
       });
 
+      fireSubmissionConfetti();
       setIsSuccess(true);
     } catch (err: any) {
       console.error('Contact submission error', err);
@@ -388,7 +390,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     'Dispatching Request...'

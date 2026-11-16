@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 import {
   APPOINTMENT_TIME_SLOTS,
   DEFAULT_APPOINTMENT_TIMEZONE,
@@ -86,6 +87,7 @@ export default function BookCallWidget() {
         notes,
       });
 
+      fireSubmissionConfetti();
       setIsBooked(true);
     } catch (err: any) {
       console.error('Booking failed', err);
@@ -430,7 +432,7 @@ export default function BookCallWidget() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue transition-all flex items-center justify-center gap-2 active:scale-98 disabled:opacity-50"
+          className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-bold text-sm shadow-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {isSubmitting ? (
             'Holding Calendar Slot...'

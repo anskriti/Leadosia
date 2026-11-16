@@ -16,6 +16,7 @@ import {
   HeartHandshake,
   Clock,
   Layers,
+  User,
 } from 'lucide-react';
 
 export default function GetStartedUniversalEntryPage() {
@@ -76,6 +77,28 @@ export default function GetStartedUniversalEntryPage() {
               <HeartHandshake className="w-3.5 h-3.5" />
               <span>Partner With Us</span>
             </button>
+          </div>
+        </div>
+
+        {/* Account Access Gateway Banner */}
+        <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-slate-600">
+            <User className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>Looking to manage your property submissions or buyer requirements?</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/login"
+              className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-xs transition-colors"
+            >
+              Create Account
+            </Link>
           </div>
         </div>
 

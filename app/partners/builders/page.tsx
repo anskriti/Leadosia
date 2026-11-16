@@ -21,6 +21,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function BuilderPartnerPage() {
   const [formData, setFormData] = useState({
@@ -107,6 +108,7 @@ export default function BuilderPartnerPage() {
         registrationDetails: formData.registrationDetails.trim() || undefined,
       });
 
+      fireSubmissionConfetti();
       setSubmittedPartner(partner);
     } catch (err: any) {
       console.error('Builder submission error:', err);
@@ -427,7 +429,7 @@ export default function BuilderPartnerPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-sm flex items-center justify-center gap-2 transition-all mt-4"
+                className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-sm hover:shadow-glow-blue btn-interactive btn-gleam flex items-center justify-center gap-2 transition-all mt-4 disabled:opacity-60"
               >
                 <span>{loading ? 'Submitting Application...' : 'Partner With Leadosia'}</span>
                 <ArrowRight className="w-4 h-4" />

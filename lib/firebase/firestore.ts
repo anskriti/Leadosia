@@ -294,7 +294,7 @@ export const DataService = {
         const snap = await getDocs(q);
         return snap.docs.map((d) => ({ id: d.id, ...d.data() } as Lead));
       } catch (err) {
-        console.error('[Firebase Error] Live Firestore getLeads() failed on project leadoosia-ee9ad:', err);
+        console.error('[Firebase Error] Live Firestore getLeads() failed on project leadosia-ee9ad:', err);
         throw err;
       }
     }

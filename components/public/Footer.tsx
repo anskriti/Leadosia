@@ -18,6 +18,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
@@ -29,6 +30,7 @@ export default function Footer() {
     setStatus('loading');
     try {
       await DataService.createSubscriber(email, 'Website Footer');
+      fireSubmissionConfetti();
       setStatus('success');
       setEmail('');
     } catch (err) {
@@ -234,7 +236,7 @@ export default function Footer() {
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="w-full py-2 px-3 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition-colors flex items-center justify-center gap-1"
+                className="w-full py-2 px-3 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition-colors flex items-center justify-center gap-1 btn-interactive btn-gleam"
               >
                 <span>{status === 'loading' ? 'Joining...' : status === 'success' ? 'Joined!' : 'Subscribe'}</span>
                 <ArrowRight className="w-3 h-3" />
@@ -266,6 +268,12 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <Link href="/login" className="hover:text-blue-400 font-semibold transition-colors">
+              Sign In
+            </Link>
+            <Link href="/signup" className="hover:text-blue-400 font-semibold transition-colors">
+              Create Account
+            </Link>
             <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">
               Privacy Policy
             </Link>

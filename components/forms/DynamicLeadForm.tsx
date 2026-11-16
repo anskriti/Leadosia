@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { IndustryType, Lead } from '@/types/lead';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 interface DynamicLeadFormProps {
   initialIndustry?: IndustryType;
@@ -192,6 +193,7 @@ export default function DynamicLeadForm({
       if (typeof document !== 'undefined' && document.referrer) leadPayload.referrer = document.referrer;
 
       const newLead = await DataService.createLead(leadPayload);
+      fireSubmissionConfetti();
       setSubmittedLead(newLead);
     } catch (err: any) {
       console.error('Submission failed', err);
@@ -665,7 +667,7 @@ export default function DynamicLeadForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-semibold text-sm shadow-md hover:shadow-glow-blue transition-all flex items-center justify-center gap-2 active:scale-98"
+          className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-heading font-semibold text-sm shadow-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <span className="flex items-center gap-2">

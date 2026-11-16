@@ -178,19 +178,25 @@ export default function PageBackground() {
       {/* 3. Subtle Modern Architectural Dot-Grid Matrix */}
       <div className="absolute inset-0 bg-[radial-gradient(#1E4FD8_1px,transparent_1px)] [background-size:28px_28px] opacity-[0.038] pointer-events-none" />
 
-      {/* 4. Ambient Colored Lighting Orbs (Adds luminous life & depth across all pages) */}
+      {/* 4. Ambient Colored Lighting Orbs (Adds luminous dynamic life & depth across all pages) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div
-          className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 ${config.ambientGlowPrimary}`}
+          className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 animate-ambient-orb-1 ${config.ambientGlowPrimary}`}
         />
         <div
-          className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 ${config.ambientGlowSecondary}`}
+          className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 animate-ambient-orb-2 ${config.ambientGlowSecondary}`}
         />
         {config.accentGlow && (
           <div
-            className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 ${config.accentGlow}`}
+            className={`absolute rounded-full blur-3xl pointer-events-none transition-all duration-1000 animate-ambient-orb-3 ${config.accentGlow}`}
           />
         )}
+
+        {/* Ambient Subtle Luminous Floating Particles */}
+        <div className="hidden sm:block absolute top-[20%] left-[15%] w-2 h-2 rounded-full bg-blue-500/30 blur-[1px] animate-particle" style={{ animationDuration: '7s' }} />
+        <div className="hidden sm:block absolute top-[40%] right-[12%] w-2.5 h-2.5 rounded-full bg-cyan-400/25 blur-[1px] animate-particle" style={{ animationDuration: '9s', animationDelay: '2s' }} />
+        <div className="hidden sm:block absolute top-[65%] left-[25%] w-2 h-2 rounded-full bg-teal-400/25 blur-[1px] animate-particle" style={{ animationDuration: '8s', animationDelay: '3.5s' }} />
+        <div className="hidden sm:block absolute top-[80%] right-[22%] w-3 h-3 rounded-full bg-indigo-400/20 blur-[1.5px] animate-particle" style={{ animationDuration: '11s', animationDelay: '1s' }} />
       </div>
 
       {/* 5. Modernist Architectural Label (Upper Right on Desktop) */}

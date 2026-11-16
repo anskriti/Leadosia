@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
 import { GrowthAuditSubmission } from '@/types/appointment';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function GrowthAuditForm() {
   const [step, setStep] = useState(1);
@@ -109,6 +110,7 @@ export default function GrowthAuditForm() {
         recommendations: evaluation.recommendations,
       });
 
+      fireSubmissionConfetti();
       setAuditResult(newSubmission);
     } catch (err) {
       console.error('Audit submission failed', err);
@@ -427,7 +429,7 @@ export default function GrowthAuditForm() {
               <button
                 type="submit"
                 disabled={isEvaluating}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:opacity-95 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 btn-interactive btn-gleam"
               >
                 {isEvaluating ? (
                   'Calculating 0-100 Scorecard...'

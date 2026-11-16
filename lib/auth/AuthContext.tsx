@@ -4,27 +4,54 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import type { User } from 'firebase/auth';
 import {
   signInWithEmail,
+  signUpWithEmail,
+  signInWithGoogle,
+  sendUserEmailVerification,
   signOutUser,
   onAuthStateChange,
   fetchUserProfile,
+  updateUserProfile,
   formatAuthError,
 } from '@/lib/firebase/auth';
-import { UserProfile, UserRole } from '@/types/auth';
+import { UserProfile, UserRole, AccountType } from '@/types/auth';
 
 export interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   role: UserRole | null;
+  primaryAccountType: AccountType | null;
   loading: boolean;
   isAuthenticated: boolean;
+  isEmailVerified: boolean;
   signIn: (email: string, password: string) => Promise<{
     success: boolean;
     user?: User;
     profile?: UserProfile | null;
     error?: string;
   }>;
+  signUp: (
+    email: string,
+    password: string,
+    displayName: string,
+    accountType: AccountType
+  ) => Promise<{
+    success: boolean;
+    user?: User;
+    profile?: UserProfile;
+    error?: string;
+  }>;
+  signInWithGoogleAuth: (accountType?: AccountType) => Promise<{
+    success: boolean;
+    user?: User;
+    profile?: UserProfile | null;
+    isNewUser?: boolean;
+    error?: string;
+  }>;
+  sendVerification: () => Promise<{ success: boolean; error?: string }>;
+  reloadUser: () => Promise<User | null>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<UserProfile | null>;
+  updateProfileData: (updates: Partial<UserProfile>) => Promise<{ success: boolean; error?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -39,12 +66,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(null);
       return null;
     }
-
-    console.log('[Auth Debug] loadUserProfile for authenticated user:', {
-      uid: firebaseUser.uid,
-      email: firebaseUser.email,
-      documentPath: `/users/${firebaseUser.uid}`,
-    });
 
     try {
       const userProfile = await fetchUserProfile(firebaseUser.uid, firebaseUser.email || undefined);
@@ -89,12 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }> => {
     setLoading(true);
     try {
-      console.log(`[Auth Debug] Initiating signInWithEmailAndPassword for email: ${email}`);
       const signedInUser = await signInWithEmail(email, password);
-      console.log('[Auth Debug] Firebase Auth signIn succeeded:', {
-        uid: signedInUser.uid,
-        email: signedInUser.email,
-      });
       setUser(signedInUser);
 
       try {
@@ -122,6 +138,100 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signUp = async (
+    email: string,
+    password: string,
+    displayName: string,
+    accountType: AccountType
+  ): Promise<{
+    success: boolean;
+    user?: User;
+    profile?: UserProfile;
+    error?: string;
+  }> => {
+    setLoading(true);
+    try {
+      const res = await signUpWithEmail(email, password, displayName, accountType);
+      setUser(res.user);
+      setProfile(res.profile);
+      setLoading(false);
+      return { success: true, user: res.user, profile: res.profile };
+    } catch (err: any) {
+      setLoading(false);
+      const formatted = formatAuthError(err);
+      return { success: false, error: formatted };
+    }
+  };
+
+  const signInWithGoogleAuth = async (
+    accountType?: AccountType
+  ): Promise<{
+    success: boolean;
+    user?: User;
+    profile?: UserProfile | null;
+    isNewUser?: boolean;
+    error?: string;
+  }> => {
+    setLoading(true);
+    try {
+      const res = await signInWithGoogle(accountType);
+      setUser(res.user);
+      setProfile(res.profile);
+      setLoading(false);
+      return {
+        success: true,
+        user: res.user,
+        profile: res.profile,
+        isNewUser: res.isNewUser,
+      };
+    } catch (err: any) {
+      setLoading(false);
+      const formatted = formatAuthError(err);
+      return { success: false, error: formatted };
+    }
+  };
+
+  const sendVerification = async (): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user is currently signed in.' };
+    }
+    try {
+      await sendUserEmailVerification(user);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: formatAuthError(err) };
+    }
+  };
+
+  const reloadUser = async (): Promise<User | null> => {
+    if (!user) return null;
+    try {
+      await user.reload();
+      setUser({ ...user });
+      if (user.uid) {
+        await loadUserProfile(user);
+      }
+      return user;
+    } catch {
+      return user;
+    }
+  };
+
+  const updateProfileData = async (
+    updates: Partial<UserProfile>
+  ): Promise<{ success: boolean; error?: string }> => {
+    if (!user) {
+      return { success: false, error: 'No user signed in.' };
+    }
+    try {
+      await updateUserProfile(user.uid, updates);
+      await loadUserProfile(user);
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: formatAuthError(err) };
+    }
+  };
+
   const signOut = async (): Promise<void> => {
     setLoading(true);
     try {
@@ -144,11 +254,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     user,
     profile,
     role: profile?.role || null,
+    primaryAccountType: profile?.primaryAccountType || null,
     loading,
     isAuthenticated: !!user,
+    isEmailVerified: !!(user?.emailVerified || profile?.emailVerified),
     signIn,
+    signUp,
+    signInWithGoogleAuth,
+    sendVerification,
+    reloadUser,
     signOut,
     refreshProfile,
+    updateProfileData,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -19,6 +19,7 @@ import {
 import { DataService } from '@/lib/firebase/firestore';
 import { IVF_SERVICES, ConsultationMode, SupportedLanguage } from '@/types/ivfProvider';
 import { IvfRequirement } from '@/types/ivfRequirement';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 const CITIES = [
   'Kolkata',
@@ -109,6 +110,7 @@ export default function IvfFindProviderPage() {
         additionalPreferences: additionalPreferences || undefined,
       });
 
+      fireSubmissionConfetti();
       setSubmittedReq(req);
     } catch (err: any) {
       alert(`Submission failed: ${err?.message || 'Please try again'}`);
@@ -538,7 +540,7 @@ export default function IvfFindProviderPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-8 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-teal-600/20 transition-all disabled:opacity-50"
+                    className="px-8 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-teal-600/20 transition-all disabled:opacity-50 btn-interactive btn-gleam"
                   >
                     {isSubmitting ? (
                       <>

@@ -25,6 +25,7 @@ import {
 import { DataService } from '@/lib/firebase/firestore';
 import { PublicProjectDetail } from '@/types/project';
 import { PublicInventoryItem } from '@/types/projectInventory';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function PublicProjectDetailPage() {
   const params = useParams();
@@ -101,6 +102,7 @@ export default function PublicProjectDetailPage() {
         notes: enquiryForm.notes.trim() || undefined,
       });
 
+      fireSubmissionConfetti();
       setEnquirySuccess(lead.id);
     } catch (err: any) {
       console.error('Enquiry submission error:', err);
@@ -503,7 +505,7 @@ export default function PublicProjectDetailPage() {
                 <button
                   type="submit"
                   disabled={enquiryLoading}
-                  className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 btn-interactive btn-gleam"
                 >
                   {enquiryLoading ? (
                     'Routing to Partner...'

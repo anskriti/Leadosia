@@ -19,6 +19,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function BuilderPartnerOnboardingPage() {
   const [formData, setFormData] = useState({
@@ -105,6 +106,7 @@ export default function BuilderPartnerOnboardingPage() {
         registrationDetails: formData.registrationDetails.trim() || undefined,
       });
 
+      fireSubmissionConfetti();
       setSubmittedPartner(partner);
     } catch (err: any) {
       console.error('Builder submission error:', err);
@@ -496,7 +498,7 @@ export default function BuilderPartnerOnboardingPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-soft-sm hover:shadow-soft-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-soft-sm hover:shadow-soft-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 btn-interactive btn-gleam"
                 >
                   {loading ? (
                     <>

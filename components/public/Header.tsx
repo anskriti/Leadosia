@@ -21,12 +21,16 @@ import {
   Layers,
   HeartHandshake,
   Search,
+  LayoutDashboard,
+  LogOut,
+  User,
 } from 'lucide-react';
 import {
   marketplaceSolutionsNavigation,
   marketplacePartnersNavigation,
   resourcesNavigation,
 } from '@/config/navigation';
+import { useAuth } from '@/lib/auth/AuthContext';
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -35,6 +39,7 @@ export default function Header() {
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(true);
   const [mobilePartnersOpen, setMobilePartnersOpen] = useState(false);
   const pathname = usePathname();
+  const { user, profile, isAuthenticated, signOut } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -408,20 +413,59 @@ export default function Header() {
           </Link>
         </nav>
 
-        {/* Right Section: Support Phone & Primary 'Get Started' CTA */}
-        <div className="hidden lg:flex items-center gap-4">
+        {/* Right Section: Support Phone, Sign In, Sign Up & Primary 'Get Started' CTA */}
+        <div className="hidden lg:flex items-center gap-2.5">
           <a
             href="tel:+919051707811"
-            className="hidden xl:flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors px-3 py-1.5 rounded-xl hover:bg-slate-50"
+            className="hidden xl:flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors px-2 py-1.5 rounded-xl hover:bg-slate-50"
             title="Helpline: +91 90517 07811"
           >
             <Phone className="w-3.5 h-3.5 text-blue-600" />
             <span>+91 90517 07811</span>
           </a>
 
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/dashboard"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors flex items-center gap-1.5"
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>Dashboard</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                }}
+                title="Sign out of current account"
+                className="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                aria-label="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <Link
+                href="/login"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-blue-600 hover:bg-slate-50 transition-colors"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
+
           <Link
             href="/get-started"
-            className="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl font-heading font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:from-navy-800 hover:via-blue-500 hover:to-blue-600 shadow-[0_4px_16px_rgba(30,79,216,0.28)] hover:shadow-[0_8px_25px_rgba(30,79,216,0.42)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden group"
+            className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl font-heading font-semibold text-xs tracking-wide text-white bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 hover:from-navy-800 hover:via-blue-500 hover:to-blue-600 shadow-[0_4px_16px_rgba(30,79,216,0.28)] hover:shadow-[0_8px_25px_rgba(30,79,216,0.42)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden group btn-interactive btn-gleam"
           >
             <Sparkles className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
             <span className="relative z-10 font-bold">Get Started</span>
@@ -430,7 +474,23 @@ export default function Header() {
         </div>
 
         {/* Mobile Header Buttons */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-1.5">
+          {isAuthenticated ? (
+            <Link
+              href="/dashboard"
+              className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-blue-700 bg-blue-50 shadow-xs"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200"
+            >
+              Sign In
+            </Link>
+          )}
+
           <Link
             href="/get-started"
             className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-blue-600 shadow-sm"
@@ -576,11 +636,38 @@ export default function Header() {
             </Link>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 space-y-3">
+          <div className="pt-4 border-t border-slate-200 space-y-2">
+            {isAuthenticated ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full py-2.5 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs text-center block"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs text-center block hover:bg-slate-50"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs text-center block shadow-sm"
+                >
+                  Create Account
+                </Link>
+              </div>
+            )}
+
             <Link
               href="/get-started"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm text-center block shadow-soft-sm"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-navy-900 via-blue-600 to-blue-500 text-white font-bold text-xs text-center block shadow-soft-sm"
             >
               Get Started — Find a Match
             </Link>

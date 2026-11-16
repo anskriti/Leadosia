@@ -22,6 +22,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 import {
   resalePropertyIntakeSchema,
   ResalePropertyIntakeInput,
@@ -266,6 +267,7 @@ export default function SellPropertyForm() {
 
     try {
       const result = await DataService.submitResalePropertyIntake(parsed.data);
+      fireSubmissionConfetti();
       setSubmittedData({
         seller: result.seller,
         property: result.property,
@@ -1368,7 +1370,7 @@ export default function SellPropertyForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white text-xs font-bold font-heading shadow-soft-md transition-all hover:scale-[1.02] disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white text-xs font-bold font-heading shadow-soft-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>

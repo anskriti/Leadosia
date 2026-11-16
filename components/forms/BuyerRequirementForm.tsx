@@ -21,6 +21,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 import { buyerRequirementSchema, BuyerRequirementInput } from '@/schemas/marketplace.schema';
 import { BuyerRequirement } from '@/types/buyerRequirement';
 
@@ -122,6 +123,7 @@ export default function BuyerRequirementForm({
     setIsSubmitting(true);
     try {
       const res = await DataService.submitBuyerRequirementIntake(result.data as BuyerRequirementInput);
+      fireSubmissionConfetti();
       setSubmittedData(res.requirement);
     } catch (err: any) {
       console.error('Submission failed:', err);
@@ -205,7 +207,7 @@ export default function BuyerRequirementForm({
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0 text-[10px]">
                 2
               </span>
-              <span>We cross-reference our verified supply portfolio to identify matching legal and title-checked units.</span>
+              <span>We cross-reference our verified supply portfolio to identify matching units meeting your requirements.</span>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0 text-[10px]">
@@ -217,7 +219,7 @@ export default function BuyerRequirementForm({
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0 text-[10px]">
                 4
               </span>
-              <span>Verified property dossiers with verified pricing and title clearances are shared directly with you.</span>
+              <span>Property dossiers with ownership details, pricing, and available documentation are shared directly with you.</span>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0 text-[10px]">
@@ -696,9 +698,9 @@ export default function BuyerRequirementForm({
       <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-start gap-3 text-xs text-slate-600">
         <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <div className="font-bold text-slate-800">Direct Privacy Guarantee</div>
-          <p className="text-[11px] text-slate-500">
-            Leadosia acts as your verified liaison. We review and qualify genuine resale opportunities. Your contact information is never made public or transferred to brokers without your consent.
+          <div className="font-bold text-slate-800">Confidential Buyer Privacy</div>
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            Your contact information is handled confidentially. It may be shared with authorized sellers or service professionals only when necessary to fulfil your requested enquiry and subject to your consent.
           </p>
         </div>
       </div>
@@ -712,7 +714,7 @@ export default function BuyerRequirementForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full sm:w-auto px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-soft-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-soft-sm hover:shadow-glow-blue btn-interactive btn-gleam flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>

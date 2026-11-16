@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
 import { PublicIvfProviderDetail, ConsultationMode, IVF_SERVICES } from '@/types/ivfProvider';
+import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
 export default function PublicIvfProviderDetailPage() {
   const params = useParams();
@@ -77,6 +78,7 @@ export default function PublicIvfProviderDetailPage() {
         preferredLanguage,
         notes,
       });
+      fireSubmissionConfetti();
       setEnquirySuccess(true);
     } catch (err: any) {
       alert(`Could not submit enquiry: ${err?.message || 'Please try again'}`);
@@ -383,7 +385,7 @@ export default function PublicIvfProviderDetailPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 btn-interactive btn-gleam"
                   >
                     {isSubmitting ? (
                       <span>Submitting Request...</span>
