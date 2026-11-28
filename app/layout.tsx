@@ -3,6 +3,8 @@ import { Inter, Sora } from 'next/font/google';
 import './globals.css';
 import PublicShell from '@/components/layout/PublicShell';
 import { AuthProvider } from '@/lib/auth/AuthContext';
+import { siteConfig } from '@/config/site';
+import { featureFlags } from '@/config/featureFlags';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -17,41 +19,48 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: 'Leadosia | Two-Sided Verified Lead Generation & Matchmaking Marketplace',
+  title: 'Resale Flats in Kolkata | Confirmed Listings | Leadoosia',
   description:
-    'Find the right match. Connect with confidence. Leadosia helps people and businesses discover, qualify, and connect through verified, structured matching across property, fertility, and specialized services.',
+    'Resale flats in Kolkata, confirmed and checked. Tell us what you need and our team will get back to you quickly.',
   keywords: [
-    'verified marketplace',
-    'real estate matchmaking',
-    'verified property leads',
-    'ivf clinic directory',
-    'fertility clinic matching',
-    'builder project leads',
-    'buyer requirement matching',
+    'resale flats in kolkata',
+    'kolkata apartments',
+    'buy flat kolkata',
+    'salt lake flats',
+    'newtown resale property',
+    'south kolkata flats',
+    'kolkata property brokers',
+    'kolkata real estate',
   ],
-  authors: [{ name: 'Leadosia Operations' }],
-  metadataBase: new URL('https://leadosia.com'),
+  authors: [{ name: 'Leadoosia Operations' }],
+  metadataBase: new URL(siteConfig.url),
+  robots: {
+    index: featureFlags.publicLaunch,
+    follow: featureFlags.publicLaunch,
+    nocache: !featureFlags.publicLaunch,
+  },
   openGraph: {
-    title: 'Leadosia | Verified Matchmaking & Qualified Connections',
+    title: 'Resale Flats in Kolkata | Confirmed Listings | Leadoosia',
     description:
-      'Find the right match. Connect with confidence. Structured requirement collection, title & clinic verification, and deterministic matchmaking.',
-    url: 'https://leadosia.com',
-    siteName: 'Leadosia',
+      'Resale flats in Kolkata, confirmed and checked. Tell us what you need and our team will get back to you quickly.',
+    url: siteConfig.url,
+    siteName: 'Leadoosia',
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
+        url: `${siteConfig.url}/images/hero-skyline.jpg`,
         width: 1200,
         height: 630,
-        alt: 'Leadosia Marketplace',
+        alt: 'Leadoosia Kolkata Resale Property',
       },
     ],
-    locale: 'en_US',
+    locale: 'en_IN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Leadosia | Verified Matching & Qualified Connections',
-    description: 'Find the right match. Connect with confidence across real estate and healthcare.',
+    title: 'Resale Flats in Kolkata | Confirmed Listings | Leadoosia',
+    description:
+      'Resale flats in Kolkata, confirmed and checked. Tell us what you need and our team will get back to you quickly.',
   },
 };
 

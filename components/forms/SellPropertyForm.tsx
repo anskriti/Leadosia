@@ -450,11 +450,11 @@ export default function SellPropertyForm() {
             Step {currentStep} of 5
           </span>
           <span className="text-xs font-semibold text-slate-500">
-            {currentStep === 1 && '1. About You (Seller Details)'}
-            {currentStep === 2 && '2. Property Specifications'}
-            {currentStep === 3 && '3. Selling & Financial Details'}
-            {currentStep === 4 && '4. Documents & Exclusivity'}
-            {currentStep === 5 && '5. Acknowledgements & Submit'}
+            {currentStep === 1 && 'About You (Seller Details)'}
+            {currentStep === 2 && 'Property Specifications'}
+            {currentStep === 3 && 'Selling & Financial Details'}
+            {currentStep === 4 && 'Documents & Details'}
+            {currentStep === 5 && 'Acknowledgements & Submit'}
           </span>
         </div>
 
@@ -598,7 +598,7 @@ export default function SellPropertyForm() {
               <div>
                 <span className="font-bold text-slate-800 block">Mobile Verification Channel:</span>
                 <span>
-                  Our verification desk executes direct verification calls to validate ownership and prevent duplicate inquiries before proceeding to marketing. (Carrier SMS Gateway integration pending live console deployment).
+                  Our verification desk executes direct verification calls to validate ownership and prevent duplicate inquiries before proceeding to buyer matchmaking.
                 </span>
               </div>
             </div>

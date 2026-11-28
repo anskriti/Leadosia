@@ -151,7 +151,7 @@ export default function BuyerRequirementForm({
             Requirement Submitted Successfully
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-2 max-w-lg mx-auto">
-            Your property requirement has been registered in the Leadosia Demand Registry. Our real estate desk will review available verified listings against your criteria.
+            Your property requirement has been registered in the Leadoosia Demand Registry. Our real estate desk will review available verified listings against your criteria.
           </p>
         </div>
 

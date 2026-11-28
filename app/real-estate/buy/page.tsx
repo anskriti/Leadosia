@@ -50,7 +50,7 @@ function BuyerRequirementContent() {
             {propertyId ? (
               'Submit your verified buyer interest below. Our real estate desk will review your details, coordinate with the authorized representative, and arrange an official viewing.'
             ) : (
-              "Tell us what you're looking for. Leadosia helps you discover suitable properties, verify seller and ownership details, locate important property documents and access legal support when needed throughout your property journey."
+              "Tell us what you're looking for. Leadoosia helps you discover suitable properties, verify seller and ownership details, locate important property documents and access legal support when needed throughout your property journey."
             )}
           </p>
 
@@ -110,7 +110,7 @@ function BuyerRequirementContent() {
               More Than Property Discovery. Support Through Your Property Journey.
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Buying a property involves more than finding the right location and price. Leadosia helps coordinate the documentation and verification process and connects buyers with appropriate legal professionals whenever legal assistance is required.
+              Buying a property involves more than finding the right location and price. Leadoosia helps coordinate the documentation and verification process and connects buyers with appropriate legal professionals whenever legal assistance is required.
             </p>
           </div>
 
@@ -147,7 +147,7 @@ function BuyerRequirementContent() {
             <Info className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <strong className="text-slate-800 font-semibold">Important Distinction: </strong>
-              Leadosia coordinates document assistance and legal support. Formal legal opinions, legal due diligence and legal advice must be provided by qualified legal professionals.
+              Leadoosia coordinates document assistance and legal support. Formal legal opinions, legal due diligence and legal advice must be provided by qualified legal professionals.
             </div>
           </div>
         </div>

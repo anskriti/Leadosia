@@ -11,12 +11,14 @@ import {
   Linkedin,
   Twitter,
   Instagram,
+  Facebook,
   ShieldCheck,
   Building2,
-  Stethoscope,
   Lock,
-  Scale,
+  CalendarCheck,
+  CheckCircle2,
 } from 'lucide-react';
+import { siteConfig } from '@/config/site';
 import { DataService } from '@/lib/firebase/firestore';
 import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 
@@ -39,6 +41,24 @@ export default function Footer() {
     }
   };
 
+  // Only render social links that have a non-empty URL
+  const activeSocialLinks = siteConfig.socialLinks.filter((s) => s.url && s.url.trim() !== '');
+
+  const getSocialIcon = (platform: string) => {
+    switch (platform) {
+      case 'linkedin':
+        return <Linkedin className="w-3.5 h-3.5" />;
+      case 'twitter':
+        return <Twitter className="w-3.5 h-3.5" />;
+      case 'instagram':
+        return <Instagram className="w-3.5 h-3.5" />;
+      case 'facebook':
+        return <Facebook className="w-3.5 h-3.5" />;
+      default:
+        return <ArrowRight className="w-3.5 h-3.5" />;
+    }
+  };
+
   return (
     <footer className="bg-navy-950 text-white border-t border-navy-800 relative overflow-hidden">
       {/* Glow highlight */}
@@ -53,242 +73,182 @@ export default function Footer() {
               <BrandLogo variant="full" theme="dark" size="lg" />
             </Link>
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-              Two-sided verified lead-generation and matchmaking marketplace. We connect structured, verified demand with aligned supply across real estate, fertility healthcare, and specialized services.
+              Kolkata resale property matchmaking network. We connect genuine flat buyers with confirmed property owners and verified broker partners with zero unsolicited spam.
             </p>
 
             <div className="space-y-2 text-xs text-slate-400 pt-2">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <span>Headquarters: Kolkata, West Bengal, India</span>
+                <span>Headquarters: {siteConfig.contact.address}</span>
               </div>
               <div className="flex items-start gap-2">
                 <Phone className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
                 <div className="flex flex-col">
-                  <a href="tel:+919051707811" className="hover:text-white transition-colors">
-                    Marketplace Desk: +91 90517 07811
+                  <a href={`tel:+${siteConfig.contact.primaryPhone}`} className="hover:text-white transition-colors">
+                    Property Desk: {siteConfig.contact.primaryPhoneDisplay}
                   </a>
-                  <a href="tel:+918250341835" className="hover:text-white transition-colors text-slate-400 text-[11px] mt-0.5">
-                    Alternative Desk: +91 82503 41835
+                  <a href={`tel:+${siteConfig.contact.secondaryPhone}`} className="hover:text-white transition-colors text-slate-400 text-[11px] mt-0.5">
+                    Alternative: {siteConfig.contact.secondaryPhoneDisplay}
                   </a>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                <a href="mailto:leadosia5@gmail.com" className="hover:text-white transition-colors">
-                  Contact: leadosia5@gmail.com
+                <a href={`mailto:${siteConfig.contact.email}`} className="hover:text-white transition-colors">
+                  Contact: {siteConfig.contact.email}
                 </a>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-xl bg-navy-900 border border-navy-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-xl bg-navy-900 border border-navy-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-xl bg-navy-900 border border-navy-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 transition-colors"
-                aria-label="Instagram"
-              >
-                <Instagram className="w-3.5 h-3.5" />
-              </a>
-            </div>
+            {/* Social Links from Central Config Only */}
+            {activeSocialLinks.length > 0 && (
+              <div className="flex items-center gap-3 pt-2">
+                {activeSocialLinks.map((social) => (
+                  <a
+                    key={social.platform}
+                    href={social.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-8 h-8 rounded-xl bg-navy-900 border border-navy-700 flex items-center justify-center text-slate-400 hover:text-white hover:border-blue-500 transition-colors"
+                    aria-label={social.label}
+                  >
+                    {getSocialIcon(social.platform)}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Solutions Column */}
-          <div className="lg:col-span-2">
+          {/* Resale Property Column */}
+          <div className="lg:col-span-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white font-heading mb-4 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-blue-400" />
-              Real Estate
+              Resale Flats Kolkata
             </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/real-estate" className="hover:text-white transition-colors">
-                  Real Estate Hub
+                <Link href="/real-estate/buy" className="hover:text-white transition-colors flex items-center gap-1">
+                  <span>Find a Resale Flat</span>
                 </Link>
               </li>
               <li>
-                <Link href="/real-estate/buy" className="hover:text-white transition-colors">
-                  Buy Resale Property
+                <Link href="/real-estate/sell" className="hover:text-white transition-colors flex items-center gap-1">
+                  <span>Sell Your Property (Free Valuation)</span>
                 </Link>
               </li>
               <li>
-                <Link href="/real-estate/properties" className="hover:text-white transition-colors">
-                  Browse Properties
+                <Link href="/real-estate/properties" className="hover:text-white transition-colors flex items-center gap-1">
+                  <span>Browse Active Listings</span>
                 </Link>
               </li>
               <li>
-                <Link href="/real-estate/sell" className="hover:text-white transition-colors">
-                  Sell Your Property
-                </Link>
-              </li>
-              <li>
-                <Link href="/real-estate/projects" className="hover:text-white transition-colors">
-                  New Builder Projects
+                <Link href="/real-estate/buy?purpose=nri" className="hover:text-white transition-colors flex items-center gap-1">
+                  <span>NRI &amp; Interstate Home Buyers</span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* IVF & Fertility Column */}
+          {/* Broker Partners Column */}
           <div className="lg:col-span-2">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white font-heading mb-4 flex items-center gap-1.5">
-              <Stethoscope className="w-3.5 h-3.5 text-teal-400" />
-              IVF &amp; Fertility
+              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+              Brokers &amp; Promoters
             </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li>
-                <Link href="/ivf" className="hover:text-white transition-colors">
-                  Fertility Hub
-                </Link>
-              </li>
-              <li>
-                <Link href="/ivf/find-provider" className="hover:text-white transition-colors">
-                  Find a Provider
-                </Link>
-              </li>
-              <li>
-                <Link href="/ivf/providers" className="hover:text-white transition-colors">
-                  Clinic Directory
-                </Link>
-              </li>
-              <li>
-                <Link href="/ivf#how-it-works" className="hover:text-white transition-colors">
-                  How IVF Matching Works
-                </Link>
-              </li>
-              <li>
-                <Link href="/partners/ivf" className="hover:text-white transition-colors">
-                  Partner as a Clinic
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* For Partners Column */}
-          <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white font-heading mb-4 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              For Partners
-            </h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
                 <Link href="/partners" className="hover:text-white transition-colors">
-                  Partner Overview
+                  Broker Partnership Network
                 </Link>
               </li>
               <li>
-                <Link href="/partners/builders" className="hover:text-white transition-colors">
-                  Builders &amp; Developers
+                <Link href="/partners#benefits" className="hover:text-white transition-colors">
+                  Zero Listing Fees Model
                 </Link>
               </li>
               <li>
-                <Link href="/partners/ivf" className="hover:text-white transition-colors">
-                  IVF Clinics &amp; Hospitals
+                <Link href="/signup" className="hover:text-white transition-colors">
+                  Create Partner Account
                 </Link>
               </li>
               <li>
-                <Link href="/real-estate/sell" className="hover:text-white transition-colors">
-                  Sell With Leadosia
-                </Link>
-              </li>
-              <li>
-                <Link href="/get-started" className="hover:text-white transition-colors">
-                  Join Partner Network
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact Property Desk
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Resources & Newsletter Column */}
-          <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white font-heading mb-2">
-              Updates &amp; Insights
+          {/* Company & Legal Column */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white font-heading mb-4">
+              Company &amp; Legal
             </h4>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Quarterly reports on verified transaction velocity and marketplace matchmaking trends.
-            </p>
-            <form onSubmit={handleSubscribe} className="space-y-2">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                className="w-full px-3 py-2 text-xs bg-navy-900 border border-navy-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
-                required
-              />
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="w-full py-2 px-3 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-500 text-white transition-colors flex items-center justify-center gap-1 btn-interactive btn-gleam"
-              >
-                <span>{status === 'loading' ? 'Joining...' : status === 'success' ? 'Joined!' : 'Subscribe'}</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            </form>
+            <ul className="space-y-2.5 text-xs text-slate-400">
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  About Leadoosia
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact &amp; Support
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-white transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy-policy" className="hover:text-white transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/disclaimer" className="hover:text-white transition-colors">
+                  Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link href="/cookie-policy" className="hover:text-white transition-colors">
+                  Cookie Policy
+                </Link>
+              </li>
+            </ul>
+
+            {/* Newsletter Subscription */}
+            <div className="pt-4 mt-4 border-t border-navy-800/80">
+              <span className="text-[11px] font-semibold text-slate-300 block mb-1.5">
+                Kolkata Property Updates
+              </span>
+              <form onSubmit={handleSubscribe} className="flex items-center gap-1.5">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Your email address..."
+                  className="w-full px-3 py-1.5 rounded-lg bg-navy-900 border border-navy-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={status === 'loading'}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0 transition-colors"
+                >
+                  {status === 'success' ? 'Joined!' : 'Join'}
+                </button>
+              </form>
+            </div>
           </div>
         </div>
 
-        {/* Safety & Legal Disclaimers Banner */}
-        <div className="py-6 border-b border-navy-800/80 text-[11px] text-slate-400 space-y-2 leading-relaxed">
-          <div className="flex items-start gap-2">
-            <Scale className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
-            <span>
-              <strong>Healthcare Advisory:</strong> Leadosia helps people discover and connect with verified providers based on logistical preferences. Leadosia does not provide medical diagnosis, treatment advice, or pregnancy success predictions. Final treatment suitability and medical decisions are determined solely by treating healthcare professionals.
-            </span>
-          </div>
-          <div className="flex items-start gap-2">
-            <Lock className="w-3.5 h-3.5 text-teal-400 flex-shrink-0 mt-0.5" />
-            <span>
-              <strong>Commercial Terms &amp; Privacy:</strong> Leadosia operates as an intermediary matchmaking platform. Submission of buyer requirements, property intake, or clinic interest initiates administrative verification. Exclusive brokerage or commercial engagement is governed by separate, mutually executed agreements.
-            </span>
-          </div>
-        </div>
-
-        {/* Bottom Bar: Copyright & Legal Links */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        {/* Bottom Bar */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            &copy; {new Date().getFullYear()} Leadosia. All rights reserved. Registered in India.
+            © {new Date().getFullYear()} {siteConfig.legalEntity}. All rights reserved.
           </div>
-
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <Link href="/login" className="hover:text-blue-400 font-semibold transition-colors">
-              Sign In
-            </Link>
-            <Link href="/signup" className="hover:text-blue-400 font-semibold transition-colors">
-              Create Account
-            </Link>
-            <Link href="/privacy-policy" className="hover:text-slate-300 transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-slate-300 transition-colors">
-              Terms of Service
-            </Link>
-            <Link href="/disclaimer" className="hover:text-slate-300 transition-colors">
-              Disclaimer
-            </Link>
-            <Link href="/cookie-policy" className="hover:text-slate-300 transition-colors">
-              Cookie Policy
-            </Link>
-            <Link href="/contact" className="hover:text-slate-300 transition-colors">
-              Contact
-            </Link>
+          <div className="flex items-center gap-4 text-[11px]">
+            <span>{siteConfig.companyRegistration.registrationLine}</span>
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import BackToTop from '@/components/public/BackToTop';
 import CookieBanner from '@/components/public/CookieBanner';
 import Preloader from '@/components/public/Preloader';
 import PageBackground from '@/components/public/PageBackground';
+import MobileStickyActionBar from '@/components/layout/MobileStickyActionBar';
 
 export default function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -31,6 +32,7 @@ export default function PublicShell({ children }: { children: React.ReactNode })
       </main>
       <Footer />
       <WhatsAppWidget />
+      <MobileStickyActionBar />
       <BackToTop />
       <CookieBanner />
     </div>

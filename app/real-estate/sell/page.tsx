@@ -15,9 +15,9 @@ import {
 import SellPropertyForm from '@/components/forms/SellPropertyForm';
 
 export const metadata: Metadata = {
-  title: 'Sell Your Property | Verified Resale Property Matching | Leadosia',
+  title: 'Sell Your Property | Kolkata Resale Matching | Leadoosia',
   description:
-    'Submit your resale property for Leadosia verification, legal document assistance, and targeted matching with qualified property buyers.',
+    'Submit your Kolkata resale property for Leadoosia verification, document checklist assistance, and matching with qualified property buyers.',
 };
 
 export default function SellPropertyPage() {
@@ -27,7 +27,7 @@ export default function SellPropertyPage() {
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-800 text-xs font-semibold shadow-soft-xs">
           <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-          <span>Resale Property Supply & Verification Engine</span>
+          <span>Kolkata Resale Property Verification Desk</span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-navy-900 tracking-tight leading-tight">
@@ -38,14 +38,14 @@ export default function SellPropertyPage() {
         </h1>
 
         <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-          Tell us about your property. We verify the information, help coordinate the required legal process, market the property to relevant buyers, and connect you with qualified demand.
+          Tell us about your property. We verify the details, assist with document checklists, and connect you with qualified buyers in Kolkata.
         </p>
 
         {/* Value Prop Micro-Highlights */}
         <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 pt-2 text-xs font-semibold text-slate-600">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Document Verification Support</span>
+            <span>Document Checklist Support</span>
           </div>
           <span className="text-slate-300 hidden sm:inline">•</span>
           <div className="flex items-center gap-1.5">
@@ -67,7 +67,7 @@ export default function SellPropertyPage() {
             01
           </div>
           <h4 className="text-sm font-bold text-slate-900 font-heading">
-            Accurate Valuation & Screening
+            Accurate Valuation &amp; Screening
           </h4>
           <p className="text-xs text-slate-500 leading-relaxed">
             We evaluate micro-market property pricing to align your resale flat with genuine demand.
@@ -79,10 +79,10 @@ export default function SellPropertyPage() {
             02
           </div>
           <h4 className="text-sm font-bold text-slate-900 font-heading">
-            Legal Support & Document Audit
+            Document Checklist Assistance
           </h4>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Assistance coordinating title deed, mutation, and clearance certificates required by banks.
+            Guidance coordinating title deed, tax receipts, and documents required by genuine buyers and lenders.
           </p>
         </div>
 
@@ -91,10 +91,10 @@ export default function SellPropertyPage() {
             03
           </div>
           <h4 className="text-sm font-bold text-slate-900 font-heading">
-            Targeted Performance Marketing
+            Direct Buyer Network
           </h4>
           <p className="text-xs text-slate-500 leading-relaxed">
-            We deploy targeted campaigns specifically showcasing your property to local buyers.
+            We showcase your property directly to verified buyers looking for homes in your Kolkata locality.
           </p>
         </div>
 
@@ -119,14 +119,14 @@ export default function SellPropertyPage() {
         <div className="flex items-center gap-2">
           <Scale className="w-5 h-5 text-blue-600 flex-shrink-0" />
           <h3 className="text-base font-bold font-heading text-slate-900">
-            Transparency & Legal Safeguards
+            Transparency &amp; Safeguards
           </h3>
         </div>
         <p className="text-xs text-slate-600 leading-relaxed">
-          Leadosia acts as an intermediary demand-matching and property verification facilitator. Submission of this form initiates an administrative review process. Properties undergo verification before marketing deployment. Any exclusive lead facilitation or brokerage arrangement is governed by separate, mutually executed agreements with approved terms.
+          Leadoosia acts as a property matchmaking platform. Submission of this form initiates a review process by our Kolkata desk. Properties undergo basic owner verification before buyer introductions. Formal brokerage arrangements are governed by separate, mutually agreed terms.
         </p>
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 border-t border-slate-200">
-          <span>Need assistance filling out this dossier?</span>
+          <span>Need assistance filling out this form?</span>
           <div className="flex items-center gap-4">
             <a
               href="tel:+919051707811"
