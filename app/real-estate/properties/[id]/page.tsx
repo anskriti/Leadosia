@@ -177,6 +177,19 @@ export default function PublicPropertyDetailPage() {
                   ₹{property.pricePerSqFt.toLocaleString('en-IN')} per sq ft • Carpet / Built-up Area
                 </div>
               )}
+              {property.lastConfirmedAt && (
+                <div className="text-xs text-emerald-700 font-semibold mt-1.5 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>
+                    Availability last confirmed:{' '}
+                    {new Date(property.lastConfirmedAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-3">

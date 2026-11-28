@@ -1,43 +1,96 @@
-import React from 'react';
+'use client';
 
-export const metadata = {
-  title: 'Terms of Service | leadosia Performance Agency',
-  description: 'Terms and conditions governing use of the leadosia platform and customer acquisition services.',
-};
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { FileText, Clock, Download, ArrowLeft } from 'lucide-react';
+import { LegalService } from '@/lib/firebase/legal';
+import { LegalDocument } from '@/types/legal';
+import SanitizedMarkdown from '@/components/legal/SanitizedMarkdown';
 
 export default function TermsPage() {
+  const [doc, setDoc] = useState<LegalDocument | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const approved = await LegalService.getLatestApprovedDocument('terms-of-service');
+        setDoc(approved);
+      } catch (err) {
+        console.error('Failed to load terms of service:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 text-slate-800">
+      {/* Page Header */}
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          Legal & Compliance
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-navy-900">
+        <div className="flex items-center gap-2 mb-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Return Home</span>
+          </Link>
+          <span className="text-slate-300">•</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-blue-600 font-heading">
+            Legal &amp; Compliance
+          </span>
+        </div>
+
+        <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-navy-900 tracking-tight">
           Terms of Service
         </h1>
-        <p className="text-xs text-slate-400 mt-1">Last Updated: September 2026</p>
+
+        {doc && (
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">
+            <span>Version {doc.version}</span>
+            <span>•</span>
+            <span>Effective Date: {doc.effectiveDate}</span>
+            {doc.pdfUrl && (
+              <>
+                <span>•</span>
+                <a
+                  href={doc.pdfUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Download Official Copy</span>
+                </a>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
-        <p>
-          Welcome to leadosia. By accessing or using our websites, campaign landing pages, Admin Growth Control Room, or Client Opportunity Portal, you agree to be bound by these Terms of Service.
-        </p>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">1. Commercial Partnership & Services</h3>
-        <p>
-          leadosia provides performance marketing, conversion rate optimization, direct-response creative, and algorithmic lead qualification services. Specific deliverables, payment schedules, and performance incentives are outlined in your signed Statement of Work (SOW).
-        </p>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">2. Lead Qualification Standards</h3>
-        <p>
-          For clients operating under performance marketing models, delivered inquiries are generated via targeted direct-response advertising and multi-step intake funnels based on mutually agreed campaign specifications and qualification criteria outlined in your Statement of Work (SOW).
-        </p>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">3. Intellectual Property</h3>
-        <p>
-          Custom ad creative assets, copy, and video scripts produced for your brand become your property upon full invoice settlement. The proprietary leadosia Lead Engine, 0–100 scoring algorithms, and portal software remain the exclusive intellectual property of leadosia.
-        </p>
-      </div>
+      {/* Content Area */}
+      {loading ? (
+        <div className="p-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+          <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <span>Loading policy terms...</span>
+        </div>
+      ) : !doc ? (
+        <div className="p-10 rounded-3xl bg-slate-50 border border-slate-200 text-center space-y-3">
+          <FileText className="w-10 h-10 text-slate-300 mx-auto" />
+          <h3 className="text-lg font-bold font-heading text-slate-800">
+            This document will be available soon.
+          </h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Our compliance desk and legal counsel are currently finalizing this document. Please check back shortly or contact our property intake desk for specific terms.
+          </p>
+        </div>
+      ) : (
+        <div className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-soft-xs">
+          <SanitizedMarkdown content={doc.content} />
+        </div>
+      )}
     </div>
   );
 }

@@ -133,6 +133,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     { label: 'Operational Reports', href: '/admin/reports', icon: TrendingUp, badge: 'Reports' },
     { label: 'Leads & Scoring', href: '/admin/leads', icon: Users, badge: 'Live' },
     { label: 'Properties', href: '/admin/properties', icon: Home, badge: 'New' },
+    { label: 'Brokers', href: '/admin/brokers', icon: Building2, badge: 'Partners' },
+    { label: 'Legal Documents', href: '/admin/legal', icon: FileText, badge: 'Legal' },
     { label: 'Projects', href: '/admin/projects', icon: Layers, badge: 'Phase 7' },
     { label: 'Builders', href: '/admin/builders', icon: Building2, badge: 'Phase 7' },
     { label: 'IVF Clinics', href: '/admin/ivf-providers', icon: Activity, badge: 'Phase 8' },

@@ -22,6 +22,7 @@ export default function DashboardPropertiesPage() {
   const { user, profile } = useAuth();
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const isBroker = profile?.primaryAccountType === 'broker' || profile?.role === 'broker';
 
@@ -44,6 +45,20 @@ export default function DashboardPropertiesPage() {
 
     loadSellerProperties();
   }, [user]);
+
+  const handleConfirmAvailability = async (propId: string) => {
+    setConfirmingId(propId);
+    try {
+      const confirmedDate = await DataService.confirmPropertyAvailability(propId);
+      setProperties((prev) =>
+        prev.map((p) => (p.id === propId ? { ...p, lastConfirmedAt: confirmedDate } : p))
+      );
+    } catch (err: any) {
+      alert(`Could not confirm availability: ${err?.message || 'Permission denied'}`);
+    } finally {
+      setConfirmingId(null);
+    }
+  };
 
   const getStatusBadge = (status: PropertyVerificationStatus) => {
     switch (status) {
@@ -189,6 +204,20 @@ export default function DashboardPropertiesPage() {
                     <span>{prop.bhk}</span>
                   </div>
 
+                  {prop.lastConfirmedAt && (
+                    <div className="text-[11px] text-emerald-700 font-medium flex items-center gap-1.5 mt-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>
+                        Last confirmed available:{' '}
+                        {new Date(prop.lastConfirmedAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                  )}
+
                   {prop.verificationNotes && (
                     <div className="mt-2 text-[11px] text-amber-700 bg-amber-50 p-2 rounded-xl border border-amber-200">
                       <strong>Desk Notes: </strong>
@@ -197,7 +226,26 @@ export default function DashboardPropertiesPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="flex flex-wrap items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button
+                    type="button"
+                    disabled={confirmingId === prop.id}
+                    onClick={() => handleConfirmAvailability(prop.id)}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {confirmingId === prop.id ? (
+                      <>
+                        <div className="w-3 h-3 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                        <span>Updating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>Confirm Still Available</span>
+                      </>
+                    )}
+                  </button>
+
                   <Link
                     href={`/real-estate/properties/${prop.id}`}
                     className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 transition-colors"

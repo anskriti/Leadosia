@@ -67,6 +67,7 @@ export interface UserProfile {
   partnerId?: string; // Associated partner ID if role === 'partner'
   companyName?: string;
   status?: 'active' | 'pending' | 'inactive' | 'suspended';
+  agreementSignedCopyUrl?: string;
   createdAt?: string;
   updatedAt?: string;
 }

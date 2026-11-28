@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Building2,
@@ -20,7 +20,10 @@ import {
   Info,
   Lock,
   ExternalLink,
+  AlertTriangle,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { isBroker } from '@/types/auth';
 import { DataService } from '@/lib/firebase/firestore';
 import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 import {
@@ -45,7 +48,27 @@ const DOCUMENT_OPTIONS = [
 ];
 
 export default function SellPropertyForm() {
+  const { user, profile } = useAuth();
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [brokerPendingCount, setBrokerPendingCount] = useState<number>(0);
+  const [isCapReached, setIsCapReached] = useState<boolean>(false);
+
+  useEffect(() => {
+    async function checkBrokerCap() {
+      if (user?.uid && isBroker(profile) && (profile?.status || 'pending') === 'pending') {
+        try {
+          const count = await DataService.getPendingListingsCountForBroker(user.uid);
+          setBrokerPendingCount(count);
+          if (count >= 5) {
+            setIsCapReached(true);
+          }
+        } catch (err) {
+          console.warn('Could not check broker listings cap:', err);
+        }
+      }
+    }
+    checkBrokerCap();
+  }, [user, profile]);
 
   // Form State
   const [formData, setFormData] = useState<Partial<ResalePropertyIntakeInput>>({
@@ -261,6 +284,13 @@ export default function SellPropertyForm() {
       return;
     }
 
+    if (isCapReached) {
+      setSubmitError(
+        'Your broker partner account has reached the maximum of 5 pending listings under review. Please await property desk review or account activation before submitting additional properties.'
+      );
+      return;
+    }
+
     // Full Zod validation
     const parsed = resalePropertyIntakeSchema.safeParse(formData);
     if (!parsed.success) {
@@ -455,6 +485,19 @@ export default function SellPropertyForm() {
   // ---------------- INTAKE FORM MULTI-STEP ---------------- //
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 border border-slate-200 shadow-soft-lg max-w-4xl mx-auto space-y-8">
+      {/* 5-Listing Cap Warning for Pending Brokers */}
+      {isCapReached && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2">
+          <div className="flex items-center gap-2 font-bold font-heading text-xs sm:text-sm">
+            <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+            <span>Pending Broker Partner Listing Limit Reached ({brokerPendingCount}/5)</span>
+          </div>
+          <p className="text-xs text-amber-800 leading-relaxed">
+            Your broker partner profile is currently in pending activation review. While pending, your account is limited to a maximum of <strong>5 listings under review at one time</strong>. Our property desk is processing your submissions. Once your partner account is activated, you will be able to submit unlimited verified listings.
+          </p>
+        </div>
+      )}
+
       {/* Step Header & Progress Tracker */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -1435,18 +1478,20 @@ export default function SellPropertyForm() {
           ) : (
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white text-xs font-bold font-heading shadow-soft-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all disabled:opacity-60"
+              disabled={isSubmitting || isCapReached}
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 hover:from-blue-800 hover:to-indigo-700 text-white text-xs font-bold font-heading shadow-soft-md hover:shadow-glow-blue btn-interactive btn-gleam transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   <span>Submitting to Verification Queue...</span>
                 </>
+              ) : isCapReached ? (
+                <span>Listing Limit Reached (5/5 Under Review)</span>
               ) : (
                 <>
                   <span>Submit Property for Verification</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}
             </button>

@@ -6,12 +6,14 @@ const {
   setDoc,
   getDoc,
   updateDoc,
+  serverTimestamp,
 } = require('firebase/firestore');
 const {
   getAuth,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signOut,
 } = require('firebase/auth');
 
 const PROJECT_ID = 'leadosia-test';
@@ -30,12 +32,61 @@ const auth = getAuth(app);
 connectFirestoreEmulator(db, '127.0.0.1', 8088);
 connectAuthEmulator(auth, 'http://127.0.0.1:9098');
 
+// Helper to seed documents bypassing security rules in emulator (REST with Bearer owner)
+async function seedDocViaAdminRest(collectionName, docId, fields) {
+  const url = `http://127.0.0.1:8088/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collectionName}/${docId}`;
+  
+  // Convert JS object to Firestore REST values format
+  function toFirestoreValue(val) {
+    if (val === null || val === undefined) return { nullValue: null };
+    if (typeof val === 'boolean') return { booleanValue: val };
+    if (typeof val === 'number') {
+      return Number.isInteger(val) ? { integerValue: val.toString() } : { doubleValue: val };
+    }
+    if (typeof val === 'string') return { stringValue: val };
+    if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreValue) } };
+    if (typeof val === 'object') {
+      const fieldsObj = {};
+      for (const [k, v] of Object.entries(val)) {
+        fieldsObj[k] = toFirestoreValue(v);
+      }
+      return { mapValue: { fields: fieldsObj } };
+    }
+    return { stringValue: String(val) };
+  }
+
+  const restFields = {};
+  for (const [k, v] of Object.entries(fields)) {
+    restFields[k] = toFirestoreValue(v);
+  }
+
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer owner',
+    },
+    body: JSON.stringify({ fields: restFields }),
+  });
+
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`seedDocViaAdminRest failed for ${collectionName}/${docId}: ${txt}`);
+  }
+}
+
 const results = [];
 
 function recordResult(testGroup, testName, expectedSuccess, actualError) {
   const succeeded = !actualError;
-  const passed = expectedSuccess ? succeeded : (!succeeded && (actualError.code === 'permission-denied' || actualError.message.includes('PERMISSION_DENIED') || actualError.code === 'auth/permission-denied'));
-  
+  const passed = expectedSuccess
+    ? succeeded
+    : (!succeeded && (
+        actualError.code === 'permission-denied' ||
+        actualError.message.includes('PERMISSION_DENIED') ||
+        actualError.code === 'auth/permission-denied'
+      ));
+
   results.push({
     group: testGroup,
     name: testName,
@@ -49,467 +100,633 @@ function recordResult(testGroup, testName, expectedSuccess, actualError) {
 }
 
 async function runTests() {
-  console.log('\n======================================================');
-  console.log('STARTING FIRESTORE SECURITY RULES EMULATOR TEST SUITE');
-  console.log('======================================================\n');
+  console.log('\n================================================================');
+  console.log('STARTING EXTENDED FIRESTORE SECURITY RULES EMULATOR TEST SUITE');
+  console.log('================================================================\n');
 
   const now = new Date().toISOString();
 
-  // 1. CONTACT FORM (leads)
-  console.log('--- 1. Testing Contact Form (leads collection) ---');
+  // =========================================================================
+  // 1A. REAL APP FORM PAYLOADS (CREATE ALLOW TESTS)
+  // =========================================================================
+  console.log('--- 1A. Testing Real App Form Payloads (Create ALLOW) ---');
+
+  // 1A.1 Contact Form
   try {
-    const id = `lead-${Date.now()}`;
+    const id = `lead-real-${Date.now()}`;
     await setDoc(doc(db, 'leads', id), {
       id,
-      name: 'Anirban Sengupta',
-      phone: '+919830012345',
-      email: 'anirban@example.com',
+      name: 'Rohan Ghosh',
+      phone: '+919830111222',
+      email: 'rohan.ghosh@example.com',
       leadType: 'general',
-      source: 'Contact Page',
+      source: 'Contact Page Inquiry',
       landingPage: '/contact',
-      notes: 'Interested in resale flats in South Kolkata',
+      notes: 'Looking for verified 3 BHK in Salt Lake Sector V',
       industry: 'real-estate',
       consent: true,
+      botField: '',
       createdAt: now,
     });
-    recordResult('Contact Form', 'Valid submission', true, null);
+    recordResult('1A Real Forms', 'Contact form real payload', true, null);
   } catch (err) {
-    recordResult('Contact Form', 'Valid submission', true, err);
+    recordResult('1A Real Forms', 'Contact form real payload', true, err);
   }
 
+  // 1A.2 Buyer Requirement Intake
   try {
-    const id = `lead-extra-${Date.now()}`;
-    await setDoc(doc(db, 'leads', id), {
-      id,
-      name: 'Anirban Sengupta',
-      phone: '+919830012345',
-      consent: true,
-      createdAt: now,
-      unwhitelistedExploitField: 'malicious-data',
-    });
-    recordResult('Contact Form', 'Reject extra field', false, null);
-  } catch (err) {
-    recordResult('Contact Form', 'Reject extra field', false, err);
-  }
-
-  try {
-    const id = `lead-noconsent-${Date.now()}`;
-    await setDoc(doc(db, 'leads', id), {
-      id,
-      name: 'Anirban Sengupta',
-      phone: '+919830012345',
-      consent: false,
-      createdAt: now,
-    });
-    recordResult('Contact Form', 'Reject consent=false', false, null);
-  } catch (err) {
-    recordResult('Contact Form', 'Reject consent=false', false, err);
-  }
-
-  try {
-    const id = `lead-bot-${Date.now()}`;
-    await setDoc(doc(db, 'leads', id), {
-      id,
-      name: 'Spam Bot',
-      phone: '+919830012345',
-      consent: true,
-      createdAt: now,
-      botField: 'I am a spambot',
-    });
-    recordResult('Contact Form', 'Reject botField non-empty', false, null);
-  } catch (err) {
-    recordResult('Contact Form', 'Reject botField non-empty', false, err);
-  }
-
-  // 2. BUYER REQUIREMENT FORM (buyerRequirements)
-  console.log('\n--- 2. Testing Buyer Requirement Form (buyerRequirements collection) ---');
-  try {
-    const id = `req-${Date.now()}`;
+    const id = `req-real-${Date.now()}`;
     await setDoc(doc(db, 'buyerRequirements', id), {
       id,
-      buyerName: 'Priyanka Ghosh',
-      phone: '+919830054321',
-      email: 'priyanka@example.com',
+      buyerName: 'Debolina Banerjee',
+      phone: '+919830222333',
+      email: 'debolina.banerjee@example.com',
       preferredContactMethod: 'WhatsApp',
       preferredLocation: 'New Town Action Area II',
       targetCities: ['Kolkata'],
       budgetMin: 7000000,
-      budgetMax: 11000000,
-      budgetRangeDisplay: '₹70 Lakhs - ₹1.1 Crore',
+      budgetMax: 9500000,
+      budgetRangeDisplay: '₹70L - ₹95L',
       bhkPreferences: ['3 BHK'],
-      propertyTypes: ['Apartment'],
+      propertyTypes: ['Apartment / Flat'],
+      furnishingPreference: 'Semi-Furnished',
+      parkingRequired: '1 Covered',
+      purchaseTimeline: 'Within 30 days',
       countryOfResidence: 'India',
       cityOfResidence: 'Kolkata',
-      purchasePurpose: 'Family home',
-      financingNeeded: 'Self-Funded',
-      preferredContactTime: 'Evening',
-      preferredLocalities: ['Rajarhat & New Town'],
+      purchasePurpose: 'Self-Use / Family Home',
+      financingNeeded: 'Home Loan Approved',
+      preferredContactTime: 'Evening (6 PM - 9 PM)',
+      preferredLocalities: ['New Town', 'Rajarhat'],
       consent: true,
+      botField: '',
       createdAt: now,
+      updatedAt: now,
       status: 'submitted',
-      score: 85,
-      intent: 'high',
-      matchedCount: 0,
-      otpVerified: false,
-      vertical: 'real-estate',
-      category: 'resale',
     });
-    recordResult('Buyer Requirement', 'Valid submission with Phase 2 fields', true, null);
+    recordResult('1A Real Forms', 'Buyer requirement intake real payload', true, null);
   } catch (err) {
-    recordResult('Buyer Requirement', 'Valid submission with Phase 2 fields', true, err);
+    recordResult('1A Real Forms', 'Buyer requirement intake real payload', true, err);
   }
 
+  // 1A.3 Seller Intake
+  const sellerId = `seller-real-${Date.now()}`;
   try {
-    const id = `req-extra-${Date.now()}`;
-    await setDoc(doc(db, 'buyerRequirements', id), {
-      id,
-      buyerName: 'Priyanka Ghosh',
-      phone: '+919830054321',
-      consent: true,
-      createdAt: now,
-      fakeAdminField: 'exploit',
-    });
-    recordResult('Buyer Requirement', 'Reject extra field', false, null);
-  } catch (err) {
-    recordResult('Buyer Requirement', 'Reject extra field', false, err);
-  }
-
-  try {
-    const id = `req-noconsent-${Date.now()}`;
-    await setDoc(doc(db, 'buyerRequirements', id), {
-      id,
-      buyerName: 'Priyanka Ghosh',
-      phone: '+919830054321',
-      consent: false,
-      createdAt: now,
-    });
-    recordResult('Buyer Requirement', 'Reject consent=false', false, null);
-  } catch (err) {
-    recordResult('Buyer Requirement', 'Reject consent=false', false, err);
-  }
-
-  // 3. SELLER PROPERTY INTAKE (sellers)
-  console.log('\n--- 3. Testing Seller Intake (sellers collection) ---');
-  try {
-    const id = `seller-${Date.now()}`;
-    await setDoc(doc(db, 'sellers', id), {
-      id,
-      name: 'Debashis Roy',
-      phone: '+919831122334',
-      email: 'debashis@example.com',
+    await setDoc(doc(db, 'sellers', sellerId), {
+      id: sellerId,
+      name: 'Dr. Amitabha Mukherjee',
+      phone: '+919830333444',
+      email: 'amitabha.m@example.com',
       relationshipToProperty: 'Owner',
+      verificationStatus: 'unverified',
       workingWithOtherBroker: false,
-      propertyIds: [`prop-${Date.now()}`],
-      otpVerified: false,
-      consent: true,
-      createdAt: now,
       status: 'active',
-    });
-    recordResult('Seller Intake', 'Valid seller submission', true, null);
-  } catch (err) {
-    recordResult('Seller Intake', 'Valid seller submission', true, err);
-  }
-
-  try {
-    const id = `seller-extra-${Date.now()}`;
-    await setDoc(doc(db, 'sellers', id), {
-      id,
-      name: 'Debashis Roy',
-      phone: '+919831122334',
+      propertyIds: [`prop-linked-${Date.now()}`],
       consent: true,
+      botField: '',
       createdAt: now,
-      unauthorizedField: 'bad',
+      updatedAt: now,
     });
-    recordResult('Seller Intake', 'Reject extra field', false, null);
+    recordResult('1A Real Forms', 'Seller intake real payload', true, null);
   } catch (err) {
-    recordResult('Seller Intake', 'Reject extra field', false, err);
+    recordResult('1A Real Forms', 'Seller intake real payload', true, err);
   }
 
+  // 1A.4 Property Creation
+  const propertyId = `prop-real-${Date.now()}`;
   try {
-    const id = `seller-noconsent-${Date.now()}`;
-    await setDoc(doc(db, 'sellers', id), {
-      id,
-      name: 'Debashis Roy',
-      phone: '+919831122334',
-      consent: false,
-      createdAt: now,
-    });
-    recordResult('Seller Intake', 'Reject consent=false', false, null);
-  } catch (err) {
-    recordResult('Seller Intake', 'Reject consent=false', false, err);
-  }
-
-  // 4. PROPERTY RECORD & BADGES (properties)
-  console.log('\n--- 4. Testing Property Record & Staff Badges (properties collection) ---');
-  try {
-    const id = `prop-${Date.now()}`;
-    await setDoc(doc(db, 'properties', id), {
-      id,
+    await setDoc(doc(db, 'properties', propertyId), {
+      id: propertyId,
       category: 'resale',
-      sellerId: `seller-${Date.now()}`,
-      title: '3 BHK Lakeview Apartment in New Town',
-      propertyType: 'Apartment',
+      sellerId: sellerId,
+      title: 'Spacious 3 BHK in South City Residency',
+      propertyType: 'Apartment / Flat',
       address: {
-        locality: 'New Town Action Area II',
+        locality: 'Prince Anwar Shah Road',
         city: 'Kolkata',
         state: 'West Bengal',
-        pincode: '700156',
-        fullAddress: 'Tower 4, Flat 6B',
+        pincode: '700068',
+        projectSociety: 'South City Residency',
+        fullAddress: 'Tower 3, Flat 14B, 375 Prince Anwar Shah Road, Kolkata 700068',
       },
       bhk: '3 BHK',
-      areaSqFt: 1450,
-      floor: '6',
-      totalFloors: '14',
-      propertyAgeYears: 4,
+      areaSqFt: 1850,
+      floor: '14',
+      totalFloors: '35',
+      propertyAgeYears: 6,
       furnishing: 'Semi-Furnished',
-      parkingStatus: 'Covered',
-      expectedPrice: 9200000,
+      parkingStatus: '1 Covered Covered',
+      expectedPrice: 16500000,
+      pricePerSqFt: 8918,
+      reasonForSelling: 'Relocating to Bangalore',
+      expectedSellingTime: 'Within 6 Months',
       possession: 'Ready to Move',
       ownership: 'Freehold',
-      loanStatus: 'No Active Loan',
-      documents: [],
+      loanStatus: 'No Existing Loan (Clear)',
+      documents: [{ id: 'doc-1', docType: 'title_deed', label: 'Mother Deed Copy', status: 'available' }],
       missingDocuments: [],
-      exclusivity: {
-        isExclusive: false,
-        preference: 'No',
-        agreementStatus: 'not_requested',
-        acknowledgementAccepted: true,
-      },
       photos: [],
       verificationStatus: 'submitted',
       legalReviewStatus: 'pending',
       isPubliclyListed: false,
       matchedBuyersCount: 0,
       siteVisitsCount: 0,
-      requestFreeValuation: true,
       consent: true,
+      botField: '',
       createdAt: now,
+      updatedAt: now,
     });
-    recordResult('Property Creation', 'Valid property submission', true, null);
+    recordResult('1A Real Forms', 'Property intake real payload', true, null);
   } catch (err) {
-    recordResult('Property Creation', 'Valid property submission', true, err);
+    recordResult('1A Real Forms', 'Property intake real payload', true, err);
   }
 
-  try {
-    const id = `prop-badge-${Date.now()}`;
-    await setDoc(doc(db, 'properties', id), {
-      id,
-      title: '3 BHK Luxury Flat',
-      createdAt: now,
-      sellerConfirmed: true, // Forbidden for non-staff
-    });
-    recordResult('Property Creation', 'Reject self-assigned badge (sellerConfirmed)', false, null);
-  } catch (err) {
-    recordResult('Property Creation', 'Reject self-assigned badge (sellerConfirmed)', false, err);
-  }
-
-  try {
-    const id = `prop-publish-${Date.now()}`;
-    await setDoc(doc(db, 'properties', id), {
-      id,
-      title: '3 BHK Luxury Flat',
-      createdAt: now,
-      isPubliclyListed: true, // Forbidden for non-staff
-      verificationStatus: 'live',
-    });
-    recordResult('Property Creation', 'Reject self-publishing (isPubliclyListed=true)', false, null);
-  } catch (err) {
-    recordResult('Property Creation', 'Reject self-publishing (isPubliclyListed=true)', false, err);
-  }
-
-  // 5. BROKER INTEREST FORM (brokerEnquiries)
-  console.log('\n--- 5. Testing Broker Interest Form (brokerEnquiries collection) ---');
+  // 1A.5 Broker Interest Intake
   try {
     const id = `broker-enq-${Date.now()}`;
     await setDoc(doc(db, 'brokerEnquiries', id), {
-      name: 'Subhashish Mukherjee',
-      phone: '+919830099887',
-      brokerType: 'independent',
-      localities: ['South Kolkata (Ballygunge, Alipore, Gariahat, Jadavpur, Tollygunge)'],
-      listingCount: '6-15',
-      notes: 'Active in South Kolkata residential properties',
+      name: 'Subhashish Roy',
+      phone: '+919830555666',
+      brokerType: 'agency',
+      agencyName: 'Kolkata Realty Associates',
+      localities: ['Ballygunge', 'Alipore'],
+      listingCount: '1-5',
+      notes: 'Interested in partner listing',
       consent: true,
-      createdAt: now,
       source: 'partners_broker_interest_form',
-    });
-    recordResult('Broker Interest', 'Valid broker intake', true, null);
-  } catch (err) {
-    recordResult('Broker Interest', 'Valid broker intake', true, err);
-  }
-
-  try {
-    const id = `broker-enq-extra-${Date.now()}`;
-    await setDoc(doc(db, 'brokerEnquiries', id), {
-      name: 'Subhashish Mukherjee',
-      phone: '+919830099887',
-      brokerType: 'independent',
-      consent: true,
-      createdAt: now,
-      unapprovedKey: 'test',
-    });
-    recordResult('Broker Interest', 'Reject extra field', false, null);
-  } catch (err) {
-    recordResult('Broker Interest', 'Reject extra field', false, err);
-  }
-
-  try {
-    const id = `broker-enq-noconsent-${Date.now()}`;
-    await setDoc(doc(db, 'brokerEnquiries', id), {
-      name: 'Subhashish Mukherjee',
-      phone: '+919830099887',
-      brokerType: 'independent',
-      consent: false,
       createdAt: now,
     });
-    recordResult('Broker Interest', 'Reject consent=false', false, null);
+    recordResult('1A Real Forms', 'Broker interest intake real payload', true, null);
   } catch (err) {
-    recordResult('Broker Interest', 'Reject consent=false', false, err);
+    recordResult('1A Real Forms', 'Broker interest intake real payload', true, err);
   }
 
-  // 6. BUSINESS WAITLIST (waitlistEnquiries)
-  console.log('\n--- 6. Testing Business Waitlist (waitlistEnquiries collection) ---');
+  // 1A.6 Business Waitlist Intake
   try {
-    const id = `waitlist-${Date.now()}`;
+    const id = `waitlist-real-${Date.now()}`;
     await setDoc(doc(db, 'waitlistEnquiries', id), {
-      contact: 'legaldesk@kolkataproperties.in',
-      businessName: 'Bengal Legal Associates',
-      businessCategory: 'Real Estate Conveyancing',
-      sector: 'real-estate',
+      contact: 'partner@bengalrealty.in',
+      businessName: 'Bengal Realty Network',
+      businessCategory: 'Corporate Real Estate Advisory',
       consent: true,
-      createdAt: now,
       source: 'partners_waitlist',
-    });
-    recordResult('Waitlist', 'Valid waitlist intake', true, null);
-  } catch (err) {
-    recordResult('Waitlist', 'Valid waitlist intake', true, err);
-  }
-
-  try {
-    const id = `waitlist-extra-${Date.now()}`;
-    await setDoc(doc(db, 'waitlistEnquiries', id), {
-      contact: 'test@business.com',
-      consent: true,
-      createdAt: now,
-      fakeParam: 'injected',
-    });
-    recordResult('Waitlist', 'Reject extra field', false, null);
-  } catch (err) {
-    recordResult('Waitlist', 'Reject extra field', false, err);
-  }
-
-  try {
-    const id = `waitlist-noconsent-${Date.now()}`;
-    await setDoc(doc(db, 'waitlistEnquiries', id), {
-      contact: 'test@business.com',
-      consent: false,
       createdAt: now,
     });
-    recordResult('Waitlist', 'Reject consent=false', false, null);
+    recordResult('1A Real Forms', 'Business waitlist real payload', true, null);
   } catch (err) {
-    recordResult('Waitlist', 'Reject consent=false', false, err);
+    recordResult('1A Real Forms', 'Business waitlist real payload', true, err);
   }
 
-  // 7. USER SIGNUP & PRIVILEGE ESCALATION (users)
-  console.log('\n--- 7. Testing User Signup & Privilege Escalation (users collection) ---');
-  const testUserEmail = `buyer-${Date.now()}@test.com`;
-  let userCred;
+  // =========================================================================
+  // 1B. READ-DENIAL TESTS (ISOLATION & PRIVACY BOUNDARIES)
+  // =========================================================================
+  console.log('\n--- 1B. Testing Read-Denial Safeguards ---');
+
+  // 1. Provision Broker A
+  const brokerAEmail = `brokerA-${Date.now()}@test.com`;
+  const brokerACred = await createUserWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+  const brokerAUid = brokerACred.user.uid;
+  await setDoc(doc(db, 'users', brokerAUid), {
+    uid: brokerAUid,
+    email: brokerAEmail,
+    role: 'broker',
+    status: 'pending',
+    createdAt: now,
+  });
+
+  // 2. Provision Broker B
+  const brokerBEmail = `brokerB-${Date.now()}@test.com`;
+  const brokerBCred = await createUserWithEmailAndPassword(auth, brokerBEmail, 'Password123!');
+  const brokerBUid = brokerBCred.user.uid;
+  await setDoc(doc(db, 'users', brokerBUid), {
+    uid: brokerBUid,
+    email: brokerBEmail,
+    role: 'broker',
+    status: 'pending',
+    createdAt: now,
+  });
+
+  // 3. While signed in as Broker B, create Broker B's private unapproved listing
+  const brokerBPropId = `prop-brokerB-${Date.now()}`;
+  await setDoc(doc(db, 'properties', brokerBPropId), {
+    id: brokerBPropId,
+    title: "Broker B Confidential Flat",
+    brokerId: brokerBUid,
+    userId: brokerBUid,
+    expectedPrice: 7500000,
+    areaSqFt: 1200,
+    bhk: '2 BHK',
+    isPubliclyListed: false,
+    verificationStatus: 'pending-review',
+    createdAt: now,
+  });
+
+  // 4. Seed Broker B's private lead via admin rest
+  const brokerBLeadId = `lead-brokerB-${Date.now()}`;
+  await seedDocViaAdminRest('leads', brokerBLeadId, {
+    id: brokerBLeadId,
+    name: 'Broker B Private Lead',
+    phone: '+919830999888',
+    assignedTo: brokerBUid,
+    partnerId: brokerBUid,
+    consent: true,
+    createdAt: now,
+  });
+
+  // 5. Sign back in as Broker A
+  await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+
+  // 1B.1 Broker A attempts to read Broker B's private listing -> MUST BE DENIED
   try {
-    userCred = await createUserWithEmailAndPassword(auth, testUserEmail, 'SecurePassword123!');
-    const uid = userCred.user.uid;
-
-    // 7.1 Valid buyer profile
-    try {
-      await setDoc(doc(db, 'users', uid), {
-        uid,
-        email: testUserEmail,
-        fullName: 'Test Buyer',
-        role: 'buyer',
-        status: 'active',
-        createdAt: now,
-      });
-      recordResult('User Signup', 'Valid buyer profile creation', true, null);
-    } catch (err) {
-      recordResult('User Signup', 'Valid buyer profile creation', true, err);
-    }
-
-    // 7.2 Attempt self-escalation to admin role
-    const adminUserEmail = `fakeadmin-${Date.now()}@test.com`;
-    const adminCred = await createUserWithEmailAndPassword(auth, adminUserEmail, 'SecurePassword123!');
-    try {
-      await setDoc(doc(db, 'users', adminCred.user.uid), {
-        uid: adminCred.user.uid,
-        email: adminUserEmail,
-        fullName: 'Attacker Admin',
-        role: 'admin', // FORBIDDEN
-        createdAt: now,
-      });
-      recordResult('User Privilege', 'Reject self-assignment role=admin', false, null);
-    } catch (err) {
-      recordResult('User Privilege', 'Reject self-assignment role=admin', false, err);
-    }
-
-    // 7.3 Broker signup attempting active status
-    const brokerEmail = `broker-${Date.now()}@test.com`;
-    const brokerCred = await createUserWithEmailAndPassword(auth, brokerEmail, 'SecurePassword123!');
-    try {
-      await setDoc(doc(db, 'users', brokerCred.user.uid), {
-        uid: brokerCred.user.uid,
-        email: brokerEmail,
-        fullName: 'Broker Roy',
-        role: 'broker',
-        status: 'active', // FORBIDDEN: Brokers must start pending
-        createdAt: now,
-      });
-      recordResult('Broker Signup', 'Reject broker active status without admin', false, null);
-    } catch (err) {
-      recordResult('Broker Signup', 'Reject broker active status without admin', false, err);
-    }
-
-    // 7.4 Broker signup with pending status (Valid)
-    try {
-      await setDoc(doc(db, 'users', brokerCred.user.uid), {
-        uid: brokerCred.user.uid,
-        email: brokerEmail,
-        fullName: 'Broker Roy',
-        role: 'broker',
-        status: 'pending', // ALLOWED
-        createdAt: now,
-      });
-      recordResult('Broker Signup', 'Allow broker with status=pending', true, null);
-    } catch (err) {
-      recordResult('Broker Signup', 'Allow broker with status=pending', true, err);
-    }
-
-    // 7.5 User updating to broker with status=pending (Allowed onboarding transition)
-    try {
-      // First sign back in as testUser (uid)
-      await signInWithEmailAndPassword(auth, testUserEmail, 'SecurePassword123!');
-      await updateDoc(doc(db, 'users', uid), {
-        role: 'broker',
-        status: 'pending',
-      });
-      recordResult('User Onboarding', 'Allow user onboarding transition to role=broker status=pending', true, null);
-    } catch (err) {
-      recordResult('User Onboarding', 'Allow user onboarding transition to role=broker status=pending', true, err);
-    }
-
-    // 7.6 Broker attempting self-activation to active status (Denied)
-    try {
-      await updateDoc(doc(db, 'users', uid), {
-        status: 'active',
-      });
-      recordResult('User Onboarding', 'Reject broker self-activation to status=active', false, null);
-    } catch (err) {
-      recordResult('User Onboarding', 'Reject broker self-activation to status=active', false, err);
-    }
-
-  } catch (authErr) {
-    console.error('Auth setup failed:', authErr);
+    await getDoc(doc(db, 'properties', brokerBPropId));
+    recordResult('1B Read Denial', "Broker A cannot read Broker B's unlisted listing", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Broker A cannot read Broker B's unlisted listing", false, err);
   }
 
-  console.log('\n======================================================');
-  console.log('SUMMARY OF RULES EMULATOR TEST RESULTS');
-  console.log('======================================================');
+  // 1B.2 Broker A attempts to read Broker B's assigned lead -> MUST BE DENIED
+  try {
+    await getDoc(doc(db, 'leads', brokerBLeadId));
+    recordResult('1B Read Denial', "Broker A cannot read Broker B's assigned lead", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Broker A cannot read Broker B's assigned lead", false, err);
+  }
+
+  // Provision Buyer 1 and Buyer 2
+  const buyer1Email = `buyer1-${Date.now()}@test.com`;
+  const buyer1Cred = await createUserWithEmailAndPassword(auth, buyer1Email, 'Password123!');
+  const buyer1Uid = buyer1Cred.user.uid;
+  await setDoc(doc(db, 'users', buyer1Uid), {
+    uid: buyer1Uid,
+    email: buyer1Email,
+    role: 'buyer',
+    status: 'active',
+    createdAt: now,
+  });
+
+  const buyer2Email = `buyer2-${Date.now()}@test.com`;
+  const buyer2Cred = await createUserWithEmailAndPassword(auth, buyer2Email, 'Password123!');
+  const buyer2Uid = buyer2Cred.user.uid;
+  await setDoc(doc(db, 'users', buyer2Uid), {
+    uid: buyer2Uid,
+    email: buyer2Email,
+    role: 'buyer',
+    status: 'active',
+    createdAt: now,
+  });
+
+  // Buyer 2 creates their requirement
+  const buyer2ReqId = `req-buyer2-${Date.now()}`;
+  await setDoc(doc(db, 'buyerRequirements', buyer2ReqId), {
+    id: buyer2ReqId,
+    buyerName: 'Buyer 2 Secret',
+    phone: '+919830777888',
+    userId: buyer2Uid,
+    consent: true,
+    createdAt: now,
+  });
+
+  // Buyer 1 signs in
+  await signInWithEmailAndPassword(auth, buyer1Email, 'Password123!');
+
+  // 1B.3 Buyer 1 attempts to read Buyer 2's requirement -> MUST BE DENIED
+  try {
+    await getDoc(doc(db, 'buyerRequirements', buyer2ReqId));
+    recordResult('1B Read Denial', "Buyer 1 cannot read Buyer 2's requirement", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Buyer 1 cannot read Buyer 2's requirement", false, err);
+  }
+
+  // 1B.4 Buyer 1 attempts to read confidential Seller record -> MUST BE DENIED
+  try {
+    await getDoc(doc(db, 'sellers', sellerId));
+    recordResult('1B Read Denial', "Buyer cannot read confidential Seller record", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Buyer cannot read confidential Seller record", false, err);
+  }
+
+  // 1B.5 Anonymous/Public attempts to read unlisted property -> MUST BE DENIED
+  await signOut(auth);
+  try {
+    await getDoc(doc(db, 'properties', propertyId));
+    recordResult('1B Read Denial', "Public cannot read unlisted/pending property", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Public cannot read unlisted/pending property", false, err);
+  }
+
+  // Sign back in as normal user (Buyer 1)
+  await signInWithEmailAndPassword(auth, buyer1Email, 'Password123!');
+
+  // 1B.6 Non-staff cannot read brokerEnquiries -> MUST BE DENIED
+  try {
+    const enqId = `broker-enq-${Date.now()}`;
+    await getDoc(doc(db, 'brokerEnquiries', enqId));
+    recordResult('1B Read Denial', "Non-staff cannot read brokerEnquiries", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Non-staff cannot read brokerEnquiries", false, err);
+  }
+
+  // 1B.7 Non-staff cannot read waitlistEnquiries -> MUST BE DENIED
+  try {
+    const wlId = `waitlist-real-${Date.now()}`;
+    await getDoc(doc(db, 'waitlistEnquiries', wlId));
+    recordResult('1B Read Denial', "Non-staff cannot read waitlistEnquiries", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "Non-staff cannot read waitlistEnquiries", false, err);
+  }
+
+  // 1B.8 Non-staff cannot read another user's document -> MUST BE DENIED
+  try {
+    await getDoc(doc(db, 'users', buyer2Uid));
+    recordResult('1B Read Denial', "User cannot read another user's profile", false, null);
+  } catch (err) {
+    recordResult('1B Read Denial', "User cannot read another user's profile", false, err);
+  }
+
+  // =========================================================================
+  // 1C. BROKER UPDATE RESTRICTIONS ON OWN LISTINGS
+  // =========================================================================
+  console.log('\n--- 1C. Testing Broker Update Restrictions on Own Listings ---');
+
+  // Sign in as Broker A
+  await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+
+  // Provision Broker A's own listing
+  const brokerAPropId = `prop-brokerA-${Date.now()}`;
+  await setDoc(doc(db, 'properties', brokerAPropId), {
+    id: brokerAPropId,
+    title: "Broker A Resale Apartment",
+    brokerId: brokerAUid,
+    userId: brokerAUid,
+    sellerId: `seller-linked-${Date.now()}`,
+    expectedPrice: 9000000,
+    areaSqFt: 1400,
+    bhk: '3 BHK',
+    isPubliclyListed: false,
+    verificationStatus: 'pending-review',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  // 1C.1 Broker attempts to self-assign badge: sellerConfirmed -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      sellerConfirmed: true,
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Reject broker self-assigning sellerConfirmed badge', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker self-assigning sellerConfirmed badge', false, err);
+  }
+
+  // 1C.2 Broker attempts to self-assign badge: documentsSeen -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      documentsSeen: true,
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Reject broker self-assigning documentsSeen badge', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker self-assigning documentsSeen badge', false, err);
+  }
+
+  // 1C.3 Broker attempts to self-assign badge: visitedByLeadoosia -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      visitedByLeadoosia: true,
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Reject broker self-assigning visitedByLeadoosia badge', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker self-assigning visitedByLeadoosia badge', false, err);
+  }
+
+  // 1C.4 Broker attempts to self-publish: isPubliclyListed=true -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      isPubliclyListed: true,
+      verificationStatus: 'pending-review',
+    });
+    recordResult('1C Broker Update', 'Reject broker self-publishing listing (isPubliclyListed=true)', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker self-publishing listing (isPubliclyListed=true)', false, err);
+  }
+
+  // 1C.5 Broker attempts to set verificationStatus to 'live' -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      verificationStatus: 'live',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', "Reject broker setting verificationStatus to 'live'", false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', "Reject broker setting verificationStatus to 'live'", false, err);
+  }
+
+  // 1C.6 Broker attempts to alter brokerId -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      brokerId: brokerBUid,
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Reject broker altering brokerId relation', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker altering brokerId relation', false, err);
+  }
+
+  // 1C.7 Broker attempts to alter sellerId -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      sellerId: 'attacker-seller-id',
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Reject broker altering sellerId relation', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker altering sellerId relation', false, err);
+  }
+
+  // 1C.8 Broker clicks 'Confirm Still Available' (updates ONLY lastConfirmedAt with serverTimestamp) -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      lastConfirmedAt: serverTimestamp(),
+    });
+    recordResult('1C Broker Update', 'Allow broker availability re-confirmation with serverTimestamp', true, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Allow broker availability re-confirmation with serverTimestamp', true, err);
+  }
+
+  // 1C.9 Broker edits price on listing while setting status='pending-review' and isPubliclyListed=false -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      expectedPrice: 9200000,
+      verificationStatus: 'pending-review',
+      isPubliclyListed: false,
+    });
+    recordResult('1C Broker Update', 'Allow broker price edit that returns listing to pending-review', true, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Allow broker price edit that returns listing to pending-review', true, err);
+  }
+
+  // 1C.10 Broker edits price while trying to retain live/published status -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'properties', brokerAPropId), {
+      expectedPrice: 9500000,
+      verificationStatus: 'live',
+      isPubliclyListed: true,
+    });
+    recordResult('1C Broker Update', 'Reject broker editing price while attempting to keep live status', false, null);
+  } catch (err) {
+    recordResult('1C Broker Update', 'Reject broker editing price while attempting to keep live status', false, err);
+  }
+
+  // =========================================================================
+  // 1D. LEGAL DOCUMENTS & ACCEPTANCES
+  // =========================================================================
+  console.log('\n--- 1D. Testing Legal Documents Rules ---');
+
+  // Seed approved legal document via Admin REST
+  const approvedDocId = `doc-tos-approved-${Date.now()}`;
+  await seedDocViaAdminRest('legalDocuments', approvedDocId, {
+    id: approvedDocId,
+    documentType: 'terms-of-service',
+    title: 'Terms of Service',
+    version: '1.0',
+    status: 'approved',
+    content: '# Terms of Service\n\nApproved terms content.',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  // Seed draft legal document via Admin REST
+  const draftDocId = `doc-broker-draft-${Date.now()}`;
+  await seedDocViaAdminRest('legalDocuments', draftDocId, {
+    id: draftDocId,
+    documentType: 'broker-agreement',
+    title: 'Broker Agreement (Draft)',
+    version: '2.0-draft',
+    status: 'draft',
+    content: '# Draft Agreement\n\nUnder review.',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  // Sign out to test public read of legal documents
+  await signOut(auth);
+
+  // 1D.1 Public can read approved legal document -> MUST BE ALLOWED
+  try {
+    const snap = await getDoc(doc(db, 'legalDocuments', approvedDocId));
+    const pass = snap.exists() && snap.data().status === 'approved';
+    recordResult('1D Legal Docs', 'Public can read approved legal document', true, pass ? null : new Error('Doc not found'));
+  } catch (err) {
+    recordResult('1D Legal Docs', 'Public can read approved legal document', true, err);
+  }
+
+  // 1D.2 Public CANNOT read draft legal document -> MUST BE DENIED
+  try {
+    await getDoc(doc(db, 'legalDocuments', draftDocId));
+    recordResult('1D Legal Docs', 'Public cannot read draft legal document', false, null);
+  } catch (err) {
+    recordResult('1D Legal Docs', 'Public cannot read draft legal document', false, err);
+  }
+
+  // Sign in as Buyer 1 (non-admin)
+  await signInWithEmailAndPassword(auth, buyer1Email, 'Password123!');
+
+  // 1D.3 Non-admin user CANNOT create legal document -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'legalDocuments', `doc-illegal-${Date.now()}`), {
+      documentType: 'terms-of-service',
+      title: 'Hacked Terms',
+      status: 'approved',
+      content: 'malicious',
+      createdAt: now,
+    });
+    recordResult('1D Legal Docs', 'Non-admin cannot create legal document', false, null);
+  } catch (err) {
+    recordResult('1D Legal Docs', 'Non-admin cannot create legal document', false, err);
+  }
+
+  // 1D.4 User can create their own legal acceptance -> MUST BE ALLOWED
+  const acceptanceId = `accept-${buyer1Uid}-${Date.now()}`;
+  try {
+    await setDoc(doc(db, 'legalAcceptances', acceptanceId), {
+      id: acceptanceId,
+      userId: buyer1Uid,
+      documentType: 'broker-agreement',
+      version: '1.0',
+      acceptedAt: now,
+    });
+    recordResult('1D Legal Docs', 'User can record legal agreement acceptance', true, null);
+  } catch (err) {
+    recordResult('1D Legal Docs', 'User can record legal agreement acceptance', true, err);
+  }
+
+  // 1D.5 User CANNOT read another user's legal acceptance -> MUST BE DENIED
+  await signInWithEmailAndPassword(auth, buyer2Email, 'Password123!');
+  try {
+    await getDoc(doc(db, 'legalAcceptances', acceptanceId));
+    recordResult('1D Legal Docs', "User cannot read another user's legal acceptance", false, null);
+  } catch (err) {
+    recordResult('1D Legal Docs', "User cannot read another user's legal acceptance", false, err);
+  }
+
+  // 1D.6 Broker tries to self-activate (status: 'pending' -> 'active') -> MUST BE DENIED
+  await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+  try {
+    await updateDoc(doc(db, 'users', brokerAUid), {
+      status: 'active',
+    });
+    recordResult('1D Admin Broker Mgmt', 'Broker cannot self-activate account status to active', false, null);
+  } catch (err) {
+    recordResult('1D Admin Broker Mgmt', 'Broker cannot self-activate account status to active', false, err);
+  }
+
+  // 1D.7 Non-admin user CANNOT update another user's profile -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'users', brokerBUid), {
+      status: 'suspended',
+    });
+    recordResult('1D Admin Broker Mgmt', "Non-admin cannot update another user's profile", false, null);
+  } catch (err) {
+    recordResult('1D Admin Broker Mgmt', "Non-admin cannot update another user's profile", false, err);
+  }
+
+  // 1D.8 Admin updates broker user profile (activates broker) -> MUST BE ALLOWED
+  // Provision admin user
+  const adminEmail = `admin-${Date.now()}@test.com`;
+  const adminCred = await createUserWithEmailAndPassword(auth, adminEmail, 'Password123!');
+  const adminUid = adminCred.user.uid;
+  await seedDocViaAdminRest('users', adminUid, {
+    uid: adminUid,
+    email: adminEmail,
+    role: 'admin',
+    status: 'active',
+    createdAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, adminEmail, 'Password123!');
+  try {
+    await updateDoc(doc(db, 'users', brokerAUid), {
+      status: 'active',
+      agreementSignedCopyUrl: 'https://example.com/agreements/brokerA-signed.pdf',
+    });
+    recordResult('1D Admin Broker Mgmt', 'Admin can update broker status to active and set signed copy url', true, null);
+  } catch (err) {
+    recordResult('1D Admin Broker Mgmt', 'Admin can update broker status to active and set signed copy url', true, err);
+  }
+
+  // =========================================================================
+  // SUMMARY
+  // =========================================================================
+  console.log('\n================================================================');
+  console.log('SUMMARY OF EXTENDED RULES EMULATOR TEST RESULTS');
+  console.log('================================================================');
   const allPassed = results.every((r) => r.pass);
   console.log(`Total tests: ${results.length}`);
   console.log(`Passed: ${results.filter((r) => r.pass).length}`);

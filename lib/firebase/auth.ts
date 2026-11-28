@@ -21,8 +21,8 @@ import {
   deleteUser,
   type User,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from './config';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, getDocs, DocumentData } from 'firebase/firestore';
+import { auth, db, isRealFirebaseConfigured } from './config';
 import { UserProfile, AccountType } from '@/types/auth';
 
 /**
@@ -468,6 +468,8 @@ export async function fetchUserProfile(uid: string, email?: string): Promise<Use
         onboarding: data.onboarding,
         buyerPreferences: data.buyerPreferences,
         sellerPreferences: data.sellerPreferences,
+        brokerPreferences: data.brokerPreferences,
+        agreementSignedCopyUrl: data.agreementSignedCopyUrl,
         emailVerified: data.emailVerified,
         authProvider: data.authProvider,
         clientId: data.clientId,
@@ -487,6 +489,57 @@ export async function fetchUserProfile(uid: string, email?: string): Promise<Use
     });
     throw err;
   }
+}
+
+/**
+ * Retrieve all registered brokers for admin management.
+ * Checks role == 'broker' or primaryAccountType == 'broker' or brokerPreferences.
+ */
+export async function fetchBrokers(): Promise<UserProfile[]> {
+  if (isRealFirebaseConfigured && db) {
+    try {
+      const usersRef = collection(db, 'users');
+      const snap = await getDocs(usersRef);
+      if (!snap.empty) {
+        const brokers: UserProfile[] = [];
+        snap.forEach((docSnap: any) => {
+          const data = docSnap.data();
+          if (data.role === 'broker' || data.primaryAccountType === 'broker' || data.brokerPreferences) {
+            brokers.push({
+              uid: docSnap.id,
+              email: data.email || '',
+              displayName: data.displayName || data.name || '',
+              name: data.name || data.displayName || '',
+              phone: data.phone,
+              role: data.role || 'broker',
+              primaryAccountType: data.primaryAccountType || 'broker',
+              brokerPreferences: data.brokerPreferences,
+              agreementSignedCopyUrl: data.agreementSignedCopyUrl,
+              companyName: data.companyName,
+              status: data.status || 'pending',
+              createdAt: data.createdAt,
+              updatedAt: data.updatedAt,
+            } as UserProfile);
+          }
+        });
+        return brokers;
+      }
+    } catch (err) {
+      console.warn('Failed to fetch brokers from Firestore, falling back to local storage:', err);
+    }
+  }
+
+  // Fallback to localStorage
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('leadosia_local_brokers');
+      if (stored) return JSON.parse(stored);
+    } catch {
+      // ignore
+    }
+  }
+
+  return [];
 }
 
 /**

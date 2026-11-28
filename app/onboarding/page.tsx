@@ -17,11 +17,15 @@ import {
   Clock,
   DollarSign,
   Handshake,
+  AlertTriangle,
 } from 'lucide-react';
 import BrandLogo from '@/components/public/BrandLogo';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { AccountType, BuyerPreferences, SellerPreferences, BrokerPreferences } from '@/types/auth';
 import { fireSubmissionConfetti } from '@/lib/utils/confetti';
+import { LegalService } from '@/lib/firebase/legal';
+import { LegalDocument } from '@/types/legal';
+import SanitizedMarkdown from '@/components/legal/SanitizedMarkdown';
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -50,6 +54,24 @@ export default function OnboardingPage() {
   const [brokerLocalities, setBrokerLocalities] = useState<string[]>([]);
   const [reraNumber, setReraNumber] = useState<string>('');
   const [brokerAgreementAccepted, setBrokerAgreementAccepted] = useState<boolean>(false);
+  const [approvedBrokerAgreement, setApprovedBrokerAgreement] = useState<LegalDocument | null>(null);
+  const [loadingAgreement, setLoadingAgreement] = useState<boolean>(true);
+
+  // Load latest approved broker agreement
+  useEffect(() => {
+    async function loadAgreement() {
+      setLoadingAgreement(true);
+      try {
+        const doc = await LegalService.getLatestApprovedDocument('broker-agreement');
+        setApprovedBrokerAgreement(doc);
+      } catch (err) {
+        console.error('Failed to load broker agreement:', err);
+      } finally {
+        setLoadingAgreement(false);
+      }
+    }
+    loadAgreement();
+  }, []);
 
   // Initialize account type from profile if available
   useEffect(() => {
@@ -143,23 +165,34 @@ export default function OnboardingPage() {
 
   const handleCompleteBrokerOnboarding = async () => {
     if (!user) return;
+    if (!approvedBrokerAgreement) {
+      alert('Co-broking agreement is pending review. Registration cannot proceed until an agreement is approved.');
+      return;
+    }
     if (!brokerAgreementAccepted) {
       alert('Please accept the co-broking terms to complete partner registration.');
       return;
     }
     setIsSaving(true);
 
-    const brokerPrefs: BrokerPreferences = {
-      agencyName: agencyName.trim() || undefined,
-      brokerType,
-      localities: brokerLocalities,
-      reraNumber: reraNumber.trim() || undefined,
-      agreementAccepted: true,
-      agreementAcceptedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
     try {
+      // Record acceptance in /legalAcceptances collection
+      await LegalService.recordLegalAcceptance({
+        userId: user.uid,
+        documentType: 'broker-agreement',
+        version: approvedBrokerAgreement.version,
+      });
+
+      const brokerPrefs: BrokerPreferences = {
+        agencyName: agencyName.trim() || undefined,
+        brokerType,
+        localities: brokerLocalities,
+        reraNumber: reraNumber.trim() || undefined,
+        agreementAccepted: true,
+        agreementAcceptedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
       await updateProfileData({
         role: 'broker',
         primaryAccountType: 'broker',
@@ -787,47 +820,55 @@ export default function OnboardingPage() {
                 <div className="space-y-5 animate-in fade-in duration-200 text-left">
                   <div className="space-y-1">
                     <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900">
-                      Co-Broking &amp; Listing Terms
+                      Co-Broking &amp; Listing Agreement
                     </h2>
                     <p className="text-xs text-slate-500">
-                      Please review and accept our partner inventory guidelines.
+                      Please review and accept our authorized partner co-broking terms.
                     </p>
                   </div>
 
-                  {/* Terms Card */}
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-3">
-                    <div className="flex items-center gap-2 font-bold text-slate-900">
-                      <Handshake className="w-4 h-4 text-indigo-600" />
-                      <span>Leadoosia Broker Partner Standards</span>
+                  {loadingAgreement ? (
+                    <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                      <span>Loading partner agreement...</span>
                     </div>
-                    <ul className="space-y-2 text-[11px] text-slate-600 list-disc pl-4 leading-relaxed">
-                      <li>
-                        <strong className="text-slate-800">Zero Upfront Listing Fee:</strong> Listing resale properties on Leadoosia is free. No subscription or marketing charges apply.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Direct &amp; Authorized Inventory:</strong> You agree to list only properties where you hold direct owner mandate or written authorization.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Review &amp; Badging:</strong> All listings undergo verification by the Leadoosia property desk before publication to protect buyer trust.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Success-Based Commission:</strong> Commission sharing or brokerage terms on closed deals are agreed per property transaction.
-                      </li>
-                    </ul>
-                  </div>
+                  ) : !approvedBrokerAgreement ? (
+                    <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-3">
+                      <div className="flex items-center gap-2 font-bold font-heading text-xs">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                        <span>Agreement Pending Review</span>
+                      </div>
+                      <p className="text-xs text-amber-800 leading-relaxed">
+                        Agreement pending, our team will contact you. The official partner broker agreement is currently undergoing legal review. Partner activation remains blocked until an approved version is published by compliance.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Approved Agreement Content (Sanitized Markdown) */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-h-72 overflow-y-auto space-y-2 shadow-inner">
+                        <div className="flex items-center justify-between pb-2 border-b border-slate-200 mb-2">
+                          <span className="font-bold text-[11px] uppercase tracking-wider text-indigo-700">
+                            Version {approvedBrokerAgreement.version} • Effective {approvedBrokerAgreement.effectiveDate}
+                          </span>
+                          <span className="text-[10px] text-slate-400">Approved Document</span>
+                        </div>
+                        <SanitizedMarkdown content={approvedBrokerAgreement.content} />
+                      </div>
 
-                  {/* Mandatory Checkbox */}
-                  <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50/70 transition-colors cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      checked={brokerAgreementAccepted}
-                      onChange={(e) => setBrokerAgreementAccepted(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
-                    />
-                    <span className="text-xs text-slate-700 leading-snug">
-                      I have read and agree to the <strong>Leadoosia Co-Broking &amp; Inventory Listing Terms</strong>. I confirm that all listings submitted will represent genuine resale properties with verifiable seller authorization.
-                    </span>
-                  </label>
+                      {/* Mandatory Checkbox */}
+                      <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50/70 transition-colors cursor-pointer group">
+                        <input
+                          type="checkbox"
+                          checked={brokerAgreementAccepted}
+                          onChange={(e) => setBrokerAgreementAccepted(e.target.checked)}
+                          className="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
+                        />
+                        <span className="text-xs text-slate-700 leading-snug">
+                          I have read and agree to the <strong>Leadoosia Co-Broking &amp; Inventory Listing Agreement (Version {approvedBrokerAgreement.version})</strong>. I confirm that all listings submitted will represent genuine resale properties with verifiable seller authorization.
+                        </span>
+                      </label>
+                    </>
+                  )}
 
                   <div className="pt-2 flex items-center justify-between gap-3">
                     <button
@@ -841,12 +882,14 @@ export default function OnboardingPage() {
 
                     <button
                       type="button"
-                      disabled={isSaving || !brokerAgreementAccepted}
+                      disabled={isSaving || !approvedBrokerAgreement || !brokerAgreementAccepted}
                       onClick={handleCompleteBrokerOnboarding}
-                      className="flex-1 py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 btn-interactive btn-gleam"
+                      className="flex-1 py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed btn-interactive btn-gleam"
                     >
                       {isSaving ? (
                         <span>Saving Partner Profile...</span>
+                      ) : !approvedBrokerAgreement ? (
+                        <span>Agreement Pending (Team Contacting)</span>
                       ) : (
                         <>
                           <span>Complete Partner Registration</span>

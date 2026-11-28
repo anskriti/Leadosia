@@ -182,7 +182,7 @@ service cloud.firestore {
         )
       );
       allow update: if isAuthenticated() && (
-        (resource.data.role in ['superAdmin', 'admin']) || 
+        isAdmin() || 
         (
           request.auth.uid == userId && 
           (
@@ -197,7 +197,7 @@ service cloud.firestore {
           (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus)
         )
       );
-      allow delete: if isAuthenticated() && resource.data.role in ['superAdmin', 'admin'];
+      allow delete: if isAuthenticated() && isAdmin();
     }
 
     // Phase 2-7 Marketplace Entities
@@ -280,7 +280,28 @@ service cloud.firestore {
           resource.data.sellerId == request.auth.uid ||
           resource.data.userId == request.auth.uid ||
           resource.data.brokerId == request.auth.uid
-        ) && resource.data.verificationStatus == 'pending-review'
+        ) && (
+          // Case 1: Re-confirming availability ONLY (sets lastConfirmedAt to server timestamp)
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastConfirmedAt', 'updatedAt']) &&
+            request.resource.data.lastConfirmedAt == request.time
+          ) ||
+          // Case 2: Editing listing details (forces pending-review and unlisted; denies badge changes)
+          (
+            (!('sellerId' in request.resource.data) || request.resource.data.sellerId == resource.data.sellerId) &&
+            (!('brokerId' in request.resource.data) || request.resource.data.brokerId == resource.data.brokerId) &&
+            (!('userId' in request.resource.data) || request.resource.data.userId == resource.data.userId) &&
+            (!('sellerConfirmed' in request.resource.data) || request.resource.data.sellerConfirmed == resource.data.sellerConfirmed) &&
+            (!('documentsSeen' in request.resource.data) || request.resource.data.documentsSeen == resource.data.documentsSeen) &&
+            (!('visitedByLeadoosia' in request.resource.data) || request.resource.data.visitedByLeadoosia == resource.data.visitedByLeadoosia) &&
+            (!('verificationTier' in request.resource.data) || request.resource.data.verificationTier == resource.data.verificationTier) &&
+            (!('verifiedAt' in request.resource.data) || request.resource.data.verifiedAt == resource.data.verifiedAt) &&
+            (!('verifiedBy' in request.resource.data) || request.resource.data.verifiedBy == resource.data.verifiedBy) &&
+            (!('isApproved' in request.resource.data) || request.resource.data.isApproved == resource.data.isApproved) &&
+            request.resource.data.isPubliclyListed == false &&
+            request.resource.data.verificationStatus in ['submitted', 'pending-review']
+          )
+        )
       );
       allow delete: if isAdmin();
     }
@@ -514,6 +535,20 @@ service cloud.firestore {
         request.resource.data.partnerId == request.auth.uid
       );
       allow update, delete: if isInternalStaff();
+    }
+
+    // Phase 4: Legal Documents Manager & Versioning
+    // Public can only read approved legal documents; admin manages drafts & revisions
+    match /legalDocuments/{docId} {
+      allow read: if isInternalStaff() || (resource.data.status == 'approved');
+      allow create, update, delete: if isInternalStaff();
+    }
+
+    // Phase 4: User Legal Acceptances Audit Trail
+    match /legalAcceptances/{acceptanceId} {
+      allow read: if isInternalStaff() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // Immutable audit log
     }
   }
 }

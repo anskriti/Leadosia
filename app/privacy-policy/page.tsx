@@ -1,63 +1,96 @@
-import React from 'react';
-import Link from 'next/link';
+'use client';
 
-export const metadata = {
-  title: 'Privacy Policy | leadosia Performance Agency',
-  description: 'leadosia privacy practices, data protection commitments, and lead data processing terms.',
-};
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { FileText, Download, ArrowLeft } from 'lucide-react';
+import { LegalService } from '@/lib/firebase/legal';
+import { LegalDocument } from '@/types/legal';
+import SanitizedMarkdown from '@/components/legal/SanitizedMarkdown';
 
 export default function PrivacyPolicyPage() {
+  const [doc, setDoc] = useState<LegalDocument | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const approved = await LegalService.getLatestApprovedDocument('privacy-policy');
+        setDoc(approved);
+      } catch (err) {
+        console.error('Failed to load privacy policy:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 text-slate-800">
+      {/* Page Header */}
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          Legal & Compliance
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-navy-900">
+        <div className="flex items-center gap-2 mb-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Return Home</span>
+          </Link>
+          <span className="text-slate-300">•</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-blue-600 font-heading">
+            Privacy &amp; Data Protection
+          </span>
+        </div>
+
+        <h1 className="text-3xl sm:text-4xl font-extrabold font-heading text-navy-900 tracking-tight">
           Privacy Policy
         </h1>
-        <p className="text-xs text-slate-400 mt-1">Last Updated: September 2026</p>
+
+        {doc && (
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">
+            <span>Version {doc.version}</span>
+            <span>•</span>
+            <span>Effective Date: {doc.effectiveDate}</span>
+            {doc.pdfUrl && (
+              <>
+                <span>•</span>
+                <a
+                  href={doc.pdfUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold"
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Download Official Copy</span>
+                </a>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
-      <div className="prose prose-slate max-w-none text-xs sm:text-sm space-y-6 leading-relaxed">
-        <p>
-          At <strong>leadosia</strong> ("leadosia", "we", "our", or "us"), we are committed to respecting your privacy and protecting the personal and commercial data entrusted to us. This Privacy Policy explains how we collect, process, store, and safeguard data gathered through our public marketing website, performance marketing funnels, and proprietary Lead Intelligence Engine.
-        </p>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">1. Information We Collect</h3>
-        <p>
-          When you interact with our forms, landing pages, or audit questionnaires, we may collect:
-        </p>
-        <ul className="list-disc pl-5 space-y-1 text-slate-600">
-          <li><strong>Contact Information</strong>: Full name, business email address, phone number, and physical office location.</li>
-          <li><strong>Commercial Qualification Data</strong>: Target property budget, clinical service requirement, company headcount, advertising spend ranges, and buying timeline.</li>
-          <li><strong>Technical & Marketing Attribution</strong>: IP address, device type, browser specifications, referrer URL, and UTM marketing campaign parameters.</li>
-        </ul>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">2. How We Use Collected Data</h3>
-        <p>
-          Data collected through the leadosia platform is used strictly to:
-        </p>
-        <ul className="list-disc pl-5 space-y-1 text-slate-600">
-          <li>Calculate algorithmic 0–100 lead intent scores to match qualified buyers with verified partner builders, healthcare practices, or enterprise providers.</li>
-          <li>Transmit appointment bookings, calendar holds, and direct contact inquiries to our internal team and authorized client partners.</li>
-          <li>Perform server-side offline conversion tracking via Meta Conversions API (CAPI) and Google Analytics 4 (GA4) in compliance with user cookie consent.</li>
-          <li>Generate bespoke Growth Audit scorecards and strategic acquisition blueprints.</li>
-        </ul>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">3. Data Security & Storage</h3>
-        <p>
-          All lead submissions and customer records are securely stored on Google Cloud Firestore with role-based access control (RBAC) and end-to-end transport layer encryption (TLS 1.3). We never sell, rent, or trade personal lead records to unauthorized third parties.
-        </p>
-
-        <h3 className="text-lg font-bold font-heading text-slate-900">4. Your Data Rights</h3>
-        <p>
-          You have the right to request access to the personal data we hold about you, request corrections, or ask for immediate deletion from our databases by contacting us at{' '}
-          <a href="mailto:privacy@leadosia.com" className="text-blue-600 underline">
-            privacy@leadosia.com
-          </a>.
-        </p>
-      </div>
+      {/* Content Area */}
+      {loading ? (
+        <div className="p-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+          <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <span>Loading privacy policy...</span>
+        </div>
+      ) : !doc ? (
+        <div className="p-10 rounded-3xl bg-slate-50 border border-slate-200 text-center space-y-3">
+          <FileText className="w-10 h-10 text-slate-300 mx-auto" />
+          <h3 className="text-lg font-bold font-heading text-slate-800">
+            This document will be available soon.
+          </h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Our compliance desk and data privacy counsel are currently finalizing this document. Please check back shortly or reach out to privacy@leadosia.com with specific data inquiries.
+          </p>
+        </div>
+      ) : (
+        <div className="p-6 sm:p-10 rounded-3xl bg-white border border-slate-200/90 shadow-soft-xs">
+          <SanitizedMarkdown content={doc.content} />
+        </div>
+      )}
     </div>
   );
 }

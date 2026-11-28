@@ -1410,6 +1410,23 @@ export const DataService = {
   },
 
   async createProperty(rawInput: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'verificationStatus' | 'legalReviewStatus' | 'isPubliclyListed' | 'matchedBuyersCount' | 'siteVisitsCount'> & { id?: string; verificationStatus?: PropertyVerificationStatus }): Promise<Property> {
+    // 5-Listing Cap for Pending Brokers
+    const brokerId = rawInput.brokerId || (rawInput.userId ? rawInput.userId : undefined);
+    if (brokerId) {
+      const allProps = await this.getProperties();
+      const pendingCount = allProps.filter(
+        (p) =>
+          (p.brokerId === brokerId || p.userId === brokerId) &&
+          (p.verificationStatus === 'submitted' || p.verificationStatus === 'pending-review')
+      ).length;
+
+      if (pendingCount >= 5) {
+        throw new Error(
+          'Pending broker accounts are capped at a maximum of 5 listings under review at once. Please await property desk activation or approval of existing submissions before submitting more listings.'
+        );
+      }
+    }
+
     const now = new Date().toISOString();
     const propertyId = rawInput.id && rawInput.id.trim() !== '' ? rawInput.id.trim() : `prop-${Date.now()}`;
     const initialStatus: PropertyVerificationStatus = rawInput.verificationStatus || 'submitted';
@@ -1503,6 +1520,44 @@ export const DataService = {
     };
 
     await this.updateProperty(id, updates);
+  },
+
+  /**
+   * Re-confirm property availability by broker or owner.
+   * Updates lastConfirmedAt with server timestamp in Firestore.
+   */
+  async confirmPropertyAvailability(id: string): Promise<string> {
+    const nowIso = new Date().toISOString();
+    if (isRealFirebaseConfigured && db) {
+      try {
+        await updateDoc(doc(db, 'properties', id), {
+          lastConfirmedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error('[Firebase Error] confirmPropertyAvailability failed:', err);
+        throw err;
+      }
+    }
+
+    const props = await this.getProperties();
+    setLocalItem(
+      STORAGE_KEYS.PROPERTIES,
+      props.map((p) => (p.id === id ? { ...p, lastConfirmedAt: nowIso } : p))
+    );
+    return nowIso;
+  },
+
+  /**
+   * Returns count of properties currently in 'submitted' or 'pending-review'
+   * for a specific broker partner.
+   */
+  async getPendingListingsCountForBroker(brokerId: string): Promise<number> {
+    const allProps = await this.getProperties();
+    return allProps.filter(
+      (p) =>
+        (p.brokerId === brokerId || p.userId === brokerId) &&
+        (p.verificationStatus === 'submitted' || p.verificationStatus === 'pending-review')
+    ).length;
   },
 
   // ---------------- BUYER REQUIREMENTS ---------------- //
