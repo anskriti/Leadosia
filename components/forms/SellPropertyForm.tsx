@@ -53,6 +53,9 @@ export default function SellPropertyForm() {
   const [brokerPendingCount, setBrokerPendingCount] = useState<number>(0);
   const [isCapReached, setIsCapReached] = useState<boolean>(false);
 
+  // NOTE: The 5-listing cap for unactivated/pending brokers is enforced CLIENT-SIDE
+  // (UI state check and DataService verification). Firestore security rules do not support
+  // cross-document counts. Server-side quota enforcement would require a Cloud Function or counter.
   useEffect(() => {
     async function checkBrokerCap() {
       if (user?.uid && isBroker(profile) && (profile?.status || 'pending') === 'pending') {

@@ -41,7 +41,7 @@ function setLocalItem<T>(key: string, data: T): void {
 // All marked status="draft" with mandatory <!-- LEGAL-REVIEW --> comment
 export const INITIAL_LEGAL_DOCUMENTS: LegalDocument[] = [
   {
-    id: 'terms-of-service-v1',
+    id: 'terms-of-service-v1.0',
     documentType: 'terms-of-service',
     title: 'Terms of Service',
     version: '1.0',
@@ -72,7 +72,7 @@ Leadoosia provides documentation coordination and marketplace matching assistanc
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'privacy-policy-v1',
+    id: 'privacy-policy-v1.0',
     documentType: 'privacy-policy',
     title: 'Privacy Policy',
     version: '1.0',
@@ -101,7 +101,7 @@ All records are stored within Google Cloud Firestore and encrypted in transit vi
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'broker-agreement-v1',
+    id: 'broker-agreement-v1.0',
     documentType: 'broker-agreement',
     title: 'Broker Co-Broking & Inventory Listing Agreement',
     version: '1.0',
@@ -132,7 +132,7 @@ Partner Brokers agree to maintain current availability status using the "Confirm
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'disclaimer-v1',
+    id: 'disclaimer-v1.0',
     documentType: 'disclaimer',
     title: 'Marketplace & Legal Disclaimer',
     version: '1.0',
@@ -157,7 +157,7 @@ Leadoosia does not guarantee property appreciation, resale speed, or specific fi
     createdAt: new Date().toISOString(),
   },
   {
-    id: 'cookie-policy-v1',
+    id: 'cookie-policy-v1.0',
     documentType: 'cookie-policy',
     title: 'Cookie & Tracking Policy',
     version: '1.0',
@@ -235,7 +235,7 @@ export const LegalService = {
    */
   async saveLegalDocument(docData: Omit<LegalDocument, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<LegalDocument> {
     const now = new Date().toISOString();
-    const docId = docData.id || `${docData.documentType}-v${docData.version.replace(/\./g, '_')}-${Date.now()}`;
+    const docId = docData.id || `${docData.documentType}-v${docData.version}`;
     const fullDoc: LegalDocument = {
       ...docData,
       id: docId,
@@ -265,28 +265,84 @@ export const LegalService = {
   },
 
   /**
-   * Record a legal agreement acceptance (e.g. Broker Agreement during onboarding)
+   * Record a legal agreement acceptance (e.g. Broker Agreement during onboarding).
+   * Persists serverTimestamp to Firestore for audit compliance.
    */
-  async recordLegalAcceptance(acceptance: Omit<LegalAcceptance, 'id' | 'acceptedAt'>): Promise<LegalAcceptance> {
-    const now = new Date().toISOString();
-    const id = `accept-${acceptance.userId}-${Date.now()}`;
-    const record: LegalAcceptance = {
+  async recordLegalAcceptance(acceptance: Omit<LegalAcceptance, 'id' | 'acceptedAt'> & { id?: string }): Promise<LegalAcceptance> {
+    const nowIso = new Date().toISOString();
+    const id = acceptance.id || `accept-${acceptance.userId}-${Date.now()}`;
+    const docId = acceptance.documentId || `${acceptance.documentType}-v${acceptance.version}`;
+    const firestoreRecord = {
       ...acceptance,
       id,
-      acceptedAt: now,
+      documentId: docId,
+      acceptedAt: serverTimestamp(),
     };
 
     if (isRealFirebaseConfigured && db) {
       try {
-        await setDoc(doc(db, 'legalAcceptances', id), record);
+        await setDoc(doc(db, 'legalAcceptances', id), firestoreRecord);
       } catch (err) {
         console.error('Firestore recordLegalAcceptance failed:', err);
         throw err;
       }
     }
 
+    const localRecord: LegalAcceptance = {
+      ...acceptance,
+      id,
+      documentId: docId,
+      acceptedAt: nowIso,
+    };
     const localList = getLocalItem<LegalAcceptance[]>(STORAGE_KEYS.LEGAL_ACCEPTANCES, []);
-    setLocalItem(STORAGE_KEYS.LEGAL_ACCEPTANCES, [record, ...localList]);
-    return record;
+    setLocalItem(STORAGE_KEYS.LEGAL_ACCEPTANCES, [localRecord, ...localList]);
+    return localRecord;
+  },
+
+  /**
+   * Check whether a user has a valid legal acceptance on file for the latest approved broker agreement.
+   * Required before an administrator can activate a broker partner.
+   */
+  async checkBrokerAgreementAcceptance(userId: string): Promise<{ valid: boolean; latestDoc: LegalDocument | null; reason?: string }> {
+    const latestDoc = await this.getLatestApprovedDocument('broker-agreement');
+    if (!latestDoc) {
+      return {
+        valid: false,
+        latestDoc: null,
+        reason: 'No approved Broker Co-Broking Agreement is currently active in the Legal Compliance Manager. Please publish an approved agreement at /admin/legal first.',
+      };
+    }
+
+    if (isRealFirebaseConfigured && db) {
+      try {
+        const q = query(
+          collection(db, 'legalAcceptances'),
+          where('userId', '==', userId),
+          where('documentType', '==', 'broker-agreement'),
+          where('version', '==', latestDoc.version)
+        );
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          return { valid: true, latestDoc };
+        }
+      } catch (err) {
+        console.warn('Firestore checkBrokerAgreementAcceptance failed, checking local storage:', err);
+      }
+    }
+
+    // Local storage fallback check
+    const localList = getLocalItem<LegalAcceptance[]>(STORAGE_KEYS.LEGAL_ACCEPTANCES, []);
+    const match = localList.find(
+      (a) => a.userId === userId && a.documentType === 'broker-agreement' && a.version === latestDoc.version
+    );
+    if (match) {
+      return { valid: true, latestDoc };
+    }
+
+    return {
+      valid: false,
+      latestDoc,
+      reason: `Partner has not accepted the latest approved Broker Co-Broking Agreement (Version ${latestDoc.version}, Effective ${latestDoc.effectiveDate}). The partner must review and accept this version during onboarding before partner activation.`,
+    };
   },
 };

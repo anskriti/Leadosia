@@ -194,7 +194,8 @@ service cloud.firestore {
             (resource.data.role in ['user', 'buyer'] && request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
           ) &&
           (!('isVerified' in request.resource.data) || request.resource.data.isVerified == resource.data.isVerified) &&
-          (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus)
+          (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus) &&
+          (!('agreementSignedCopyUrl' in request.resource.data) || request.resource.data.agreementSignedCopyUrl == resource.data.agreementSignedCopyUrl)
         )
       );
       allow delete: if isAuthenticated() && isAdmin();
@@ -544,10 +545,26 @@ service cloud.firestore {
       allow create, update, delete: if isInternalStaff();
     }
 
+    function getLegalDocId(data) {
+      return ('documentId' in data && data.documentId is string && data.documentId.size() > 0)
+        ? data.documentId
+        : (data.documentType + '-v' + data.version);
+    }
+
     // Phase 4: User Legal Acceptances Audit Trail
     match /legalAcceptances/{acceptanceId} {
       allow read: if isInternalStaff() || (isAuthenticated() && resource.data.userId == request.auth.uid);
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['id', 'userId', 'documentType', 'version', 'acceptedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'userId', 'documentType', 'documentId', 'version', 'acceptedAt', 'agreementSignedCopyUrl'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.acceptedAt == request.time
+        && request.resource.data.version is string && request.resource.data.version.size() > 0 && request.resource.data.version.size() <= 20
+        && request.resource.data.documentType in ['terms-of-service', 'privacy-policy', 'broker-agreement', 'disclaimer', 'cookie-policy']
+        && exists(/databases/$(database)/documents/legalDocuments/$(getLegalDocId(request.resource.data)))
+        && get(/databases/$(database)/documents/legalDocuments/$(getLegalDocId(request.resource.data))).data.status == 'approved'
+        && get(/databases/$(database)/documents/legalDocuments/$(getLegalDocId(request.resource.data))).data.version == request.resource.data.version
+        && get(/databases/$(database)/documents/legalDocuments/$(getLegalDocId(request.resource.data))).data.documentType == request.resource.data.documentType;
       allow update, delete: if false; // Immutable audit log
     }
   }

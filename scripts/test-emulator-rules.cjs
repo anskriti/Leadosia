@@ -585,14 +585,14 @@ async function runTests() {
   }
 
   // =========================================================================
-  // 1D. LEGAL DOCUMENTS & ACCEPTANCES
+  // 1D. LEGAL DOCUMENTS & LEGAL ACCEPTANCES RULES
   // =========================================================================
-  console.log('\n--- 1D. Testing Legal Documents Rules ---');
+  console.log('\n--- 1D. Testing Legal Documents & Acceptances Rules ---');
 
-  // Seed approved legal document via Admin REST
-  const approvedDocId = `doc-tos-approved-${Date.now()}`;
-  await seedDocViaAdminRest('legalDocuments', approvedDocId, {
-    id: approvedDocId,
+  // Seed approved TOS document via Admin REST
+  const approvedTosId = 'terms-of-service-v1.0';
+  await seedDocViaAdminRest('legalDocuments', approvedTosId, {
+    id: approvedTosId,
     documentType: 'terms-of-service',
     title: 'Terms of Service',
     version: '1.0',
@@ -602,8 +602,21 @@ async function runTests() {
     updatedAt: now,
   });
 
+  // Seed approved Broker Agreement document via Admin REST
+  const approvedBrokerAgreementId = 'broker-agreement-v1.0';
+  await seedDocViaAdminRest('legalDocuments', approvedBrokerAgreementId, {
+    id: approvedBrokerAgreementId,
+    documentType: 'broker-agreement',
+    title: 'Broker Co-Broking Agreement',
+    version: '1.0',
+    status: 'approved',
+    content: '# Broker Agreement\n\nApproved broker agreement content.',
+    createdAt: now,
+    updatedAt: now,
+  });
+
   // Seed draft legal document via Admin REST
-  const draftDocId = `doc-broker-draft-${Date.now()}`;
+  const draftDocId = 'broker-agreement-v2.0-draft';
   await seedDocViaAdminRest('legalDocuments', draftDocId, {
     id: draftDocId,
     documentType: 'broker-agreement',
@@ -620,7 +633,7 @@ async function runTests() {
 
   // 1D.1 Public can read approved legal document -> MUST BE ALLOWED
   try {
-    const snap = await getDoc(doc(db, 'legalDocuments', approvedDocId));
+    const snap = await getDoc(doc(db, 'legalDocuments', approvedTosId));
     const pass = snap.exists() && snap.data().status === 'approved';
     recordResult('1D Legal Docs', 'Public can read approved legal document', true, pass ? null : new Error('Doc not found'));
   } catch (err) {
@@ -652,31 +665,92 @@ async function runTests() {
     recordResult('1D Legal Docs', 'Non-admin cannot create legal document', false, err);
   }
 
-  // 1D.4 User can create their own legal acceptance -> MUST BE ALLOWED
+  // 1D.4 User can create their own legal acceptance with serverTimestamp -> MUST BE ALLOWED
   const acceptanceId = `accept-${buyer1Uid}-${Date.now()}`;
   try {
     await setDoc(doc(db, 'legalAcceptances', acceptanceId), {
       id: acceptanceId,
       userId: buyer1Uid,
       documentType: 'broker-agreement',
+      documentId: approvedBrokerAgreementId,
       version: '1.0',
-      acceptedAt: now,
+      acceptedAt: serverTimestamp(),
     });
-    recordResult('1D Legal Docs', 'User can record legal agreement acceptance', true, null);
+    recordResult('1D Legal Acceptances', 'User can record valid agreement acceptance with serverTimestamp', true, null);
   } catch (err) {
-    recordResult('1D Legal Docs', 'User can record legal agreement acceptance', true, err);
+    recordResult('1D Legal Acceptances', 'User can record valid agreement acceptance with serverTimestamp', true, err);
   }
 
-  // 1D.5 User CANNOT read another user's legal acceptance -> MUST BE DENIED
+  // 1D.5 Reject acceptance with client-forged timestamp string -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'legalAcceptances', `accept-forged-time-${Date.now()}`), {
+      id: `accept-forged-time-${Date.now()}`,
+      userId: buyer1Uid,
+      documentType: 'broker-agreement',
+      documentId: approvedBrokerAgreementId,
+      version: '1.0',
+      acceptedAt: '2026-01-01T00:00:00.000Z',
+    });
+    recordResult('1D Legal Acceptances', 'Reject acceptance with client-forged timestamp string', false, null);
+  } catch (err) {
+    recordResult('1D Legal Acceptances', 'Reject acceptance with client-forged timestamp string', false, err);
+  }
+
+  // 1D.6 Reject acceptance with forged non-existent version -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'legalAcceptances', `accept-forged-ver-${Date.now()}`), {
+      id: `accept-forged-ver-${Date.now()}`,
+      userId: buyer1Uid,
+      documentType: 'broker-agreement',
+      documentId: 'broker-agreement-v99.9-fake',
+      version: '99.9-fake',
+      acceptedAt: serverTimestamp(),
+    });
+    recordResult('1D Legal Acceptances', 'Reject acceptance for non-existent/forged version', false, null);
+  } catch (err) {
+    recordResult('1D Legal Acceptances', 'Reject acceptance for non-existent/forged version', false, err);
+  }
+
+  // 1D.7 Reject acceptance of unapproved draft document -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'legalAcceptances', `accept-draft-${Date.now()}`), {
+      id: `accept-draft-${Date.now()}`,
+      userId: buyer1Uid,
+      documentType: 'broker-agreement',
+      documentId: draftDocId,
+      version: '2.0-draft',
+      acceptedAt: serverTimestamp(),
+    });
+    recordResult('1D Legal Acceptances', 'Reject acceptance of unapproved draft document', false, null);
+  } catch (err) {
+    recordResult('1D Legal Acceptances', 'Reject acceptance of unapproved draft document', false, err);
+  }
+
+  // 1D.8 Reject user attempting to submit acceptance for another user -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'legalAcceptances', `accept-other-user-${Date.now()}`), {
+      id: `accept-other-user-${Date.now()}`,
+      userId: buyer2Uid,
+      documentType: 'broker-agreement',
+      documentId: approvedBrokerAgreementId,
+      version: '1.0',
+      acceptedAt: serverTimestamp(),
+    });
+    recordResult('1D Legal Acceptances', 'Reject user submitting acceptance for another user', false, null);
+  } catch (err) {
+    recordResult('1D Legal Acceptances', 'Reject user submitting acceptance for another user', false, err);
+  }
+
+  // 1D.9 User CANNOT read another user's legal acceptance -> MUST BE DENIED
   await signInWithEmailAndPassword(auth, buyer2Email, 'Password123!');
   try {
     await getDoc(doc(db, 'legalAcceptances', acceptanceId));
-    recordResult('1D Legal Docs', "User cannot read another user's legal acceptance", false, null);
+    recordResult('1D Legal Acceptances', "User cannot read another user's legal acceptance", false, null);
   } catch (err) {
-    recordResult('1D Legal Docs', "User cannot read another user's legal acceptance", false, err);
+    recordResult('1D Legal Acceptances', "User cannot read another user's legal acceptance", false, err);
   }
 
-  // 1D.6 Broker tries to self-activate (status: 'pending' -> 'active') -> MUST BE DENIED
+  // 1D.10 Broker tries to self-activate (status: 'pending' -> 'active') -> MUST BE DENIED
   await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
   try {
     await updateDoc(doc(db, 'users', brokerAUid), {
@@ -687,7 +761,17 @@ async function runTests() {
     recordResult('1D Admin Broker Mgmt', 'Broker cannot self-activate account status to active', false, err);
   }
 
-  // 1D.7 Non-admin user CANNOT update another user's profile -> MUST BE DENIED
+  // 1D.11 Broker tries to set admin-only agreementSignedCopyUrl -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'users', brokerAUid), {
+      agreementSignedCopyUrl: 'https://evil.com/fake-agreement.pdf',
+    });
+    recordResult('1D Admin Broker Mgmt', 'Broker cannot set admin-only agreementSignedCopyUrl', false, null);
+  } catch (err) {
+    recordResult('1D Admin Broker Mgmt', 'Broker cannot set admin-only agreementSignedCopyUrl', false, err);
+  }
+
+  // 1D.12 Non-admin user CANNOT update another user's profile -> MUST BE DENIED
   try {
     await updateDoc(doc(db, 'users', brokerBUid), {
       status: 'suspended',
@@ -697,7 +781,7 @@ async function runTests() {
     recordResult('1D Admin Broker Mgmt', "Non-admin cannot update another user's profile", false, err);
   }
 
-  // 1D.8 Admin updates broker user profile (activates broker) -> MUST BE ALLOWED
+  // 1D.13 Admin updates broker user profile (activates broker) -> MUST BE ALLOWED
   // Provision admin user
   const adminEmail = `admin-${Date.now()}@test.com`;
   const adminCred = await createUserWithEmailAndPassword(auth, adminEmail, 'Password123!');

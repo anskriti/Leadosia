@@ -23,11 +23,14 @@ import {
 import { fetchBrokers, updateUserProfile } from '@/lib/firebase/auth';
 import { UserProfile } from '@/types/auth';
 import { useAdminAuth } from '@/lib/auth/AdminAuthContext';
+import { LegalService } from '@/lib/firebase/legal';
+import { LegalDocument } from '@/types/legal';
 
 export default function AdminBrokersPage() {
   const { adminUser } = useAdminAuth();
   const [brokers, setBrokers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [latestAgreement, setLatestAgreement] = useState<LegalDocument | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -45,8 +48,12 @@ export default function AdminBrokersPage() {
   async function loadBrokers() {
     setLoading(true);
     try {
-      const data = await fetchBrokers();
-      setBrokers(data);
+      const [brokersData, latestDoc] = await Promise.all([
+        fetchBrokers(),
+        LegalService.getLatestApprovedDocument('broker-agreement'),
+      ]);
+      setBrokers(brokersData);
+      setLatestAgreement(latestDoc);
     } catch (err) {
       console.error('Failed to load brokers:', err);
     } finally {
@@ -57,6 +64,15 @@ export default function AdminBrokersPage() {
   const handleUpdateBrokerStatus = async (broker: UserProfile, newStatus: 'active' | 'pending' | 'suspended') => {
     setUpdatingStatus(true);
     try {
+      if (newStatus === 'active') {
+        const check = await LegalService.checkBrokerAgreementAcceptance(broker.uid);
+        if (!check.valid) {
+          alert(`ACTIVATION BLOCKED:\n\n${check.reason}\n\nTo activate this partner, they must accept the latest approved agreement version during onboarding or in their dashboard, or you can manage agreements at /admin/legal.`);
+          setUpdatingStatus(false);
+          return;
+        }
+      }
+
       await updateUserProfile(broker.uid, {
         status: newStatus,
         agreementSignedCopyUrl: signedCopyUrlInput || broker.agreementSignedCopyUrl,

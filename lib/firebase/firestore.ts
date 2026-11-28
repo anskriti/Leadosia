@@ -1410,7 +1410,15 @@ export const DataService = {
   },
 
   async createProperty(rawInput: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'verificationStatus' | 'legalReviewStatus' | 'isPubliclyListed' | 'matchedBuyersCount' | 'siteVisitsCount'> & { id?: string; verificationStatus?: PropertyVerificationStatus }): Promise<Property> {
-    // 5-Listing Cap for Pending Brokers
+    // -------------------------------------------------------------------------
+    // 5-LISTING CAP FOR PENDING BROKERS
+    // NOTE: This cap is enforced CLIENT-SIDE / APPLICATION LAYER ONLY.
+    // Firestore security rules cannot perform cross-document aggregation queries
+    // or count existing documents to enforce listing quotas. Therefore, this check
+    // prevents submission in the UI and DataService layer. Production environments
+    // desiring server-side enforcement must implement a Cloud Function trigger or
+    // custom backend endpoint with an atomic counter document.
+    // -------------------------------------------------------------------------
     const brokerId = rawInput.brokerId || (rawInput.userId ? rawInput.userId : undefined);
     if (brokerId) {
       const allProps = await this.getProperties();

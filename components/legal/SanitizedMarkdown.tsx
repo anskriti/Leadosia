@@ -6,14 +6,61 @@ interface SanitizedMarkdownProps {
 }
 
 /**
+ * Validates and sanitizes a URL against malicious protocols (XSS, data exfiltration).
+ * Strictly rejects javascript:, data:, vbscript:, and file: protocols.
+ */
+export function sanitizeUrl(rawUrl: string): { safe: boolean; url: string; isExternal: boolean } {
+  if (!rawUrl) return { safe: false, url: '', isExternal: false };
+  const trimmed = rawUrl.trim();
+
+  let decoded = trimmed;
+  try {
+    decoded = decodeURIComponent(trimmed);
+  } catch {
+    // Malformed URI encoding
+    return { safe: false, url: '', isExternal: false };
+  }
+
+  // Strip ASCII/Unicode control characters and whitespace to detect obfuscated protocols
+  // e.g. "java\0script:", "java\nscript:", "data :"
+  const normalized = decoded.replace(/[\u0000-\u001F\u007F-\u009F\s]/g, '').toLowerCase();
+
+  // Strictly block dangerous protocols
+  if (
+    normalized.startsWith('javascript:') ||
+    normalized.startsWith('data:') ||
+    normalized.startsWith('vbscript:') ||
+    normalized.startsWith('file:')
+  ) {
+    return { safe: false, url: '', isExternal: false };
+  }
+
+  // Allow standard web protocols
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return { safe: true, url: trimmed, isExternal: true };
+  }
+
+  // Allow communication intents
+  if (trimmed.startsWith('mailto:') || trimmed.startsWith('tel:')) {
+    return { safe: true, url: trimmed, isExternal: true };
+  }
+
+  // Allow relative internal site links (exclude protocol-relative "//")
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return { safe: true, url: trimmed, isExternal: false };
+  }
+
+  return { safe: false, url: '', isExternal: false };
+}
+
+/**
  * Safe, zero-dependency Markdown renderer.
  * Strictly escapes raw HTML strings to prevent XSS / raw injection,
- * parsing paragraphs, headings, bullet lists, ordered lists, bold text, and safe links.
+ * enforces noopener noreferrer on external links, and neutralizes malicious protocols.
  */
 export default function SanitizedMarkdown({ content, className = '' }: SanitizedMarkdownProps) {
   if (!content) return null;
 
-  // Split lines
   const lines = content.split('\n');
   const elements: React.ReactNode[] = [];
   let currentList: string[] = [];
@@ -39,44 +86,103 @@ export default function SanitizedMarkdown({ content, className = '' }: Sanitized
   };
 
   const renderInline = (text: string): React.ReactNode => {
-    // Replace markdown links [label](url) and bold **text**
+    // Tokenize images ![alt](url) and links [label](url)
     const parts: React.ReactNode[] = [];
-    const linkRegex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+    const tokenRegex = /(!?\[([^\]]*)\]\(([^)]+)\))/g;
     let lastIndex = 0;
     let match: RegExpExecArray | null;
 
-    // Process links first
-    while ((match = linkRegex.exec(text)) !== null) {
+    while ((match = tokenRegex.exec(text)) !== null) {
       if (match.index > lastIndex) {
         parts.push(renderBoldItalic(text.substring(lastIndex, match.index)));
       }
-      parts.push(
-        <a
-          key={`link-${match.index}`}
-          href={match[2]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-blue-600 hover:underline font-medium"
-        >
-          {match[1]}
-        </a>
-      );
-      lastIndex = linkRegex.lastIndex;
+
+      const isImage = match[1].startsWith('!');
+      const label = match[2];
+      const rawUrl = match[3];
+      const { safe, url, isExternal } = sanitizeUrl(rawUrl);
+
+      if (isImage) {
+        if (safe) {
+          parts.push(
+            <img
+              key={`img-${match.index}`}
+              src={url}
+              alt={label}
+              className="max-w-full rounded-xl my-2 border border-slate-200"
+            />
+          );
+        } else {
+          // Blocked image
+          parts.push(
+            <span
+              key={`img-blocked-${match.index}`}
+              className="text-rose-500 text-xs italic px-2 py-0.5 rounded bg-rose-50 border border-rose-200"
+            >
+              [Blocked Unsafe Image: {label || 'Image'}]
+            </span>
+          );
+        }
+      } else {
+        if (safe) {
+          parts.push(
+            <a
+              key={`link-${match.index}`}
+              href={url}
+              target={isExternal ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline font-medium"
+            >
+              {renderBoldItalic(label)}
+            </a>
+          );
+        } else {
+          // Neutralized link: render label as harmless text
+          parts.push(
+            <span
+              key={`link-blocked-${match.index}`}
+              title="Unsafe link protocol blocked (javascript/data/vbscript)"
+              className="text-slate-700 font-semibold underline decoration-rose-400 decoration-wavy cursor-not-allowed"
+            >
+              {renderBoldItalic(label)}
+            </span>
+          );
+        }
+      }
+
+      lastIndex = tokenRegex.lastIndex;
     }
+
     if (lastIndex < text.length) {
       parts.push(renderBoldItalic(text.substring(lastIndex)));
     }
+
     return parts;
   };
 
   const renderBoldItalic = (text: string): React.ReactNode => {
-    // Simple bold matcher **bold**
-    const boldParts = text.split(/\*\*([^*]+)\*\*/g);
-    return boldParts.map((sub, i) => {
-      if (i % 2 === 1) {
-        return <strong key={i} className="font-bold text-slate-900">{sub}</strong>;
+    // Match inline code `code` first, then bold **text**, then italic *text*
+    const codeParts = text.split(/`([^`]+)`/g);
+    return codeParts.map((codeSegment, ci) => {
+      if (ci % 2 === 1) {
+        return (
+          <code key={`code-${ci}`} className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-800">
+            {codeSegment}
+          </code>
+        );
       }
-      return sub;
+
+      const boldParts = codeSegment.split(/\*\*([^*]+)\*\*/g);
+      return boldParts.map((sub, i) => {
+        if (i % 2 === 1) {
+          return (
+            <strong key={`b-${ci}-${i}`} className="font-bold text-slate-900">
+              {sub}
+            </strong>
+          );
+        }
+        return sub;
+      });
     });
   };
 
@@ -116,12 +222,10 @@ export default function SanitizedMarkdown({ content, className = '' }: Sanitized
         </h1>
       );
     } else if (/^[-*]\s+/.test(trimmed)) {
-      // Bullet item
       if (isNumberedList) flushList(`list-sw-${index}`);
       isNumberedList = false;
       currentList.push(trimmed.replace(/^[-*]\s+/, ''));
     } else if (/^\d+\.\s+/.test(trimmed)) {
-      // Numbered item
       if (!isNumberedList && currentList.length > 0) flushList(`list-sw-${index}`);
       isNumberedList = true;
       currentList.push(trimmed.replace(/^\d+\.\s+/, ''));

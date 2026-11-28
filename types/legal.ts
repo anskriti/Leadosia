@@ -25,7 +25,8 @@ export interface LegalAcceptance {
   id: string;
   userId: string;
   documentType: LegalDocumentType;
+  documentId?: string;
   version: string;
-  acceptedAt: string;
+  acceptedAt: any;
   agreementSignedCopyUrl?: string;
 }
