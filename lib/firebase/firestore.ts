@@ -362,6 +362,7 @@ export const DataService = {
     contactAuthorizationStatus?: Lead['contactAuthorizationStatus'];
     status?: Lead['status'];
     attribution?: Record<string, any>;
+    consent?: boolean;
   }): Promise<Lead> {
     // 1. Calculate algorithmic 0-100 score & factors
     const scoringInput: LeadScoringInput = {
@@ -411,6 +412,7 @@ export const DataService = {
       intent: rawInput.intent || scoring.intent,
       scoreBreakdown: rawInput.scoreBreakdown ? cleanFirestoreData(rawInput.scoreBreakdown) : cleanFirestoreData(scoring.breakdown),
       status: rawInput.status || 'new',
+      consent: rawInput.consent !== undefined ? rawInput.consent : true,
       createdAt: now,
       updatedAt: now,
     };
@@ -1338,6 +1340,8 @@ export const DataService = {
         pricePerSqFt: p.pricePerSqFt,
         possession: p.possession,
         verificationStatus: p.verificationStatus,
+        verificationTier: p.verificationTier,
+        lastConfirmedAt: p.lastConfirmedAt,
         photos: p.photos || [],
         videoUrl: p.videoUrl,
         createdAt: p.createdAt,
@@ -1374,6 +1378,8 @@ export const DataService = {
       pricePerSqFt: p.pricePerSqFt,
       possession: p.possession,
       verificationStatus: p.verificationStatus,
+      verificationTier: p.verificationTier,
+      lastConfirmedAt: p.lastConfirmedAt,
       photos: p.photos || [],
       videoUrl: p.videoUrl,
       createdAt: p.createdAt,

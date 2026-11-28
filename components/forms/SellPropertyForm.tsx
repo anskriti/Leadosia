@@ -95,6 +95,9 @@ export default function SellPropertyForm() {
     accurateInfoAck: true,
     noGuaranteeAck: true,
     exclusiveTermsAck: true,
+    requestFreeValuation: true,
+    consent: true,
+    botField: '',
   });
 
   // UI States
@@ -217,6 +220,9 @@ export default function SellPropertyForm() {
     if (!formData.noGuaranteeAck) {
       errors.noGuaranteeAck = 'You must acknowledge that submission does not guarantee a sale or price';
     }
+    if (!formData.consent) {
+      errors.consent = 'You must agree to be contacted about your enquiry';
+    }
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -248,6 +254,12 @@ export default function SellPropertyForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateStep5()) return;
+
+    // Anti-bot honeypot check
+    if (formData.botField && formData.botField.trim().length > 0) {
+      console.warn('Bot submission blocked');
+      return;
+    }
 
     // Full Zod validation
     const parsed = resalePropertyIntakeSchema.safeParse(formData);
@@ -1067,6 +1079,24 @@ export default function SellPropertyForm() {
                 )}
               </div>
             )}
+
+            {/* Free Valuation Guidance Option */}
+            <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.requestFreeValuation !== false}
+                  onChange={(e) => updateField('requestFreeValuation', e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                />
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900 block font-heading">
+                    Request Free Valuation Guidance
+                  </strong>
+                  Would you like Leadoosia to provide comparative market pricing guidance for your property based on recent locality transactions?
+                </div>
+              </label>
+            </div>
           </div>
         )}
 
@@ -1337,6 +1367,42 @@ export default function SellPropertyForm() {
                   I understand that any exclusive engagement with Leadosia will be subject to a separate written agreement and mutually accepted commercial terms.
                 </div>
               </label>
+
+              {/* Anti-bot Honeypot Field */}
+              <input
+                type="text"
+                name="botField"
+                value={formData.botField || ''}
+                onChange={(e) => updateField('botField', e.target.value)}
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ display: 'none', position: 'absolute', left: '-9999px' }}
+                autoComplete="off"
+              />
+
+              {/* Mandatory Consent Checkbox */}
+              <label className="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-start gap-3 cursor-pointer hover:border-blue-200 transition-colors">
+                <input
+                  type="checkbox"
+                  required
+                  checked={Boolean(formData.consent)}
+                  onChange={(e) => updateField('consent', e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                />
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900 block font-heading">
+                    Consent to be Contacted <span className="text-rose-500">*</span>
+                  </strong>
+                  I agree to be contacted about my enquiry; see{' '}
+                  <Link href="/privacy-policy" target="_blank" className="text-blue-600 hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </div>
+              </label>
+              {validationErrors.consent && (
+                <p className="text-[11px] text-rose-600 pl-2">{validationErrors.consent}</p>
+              )}
             </div>
           </div>
         )}

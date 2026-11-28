@@ -41,6 +41,7 @@ export default function PartnersPage() {
     listingCount: '1-5',
     notes: '',
     consent: false,
+    botField: '',
   });
   const [brokerSubmitting, setBrokerSubmitting] = useState(false);
   const [brokerSubmitted, setBrokerSubmitted] = useState(false);
@@ -52,6 +53,7 @@ export default function PartnersPage() {
     businessName: '',
     businessCategory: '',
     consent: false,
+    botField: '',
   });
   const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [waitlistSubmitted, setWaitlistSubmitted] = useState(false);
@@ -69,6 +71,12 @@ export default function PartnersPage() {
   const handleBrokerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBrokerError(null);
+
+    // Anti-bot honeypot check
+    if (brokerData.botField && brokerData.botField.trim().length > 0) {
+      console.warn('Bot submission blocked');
+      return;
+    }
 
     if (!brokerData.name.trim()) {
       setBrokerError('Please provide your name.');
@@ -94,9 +102,9 @@ export default function PartnersPage() {
         const { db } = await import('@/lib/firebase/config');
         const { collection, addDoc, serverTimestamp } = await import('firebase/firestore');
         if (db) {
+          const { botField, ...cleanBrokerData } = brokerData;
           await addDoc(collection(db, 'brokerEnquiries'), {
-            ...brokerData,
-            status: 'pending',
+            ...cleanBrokerData,
             createdAt: serverTimestamp(),
             source: 'partners_broker_interest_form',
           });
@@ -115,6 +123,13 @@ export default function PartnersPage() {
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setWaitlistError(null);
+
+    // Anti-bot honeypot check
+    if (waitlistData.botField && waitlistData.botField.trim().length > 0) {
+      console.warn('Bot submission blocked');
+      return;
+    }
+
     if (!waitlistData.contact.trim()) {
       setWaitlistError('Please provide an email or WhatsApp number.');
       return;
@@ -130,8 +145,9 @@ export default function PartnersPage() {
         const { db } = await import('@/lib/firebase/config');
         const { collection, addDoc, serverTimestamp } = await import('firebase/firestore');
         if (db) {
+          const { botField, ...cleanWaitlistData } = waitlistData;
           await addDoc(collection(db, 'waitlistEnquiries'), {
-            ...waitlistData,
+            ...cleanWaitlistData,
             createdAt: serverTimestamp(),
             source: 'partners_waitlist',
           });
@@ -429,6 +445,18 @@ export default function PartnersPage() {
                 />
               </div>
 
+              {/* Anti-bot Honeypot */}
+              <input
+                type="text"
+                name="botField"
+                value={brokerData.botField}
+                onChange={(e) => setBrokerData({ ...brokerData, botField: e.target.value })}
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ display: 'none', position: 'absolute', left: '-9999px' }}
+                autoComplete="off"
+              />
+
               {/* Privacy & Contact Consent */}
               <label className="flex items-start gap-2.5 cursor-pointer pt-1">
                 <input
@@ -541,6 +569,18 @@ export default function PartnersPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+
+              {/* Anti-bot Honeypot */}
+              <input
+                type="text"
+                name="botField"
+                value={waitlistData.botField}
+                onChange={(e) => setWaitlistData({ ...waitlistData, botField: e.target.value })}
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{ display: 'none', position: 'absolute', left: '-9999px' }}
+                autoComplete="off"
+              />
 
               {/* Consent Checkbox */}
               <label className="flex items-start gap-2.5 cursor-pointer pt-1">

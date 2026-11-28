@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   Mail,
   Phone,
@@ -25,6 +26,8 @@ export default function ContactPage() {
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<ContactRole>('Buyer');
   const [message, setMessage] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [botField, setBotField] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -32,6 +35,18 @@ export default function ContactPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Anti-bot honeypot check
+    if (botField && botField.trim().length > 0) {
+      console.warn('Bot submission blocked');
+      return;
+    }
+
+    if (!consent) {
+      setSubmitError('Please agree to be contacted about your enquiry.');
+      return;
+    }
+
     if (!name.trim() || !phone.trim() || !message.trim()) {
       setSubmitError('Please provide your name, phone number, and a message.');
       return;
@@ -50,6 +65,7 @@ export default function ContactPage() {
         landingPage: '/contact',
         notes: `[Role: ${role}] ${message.trim()}`,
         industry: 'real-estate',
+        consent: true,
         industryData: {
           userRole: role,
           submittedAt: new Date().toISOString(),
@@ -62,6 +78,7 @@ export default function ContactPage() {
       setPhone('');
       setEmail('');
       setMessage('');
+      setConsent(false);
     } catch (err: any) {
       console.error('Contact submission error:', err);
       setSubmitError('Unable to send message. Please check your connection or contact us directly via phone or WhatsApp.');
@@ -312,6 +329,36 @@ export default function ContactPage() {
                   />
                 </div>
 
+                {/* Anti-bot Honeypot */}
+                <input
+                  type="text"
+                  name="botField"
+                  value={botField}
+                  onChange={(e) => setBotField(e.target.value)}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  style={{ display: 'none', position: 'absolute', left: '-9999px' }}
+                  autoComplete="off"
+                />
+
+                {/* Consent Checkbox */}
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                  />
+                  <span className="text-[11px] text-slate-600">
+                    I agree to be contacted about my enquiry; see{' '}
+                    <Link href="/privacy-policy" target="_blank" className="text-blue-600 hover:underline">
+                      Privacy Policy
+                    </Link>
+                    . <span className="text-rose-500">*</span>
+                  </span>
+                </label>
+
                 {submitError && (
                   <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
                     <span>{submitError}</span>
@@ -334,7 +381,7 @@ export default function ContactPage() {
                 </button>
 
                 <p className="text-[11px] text-slate-400 text-center">
-                  Your phone number stays private until you approve a connection.
+                  We respect your privacy. No spam or unsolicited calls.
                 </p>
               </form>
             )}

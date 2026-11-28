@@ -148,6 +148,10 @@ export interface Property {
   // Metrics
   matchedBuyersCount: number;
   siteVisitsCount: number;
+
+  // Real Tier Badges & Last Confirmed Verification Date
+  verificationTier?: 'tier-1' | 'tier-2' | 'tier-3';
+  lastConfirmedAt?: string | null;
   
   createdAt: string;
   updatedAt: string;
@@ -173,6 +177,8 @@ export type PublicPropertyCard = Pick<
   | 'pricePerSqFt'
   | 'possession'
   | 'verificationStatus'
+  | 'verificationTier'
+  | 'lastConfirmedAt'
   | 'photos'
   | 'videoUrl'
   | 'createdAt'

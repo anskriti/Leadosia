@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
 import { PublicPropertyCard } from '@/types/property';
+import TieredBadge from '@/components/property/TieredBadge';
 
 export default function PublicPropertiesPage() {
   const [properties, setProperties] = useState<PublicPropertyCard[]>([]);
@@ -363,31 +364,48 @@ export default function PublicPropertiesPage() {
           {/* Properties Grid Area (col-span-9) */}
           <main className="lg:col-span-9 min-w-0">
             {loading ? (
-              <div className="bg-white rounded-3xl p-16 text-center border border-slate-200 shadow-soft-sm flex flex-col items-center justify-center">
-                <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
-                <div className="text-xs font-bold text-slate-800">Loading verified properties...</div>
-                <div className="text-[11px] text-slate-400 mt-1">Filtering verified title clearances</div>
+              /* Skeleton Loader Cards Grid */
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                {[1, 2, 3, 4, 5, 6].map((idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white rounded-3xl border border-slate-200/90 shadow-soft-sm overflow-hidden animate-pulse flex flex-col"
+                  >
+                    <div className="h-44 bg-slate-200" />
+                    <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div className="h-3 bg-slate-200 rounded w-1/3" />
+                        <div className="h-4 bg-slate-200 rounded w-4/5" />
+                        <div className="h-3 bg-slate-200 rounded w-1/2" />
+                      </div>
+                      <div className="h-10 bg-slate-100 rounded-xl" />
+                      <div className="h-8 bg-slate-200 rounded-xl" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredProperties.length === 0 ? (
-              /* Empty Search Results State */
-              <div className="bg-white rounded-3xl p-10 sm:p-14 text-center border border-slate-200 shadow-soft-sm">
-                <div className="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400">
+              /* Designed Empty State */
+              <div className="bg-white rounded-3xl p-10 sm:p-14 text-center border border-slate-200 shadow-soft-sm space-y-4">
+                <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto shadow-soft-xs">
                   <Home className="w-7 h-7" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 font-heading">
-                  No verified properties currently match these filters
-                </h3>
-                <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
-                  Our portfolio is strictly curated for genuine legal clearances. If your ideal unit is not currently listed, submit your requirement and our desk will search offline verified stock.
-                </p>
+                <div className="space-y-1.5 max-w-md mx-auto">
+                  <h3 className="text-lg font-bold text-slate-900 font-heading">
+                    Looking for a Specific Flat in Kolkata?
+                  </h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Our Kolkata resale network is curated with direct seller confirmations. If you don't see what you need here, tell us your budget, preferred locality, and layout — our desk will search our offline partner inventory for you.
+                  </p>
+                </div>
 
-                <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <Link
                     href="/real-estate/buy"
                     className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-soft-sm flex items-center justify-center gap-1.5"
                   >
                     <Compass className="w-4 h-4" />
-                    <span>Submit Your Requirement</span>
+                    <span>Submit Buyer Requirement</span>
                   </Link>
                   {activeFilterCount > 0 && (
                     <button
@@ -409,14 +427,17 @@ export default function PublicPropertiesPage() {
                   >
                     {/* Card Media / Thumbnail Fallback */}
                     <div className="h-44 bg-gradient-to-br from-slate-800 to-slate-900 relative p-4 flex flex-col justify-between text-white overflow-hidden">
-                      {/* Top Badges */}
-                      <div className="flex items-center justify-between z-10">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/90 text-white backdrop-blur-md shadow-sm">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Verified</span>
-                        </span>
+                      {/* Top Badges (Real Data Only) */}
+                      <div className="flex items-center justify-between gap-2 z-10">
+                        {property.verificationTier ? (
+                          <TieredBadge tier={property.verificationTier} />
+                        ) : (
+                          <span className="text-[10px] font-semibold text-slate-300 bg-black/40 px-2 py-0.5 rounded backdrop-blur-sm">
+                            Kolkata Resale
+                          </span>
+                        )}
 
-                        <span className="text-[10px] font-mono bg-black/40 text-slate-300 px-2 py-0.5 rounded backdrop-blur-sm">
+                        <span className="text-[10px] font-mono bg-black/40 text-slate-300 px-2 py-0.5 rounded backdrop-blur-sm shrink-0">
                           {property.bhk}
                         </span>
                       </div>
@@ -425,13 +446,27 @@ export default function PublicPropertiesPage() {
                       <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:12px_12px]" />
 
                       {/* Bottom Info inside Media Box */}
-                      <div className="z-10">
-                        <div className="text-xl font-bold font-heading text-white">
-                          ₹{property.expectedPrice.toLocaleString('en-IN')}
+                      <div className="z-10 flex items-end justify-between">
+                        <div>
+                          <div className="text-xl font-bold font-heading text-white">
+                            ₹{property.expectedPrice.toLocaleString('en-IN')}
+                          </div>
+                          {property.pricePerSqFt && (
+                            <div className="text-[11px] text-slate-300">
+                              ₹{property.pricePerSqFt.toLocaleString('en-IN')} / sq ft
+                            </div>
+                          )}
                         </div>
-                        {property.pricePerSqFt && (
-                          <div className="text-[11px] text-slate-300">
-                            ₹{property.pricePerSqFt.toLocaleString('en-IN')} / sq ft
+                        {/* Real Last Confirmed Date Only */}
+                        {property.lastConfirmedAt && (
+                          <div className="text-[10px] text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded backdrop-blur-sm flex items-center gap-1 font-medium">
+                            <Calendar className="w-2.5 h-2.5" />
+                            <span>
+                              {new Date(property.lastConfirmedAt).toLocaleDateString('en-IN', {
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
                           </div>
                         )}
                       </div>

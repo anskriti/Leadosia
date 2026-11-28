@@ -174,6 +174,21 @@ export const buyerRequirementSchema = z
     propertyId: z.string().optional(),
     propertyTitle: z.string().optional(),
 
+    // Optional NRI / International & Matchmaking fields
+    countryOfResidence: z.string().optional(),
+    cityOfResidence: z.string().optional(),
+    purchasePurpose: z.enum(['Family home', "Children's education", 'Retirement', 'Investment', 'Other']).optional(),
+    financingNeeded: z.enum(['Self-Funded', 'Home Loan Needed', 'Not Sure Yet']).optional(),
+    preferredContactTime: z.string().optional(),
+    preferredLocalities: z.array(z.string()).optional(),
+
+    // Anti-bot honeypot
+    botField: z.string().max(0, 'Bot submission rejected').optional(),
+    // Mandatory privacy consent
+    consent: z.literal(true, {
+      errorMap: () => ({ message: 'You must agree to be contacted about your enquiry' }),
+    }).default(true),
+
     // IVF specific fields
     treatmentType: z.string().optional(),
     preferredCatchment: z.string().optional(),
@@ -326,13 +341,18 @@ export const resalePropertyIntakeSchema = z
       .optional(),
     videoUrl: z.string().url('Invalid video URL format').optional().or(z.literal('')),
 
-    // Step 5: Legal Acknowledgements
+    // Step 5: Legal Acknowledgements & Consent
     accurateInfoAck: z.literal(true, {
       errorMap: () => ({ message: 'You must confirm that the provided information is accurate to the best of your knowledge' }),
     }),
     noGuaranteeAck: z.literal(true, {
       errorMap: () => ({ message: 'You must acknowledge that submission does not guarantee a sale, buyer, price, or timeline' }),
     }),
+    consent: z.literal(true, {
+      errorMap: () => ({ message: 'You must agree to be contacted about your enquiry' }),
+    }).default(true),
+    requestFreeValuation: z.boolean().default(false),
+    botField: z.string().max(0, 'Bot submission rejected').optional(),
     exclusiveTermsAck: z.boolean().default(false),
   })
   .refine(

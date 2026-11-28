@@ -1,7 +1,14 @@
 import { MetadataRoute } from 'next';
+import { featureFlags } from '@/config/featureFlags';
+import { siteConfig } from '@/config/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://leadosia.com';
+  // Return an empty sitemap while publicLaunch is false to protect pre-launch integrity
+  if (!featureFlags.publicLaunch) {
+    return [];
+  }
+
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
   const now = new Date();
 
   // Only list live public pages (disabled routes are omitted)

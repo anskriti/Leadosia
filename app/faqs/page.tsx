@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, PhoneCall, HelpCircle, ArrowRight } from 'lucide-react';
+import { ChevronDown, PhoneCall, HelpCircle, ArrowRight, ShieldCheck, Home, Key, Handshake } from 'lucide-react';
 
 interface FaqItem {
   q: string;
@@ -11,6 +11,7 @@ interface FaqItem {
 
 interface FaqCategory {
   category: string;
+  icon: React.ElementType;
   items: FaqItem[];
 }
 
@@ -19,53 +20,56 @@ export default function FaqsPage() {
 
   const faqData: FaqCategory[] = [
     {
-      category: '1. Strategy & Performance Economics',
+      category: '1. For Property Buyers',
+      icon: Home,
       items: [
         {
-          q: 'How does leadosia differ from a traditional digital marketing agency?',
-          a: 'Traditional agencies measure vanity metrics: impressions, clicks, and raw form submissions, leaving your sales team to sift through fake phone numbers and students. leadosia operates as a customer acquisition platform with proprietary 0–100 algorithmic lead scoring, custom Next.js conversion funnels, and closed-loop offline conversion postbacks that align directly with signed deals.',
+          q: 'How does Leadoosia help me find a resale flat in Kolkata?',
+          a: 'We match you with genuine resale inventory across Kolkata neighborhoods based on your preferred localities, budget, and BHK layout. We verify seller details and help coordinate document checklists before scheduling visits so you do not waste time on unavailable properties.',
         },
         {
-          q: 'What minimum ad spend budget is needed to partner with leadosia?',
-          a: 'We typically recommend a minimum monthly ad spend of $3,000 to $5,000 (or ₹2.5L to ₹5L) across Google, Meta, or LinkedIn. This budget is necessary to provide the machine learning algorithms with sufficient conversion density to optimize targeting effectively.',
+          q: 'Do you charge buyers an upfront registration or search fee?',
+          a: 'No. Submitting your buying criteria and browsing listings on Leadoosia is completely free of charge. Any brokerage or success commission is governed by transparent, agreed terms only when a purchase is finalized.',
         },
         {
-          q: 'How fast can we launch campaigns and start receiving qualified opportunities?',
-          a: 'Following our initial Phase 01 discovery and architecture sprint, your custom landing pages, creative assets, tracking postbacks, and qualification rules are live and taking traffic by day 14.',
+          q: 'Can NRIs or people living outside West Bengal buy through Leadoosia?',
+          a: "Yes. A significant number of our clients are NRIs or families living in other Indian cities purchasing property in Kolkata for their children's education, family home, retirement, or long-term investment. We assist with coordinated visits, video walkthroughs, and document coordination with local representatives.",
+        },
+        {
+          q: 'Will my phone number be shared with random brokers or marketing lists?',
+          a: 'No. Your phone number is kept private and is never distributed to open broker directories or marketing call centers. We discuss matched properties with you first, and only facilitate an introduction when you approve.',
         },
       ],
     },
     {
-      category: '2. Algorithmic Lead Scoring & Qualification',
+      category: '2. For Resale Property Owners & Sellers',
+      icon: Key,
       items: [
         {
-          q: 'How does the 0–100 Lead Scoring Engine work?',
-          a: 'When a prospect completes a multi-step form, our server-side engine evaluates their parameters against your explicit criteria: Budget Match (+25 pts), Geographic Catchment (+20 pts), Purchase Timeline (+20 pts), Requirement Precision (+15 pts), and Verified Contact Details (+20 pts). Only leads that score 60+ (High Intent) or 80+ (Very High Intent) are routed to your sales reps.',
+          q: 'How do I list my Kolkata flat for sale?',
+          a: 'You can submit your property specifications through our Sell Property form. Our Kolkata desk will review the details, confirm availability with you, and connect you with qualified buyers looking for homes in your locality.',
         },
         {
-          q: 'Can our sales team give feedback if a lead turns out to be unqualified?',
-          a: 'Yes! Every client receives access to our Client Opportunity Portal where your team can flag any lead as "Not Relevant", "Duplicate", or "Wrong Requirement" with 1 click. This feedback immediately recalibrates the scoring weights in our intelligence engine.',
+          q: 'What property documents should I have ready for resale?',
+          a: 'Basic documents typically required include the registered Sale Deed / Title Deed, Mutation Certificate / Porcha, latest property tax receipts, and building plan sanction where available. We provide document checklist guidance to help prepare your file for buyer bank loan clearances.',
         },
         {
-          q: 'How do you prevent spam or casual tyre-kickers on forms?',
-          a: 'We enforce automated mobile format checks, disposable email blocks, and multi-step requirement gating on all landing page funnels to ensure inquiries come from genuine buyers.',
+          q: 'Is there an upfront fee to list my property on Leadoosia?',
+          a: 'No. Listing your property for buyer matching is free. We operate on a success-based model where terms are agreed upfront.',
         },
       ],
     },
     {
-      category: '3. Integrations, Attribution & Technology',
+      category: '3. For Kolkata Brokers & Promoters',
+      icon: Handshake,
       items: [
         {
-          q: 'Do you integrate with our internal CRM?',
-          a: 'Yes. We provide native integrations and webhook routing into HubSpot, Salesforce, Zoho CRM, LeadSquared, Pipedrive, Google Sheets, or our built-in Firebase CRM. Leads are delivered within 60 seconds of submission.',
+          q: 'How can Kolkata brokers partner with Leadoosia?',
+          a: 'Brokers and local promoters can list genuine resale inventory for free through our Partners page. We bring pre-screened buyers with verified budgets and coordinate visits. Revenue share applies only when a transaction successfully closes, backed by clear written co-broking terms.',
         },
         {
-          q: 'How do you overcome iOS 14+ tracking signal loss?',
-          a: 'We implement server-to-server Meta Conversions API (CAPI) and Google Offline Conversion Tracking directly on our Next.js and Firebase backend. This bypasses client-side ad-blockers and guarantees 95%+ event match quality.',
-        },
-        {
-          q: 'Can leads book directly into our sales calendar?',
-          a: 'Yes. Our funnels can include an interactive calendar picker that allows qualified buyers to book a site visit or consultation slot immediately, sending automated WhatsApp and email reminders to maximize attendance.',
+          q: 'Which localities in Kolkata does Leadoosia focus on?',
+          a: 'We cover prime residential markets across Kolkata, including South Kolkata (Ballygunge, Alipore, Gariahat, Jadavpur, Tollygunge), Rajarhat & New Town, the EM Bypass corridor, Salt Lake, North Kolkata, and central areas.',
         },
       ],
     },
@@ -78,72 +82,78 @@ export default function FaqsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto">
-        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2 font-heading">
-          Knowledge Base
+      <div className="text-center max-w-2xl mx-auto space-y-3">
+        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block font-heading">
+          Help &amp; Information
         </span>
-        <h1 className="text-4xl sm:text-5xl font-extrabold font-heading text-navy-900 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-slate-900 tracking-tight">
           Frequently Asked Questions
         </h1>
-        <p className="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-          Everything you need to know about our customer acquisition architecture, 0–100 lead scoring, technology stack, and partnership models.
+        <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Common questions about finding, listing, and purchasing resale flats in Kolkata with Leadoosia.
         </p>
       </div>
 
       {/* FAQ Categories */}
       <div className="space-y-10">
-        {faqData.map((cat, catIdx) => (
-          <div key={catIdx} className="space-y-4">
-            <h2 className="text-xl font-bold font-heading text-navy-900 border-b border-slate-200 pb-2">
-              {cat.category}
-            </h2>
+        {faqData.map((cat, catIdx) => {
+          const Icon = cat.icon;
+          return (
+            <div key={catIdx} className="space-y-4">
+              <div className="flex items-center gap-2.5 border-b border-slate-200 pb-2.5">
+                <Icon className="w-5 h-5 text-blue-600" />
+                <h2 className="text-lg sm:text-xl font-bold font-heading text-slate-900">
+                  {cat.category}
+                </h2>
+              </div>
 
-            <div className="space-y-3">
-              {cat.items.map((item, itemIdx) => {
-                const id = `cat${catIdx}-item${itemIdx}`;
-                const isOpen = openIndex === id;
-                return (
-                  <div
-                    key={itemIdx}
-                    className="bg-white rounded-2xl border border-slate-200 shadow-soft-sm overflow-hidden transition-all"
-                  >
-                    <button
-                      onClick={() => toggleAccordion(id)}
-                      className="w-full p-5 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors"
+              <div className="space-y-3">
+                {cat.items.map((item, itemIdx) => {
+                  const id = `cat${catIdx}-item${itemIdx}`;
+                  const isOpen = openIndex === id;
+                  return (
+                    <div
+                      key={itemIdx}
+                      className="bg-white rounded-2xl border border-slate-200 shadow-soft-sm overflow-hidden transition-all"
                     >
-                      <span>{item.q}</span>
-                      <ChevronDown
-                        className={`w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ${
-                          isOpen ? 'rotate-180 text-blue-600' : ''
-                        }`}
-                      />
-                    </button>
+                      <button
+                        onClick={() => toggleAccordion(id)}
+                        className="w-full p-5 text-left flex items-center justify-between gap-4 font-heading font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`w-5 h-5 text-slate-400 transition-transform duration-200 flex-shrink-0 ${
+                            isOpen ? 'rotate-180 text-blue-600' : ''
+                          }`}
+                        />
+                      </button>
 
-                    {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                        {item.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      {isOpen && (
+                        <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* CTA Bottom */}
-      <div className="rounded-3xl bg-navy-950 text-white p-8 md:p-12 text-center border border-navy-800 space-y-4">
+      <div className="rounded-3xl bg-slate-900 text-white p-8 md:p-12 text-center shadow-soft-md space-y-4">
         <h3 className="text-2xl font-bold font-heading text-white">
-          Still Have Questions About Your Requirement?
+          Have Questions About a Property in Kolkata?
         </h3>
         <p className="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
-          Reach out to our Kolkata real estate support desk directly.
+          Reach out to our Kolkata property desk directly on phone or WhatsApp.
         </p>
         <div className="pt-2">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white shadow-md"
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white shadow-soft-xs transition-colors"
           >
             <PhoneCall className="w-4 h-4" />
             <span>Contact Support Desk</span>

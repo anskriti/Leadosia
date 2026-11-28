@@ -19,6 +19,7 @@ import {
   Home,
   MessageSquare,
   Compass,
+  Globe,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
 import { fireSubmissionConfetti } from '@/lib/utils/confetti';
@@ -29,6 +30,16 @@ interface BuyerRequirementFormProps {
   initialPropertyId?: string;
   initialPropertyTitle?: string;
 }
+
+const POPULAR_KOLKATA_LOCALITIES = [
+  'South Kolkata (Ballygunge, Alipore, Gariahat)',
+  'Rajarhat & New Town',
+  'EM Bypass Corridor',
+  'Salt Lake & Sector V',
+  'Tollygunge & Jadavpur',
+  'North Kolkata (Dum Dum, Shyambazar)',
+  'Howrah',
+];
 
 export default function BuyerRequirementForm({
   initialPropertyId,
@@ -53,6 +64,14 @@ export default function BuyerRequirementForm({
     parkingRequired: true,
     minAreaSqFt: undefined,
     purchaseTimeline: '1-3 Months',
+    countryOfResidence: '',
+    cityOfResidence: '',
+    purchasePurpose: undefined,
+    financingNeeded: 'Self-Funded',
+    preferredContactTime: 'Anytime',
+    preferredLocalities: [],
+    consent: true,
+    botField: '',
     propertyId: initialPropertyId || undefined,
     propertyTitle: initialPropertyTitle || undefined,
     notes: '',
@@ -94,6 +113,12 @@ export default function BuyerRequirementForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+
+    // Anti-bot honeypot check
+    if (formData.botField && formData.botField.trim().length > 0) {
+      console.warn('Bot submission blocked');
+      return;
+    }
 
     // Run client-side Zod validation
     const result = buyerRequirementSchema.safeParse({
@@ -379,6 +404,24 @@ export default function BuyerRequirementForm({
               <option value="Email">Email</option>
             </select>
           </div>
+
+          {/* Preferred Time to Contact */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Best Time to Contact (Optional)
+            </label>
+            <select
+              value={formData.preferredContactTime || 'Anytime'}
+              onChange={(e) => updateField('preferredContactTime', e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+            >
+              <option value="Anytime">Anytime (10 AM - 7 PM)</option>
+              <option value="Morning">Morning (9 AM - 12 PM)</option>
+              <option value="Afternoon">Afternoon (12 PM - 5 PM)</option>
+              <option value="Evening">Evening (5 PM - 9 PM)</option>
+              <option value="Weekend Only">Weekend Only</option>
+            </select>
+          </div>
         </div>
 
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-[11px] text-slate-500 flex items-center gap-2">
@@ -430,6 +473,32 @@ export default function BuyerRequirementForm({
           </div>
         </div>
 
+        {/* Popular Locality Quick-Select Pills */}
+        <div className="space-y-1.5 pt-1">
+          <label className="block text-[11px] font-semibold text-slate-600">
+            Popular Micro-Markets (Click to Select)
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {POPULAR_KOLKATA_LOCALITIES.map((loc) => {
+              const isSelected = formData.preferredLocation === loc;
+              return (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => updateField('preferredLocation', loc)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                    isSelected
+                      ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {loc}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Preferred Society/Project */}
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -442,6 +511,76 @@ export default function BuyerRequirementForm({
             placeholder="e.g., South City, Urbana, Uniworld City, Rosedale"
             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
           />
+        </div>
+
+        {/* Optional: Interstate & NRI Buyer Details */}
+        <div className="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/90 space-y-3 mt-2">
+          <div className="flex items-center gap-2">
+            <Globe className="w-4 h-4 text-blue-600" />
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider font-heading">
+              Out-of-State / NRI Buyer Details (Optional)
+            </h3>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Buying from outside Kolkata or overseas? Provide details for remote consultation, video tours, and power-of-attorney guidance.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Country of Residence
+              </label>
+              <input
+                type="text"
+                value={formData.countryOfResidence || ''}
+                onChange={(e) => updateField('countryOfResidence', e.target.value)}
+                placeholder="e.g., India, UAE, USA, UK, Singapore"
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Current City of Residence
+              </label>
+              <input
+                type="text"
+                value={formData.cityOfResidence || ''}
+                onChange={(e) => updateField('cityOfResidence', e.target.value)}
+                placeholder="e.g., Bengaluru, Mumbai, Dubai, London"
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Purpose of Purchase
+              </label>
+              <select
+                value={formData.purchasePurpose || ''}
+                onChange={(e) => updateField('purchasePurpose', e.target.value || undefined)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              >
+                <option value="">Select Purpose (Optional)</option>
+                <option value="Family home">Family Home / Personal Residence</option>
+                <option value="Children's education">Children&apos;s Education in Kolkata</option>
+                <option value="Retirement">Retirement Residence</option>
+                <option value="Investment">Investment &amp; Rental Yield</option>
+                <option value="Other">Other Purpose</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                Financing / Home Loan Assistance
+              </label>
+              <select
+                value={formData.financingNeeded || 'Self-Funded'}
+                onChange={(e) => updateField('financingNeeded', e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-blue-500"
+              >
+                <option value="Self-Funded">Self-Funded / Equity Ready</option>
+                <option value="Home Loan Needed">Home Loan Assistance Needed</option>
+                <option value="Not Sure Yet">Not Sure Yet</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -703,6 +842,41 @@ export default function BuyerRequirementForm({
             Your contact information is handled confidentially. It may be shared with authorized sellers or service professionals only when necessary to fulfil your requested enquiry and subject to your consent.
           </p>
         </div>
+      </div>
+
+      {/* Anti-bot Honeypot Field */}
+      <input
+        type="text"
+        name="botField"
+        value={formData.botField || ''}
+        onChange={(e) => updateField('botField', e.target.value)}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ display: 'none', position: 'absolute', left: '-9999px' }}
+        autoComplete="off"
+      />
+
+      {/* Mandatory Consent Checkbox */}
+      <div id="field-consent" className="pt-2">
+        <label className="flex items-start gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            required
+            checked={Boolean(formData.consent)}
+            onChange={(e) => updateField('consent', e.target.checked)}
+            className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+          />
+          <span className="text-xs text-slate-600 leading-relaxed">
+            I agree to be contacted about my enquiry; see{' '}
+            <Link href="/privacy-policy" target="_blank" className="text-blue-600 hover:underline">
+              Privacy Policy
+            </Link>
+            . <span className="text-rose-500">*</span>
+          </span>
+        </label>
+        {validationErrors.consent && (
+          <p className="text-[11px] text-rose-600 mt-1">{validationErrors.consent}</p>
+        )}
       </div>
 
       {/* Submit Button */}
