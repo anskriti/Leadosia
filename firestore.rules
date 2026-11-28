@@ -33,7 +33,7 @@ service cloud.firestore {
 
     function isPartner() {
       return isAuthenticated() && hasUserData() && (
-        getUserData().role == 'partner' || 
+        getUserData().role in ['partner', 'broker'] || 
         getUserData().partnerId != null
       );
     }
@@ -53,8 +53,13 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
         && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+        && (!('company' in request.resource.data) || (request.resource.data.company is string && request.resource.data.company.size() <= 150))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 100))
+        && (!('landingPage' in request.resource.data) || (request.resource.data.landingPage is string && request.resource.data.landingPage.size() <= 200))
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('partnerId' in request.resource.data)
@@ -166,20 +171,62 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if isAuthenticated() && (request.auth.uid == userId || isInternalStaff());
       allow create: if isAuthenticated() && (
-        isAdmin() || 
-        (request.auth.uid == userId && !(request.resource.data.role in ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst']))
+        (hasUserData() && getUserData().role in ['superAdmin', 'admin']) || 
+        (
+          request.auth.uid == userId && 
+          !(request.resource.data.role in ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst']) &&
+          !('isVerified' in request.resource.data && request.resource.data.isVerified == true) &&
+          !('verificationStatus' in request.resource.data && request.resource.data.verificationStatus in ['verified', 'approved']) &&
+          (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'unverified', 'active']) &&
+          (!(request.resource.data.role == 'broker') || (!('status' in request.resource.data) || request.resource.data.status == 'pending'))
+        )
       );
       allow update: if isAuthenticated() && (
-        isAdmin() || 
-        (request.auth.uid == userId && request.resource.data.role == resource.data.role)
+        (resource.data.role in ['superAdmin', 'admin']) || 
+        (
+          request.auth.uid == userId && 
+          (
+            request.resource.data.role == resource.data.role ||
+            (resource.data.role in ['user', 'buyer'] && request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
+          ) &&
+          (
+            (!('status' in request.resource.data) || request.resource.data.status == resource.data.status) ||
+            (resource.data.role in ['user', 'buyer'] && request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
+          ) &&
+          (!('isVerified' in request.resource.data) || request.resource.data.isVerified == resource.data.isVerified) &&
+          (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus)
+        )
       );
-      allow delete: if isAdmin();
+      allow delete: if isAuthenticated() && resource.data.role in ['superAdmin', 'admin'];
     }
 
     // Phase 2-7 Marketplace Entities
-    // Sellers: Public intake submission; reading/managing restricted to staff or authenticated owner
+    // Sellers: Public intake submission with strict field whitelisting; reading/managing restricted to staff or authenticated owner
     match /sellers/{sellerId} {
-      allow create: if true; // Public seller intake
+      allow create: if isInternalStaff() || (
+        request.resource.data.keys().hasOnly([
+          'id', 'name', 'phone', 'email', 'relationshipToProperty', 'relationshipExplanation',
+          'workingWithOtherBroker', 'otherBrokerReason', 'propertyIds', 'notes', 'otpVerified',
+          'consent', 'createdAt', 'updatedAt', 'status', 'verificationStatus', 'botField', 'userId'
+        ])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+        && (!('relationshipExplanation' in request.resource.data) || (request.resource.data.relationshipExplanation is string && request.resource.data.relationshipExplanation.size() <= 500))
+        && (!('otherBrokerReason' in request.resource.data) || (request.resource.data.otherBrokerReason is string && request.resource.data.otherBrokerReason.size() <= 500))
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('assignedTo' in request.resource.data)
+        && !('assignedClientId' in request.resource.data)
+        && !('partnerId' in request.resource.data)
+        && !('builderId' in request.resource.data)
+        && !('verified' in request.resource.data)
+        && !('badge' in request.resource.data)
+        && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['unverified', 'phone_verified'])
+        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+      );
       allow read, update: if isInternalStaff() || (
         isAuthenticated() && (
           resource.data.userId == request.auth.uid ||
@@ -189,7 +236,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Properties: Public can only read approved and publicly listed properties; authenticated owner can view own submissions; updates restricted to staff; public intake create allowed
+    // Properties: Public can only read approved and publicly listed properties; authenticated owner/broker can view own submissions; updates restricted to staff; public/broker intake create allowed with strict safeguards
     match /properties/{propertyId} {
       allow read: if isInternalStaff() || (
         resource.data.isPubliclyListed == true && 
@@ -197,17 +244,79 @@ service cloud.firestore {
       ) || (
         isAuthenticated() && (
           resource.data.sellerId == request.auth.uid ||
-          resource.data.userId == request.auth.uid
+          resource.data.userId == request.auth.uid ||
+          resource.data.brokerId == request.auth.uid
         )
       );
-      allow create: if true; // Public resale property intake submission
-      allow update: if isInternalStaff();
+      allow create: if isInternalStaff() || (
+        request.resource.data.keys().hasOnly([
+          'id', 'category', 'sellerId', 'partnerId', 'brokerId', 'title', 'propertyType', 'address',
+          'bhk', 'areaSqFt', 'floor', 'totalFloors', 'propertyAgeYears', 'furnishing', 'parkingStatus',
+          'expectedPrice', 'pricePerSqFt', 'reasonForSelling', 'expectedSellingTime', 'possession',
+          'monthlyRentIfTenantOccupied', 'ownership', 'loanStatus', 'documents', 'missingDocuments',
+          'exclusivity', 'photos', 'videoUrl', 'verificationStatus', 'legalReviewStatus', 'isPubliclyListed',
+          'matchedBuyersCount', 'siteVisitsCount', 'requestFreeValuation', 'consent', 'createdAt',
+          'updatedAt', 'botField', 'userId', 'agreementAccepted', 'agreementAcceptedAt'
+        ])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && (!('reasonForSelling' in request.resource.data) || (request.resource.data.reasonForSelling is string && request.resource.data.reasonForSelling.size() <= 1000))
+        && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('sellerConfirmed' in request.resource.data)
+        && !('documentsSeen' in request.resource.data)
+        && !('visitedByLeadoosia' in request.resource.data)
+        && !('verificationTier' in request.resource.data)
+        && !('verifiedAt' in request.resource.data)
+        && !('verifiedBy' in request.resource.data)
+        && !('isApproved' in request.resource.data)
+        && (!('isPubliclyListed' in request.resource.data) || request.resource.data.isPubliclyListed == false)
+        && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['submitted', 'pending-review'])
+        && (!('legalReviewStatus' in request.resource.data) || request.resource.data.legalReviewStatus == 'pending')
+        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+        && (!('brokerId' in request.resource.data) || request.resource.data.brokerId == request.auth.uid)
+      );
+      allow update: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.sellerId == request.auth.uid ||
+          resource.data.userId == request.auth.uid ||
+          resource.data.brokerId == request.auth.uid
+        ) && resource.data.verificationStatus == 'pending-review'
+      );
       allow delete: if isAdmin();
     }
 
-    // Buyer Requirements: Public intake submission; reading restricted to staff or authenticated owner
+    // Buyer Requirements: Public intake submission with strict whitelisting; reading restricted to staff or authenticated owner
     match /buyerRequirements/{reqId} {
-      allow create: if true; // Public buyer intake
+      allow create: if isInternalStaff() || (
+        request.resource.data.keys().hasOnly([
+          'id', 'buyerName', 'phone', 'email', 'preferredContactMethod', 'preferredLocation',
+          'targetCities', 'budgetMin', 'budgetMax', 'budgetRangeDisplay', 'bhkPreferences',
+          'propertyTypes', 'preferredProjectSociety', 'preferredFloor', 'furnishingPreference',
+          'parkingRequired', 'minAreaSqFt', 'purchaseTimeline', 'countryOfResidence', 'cityOfResidence',
+          'purchasePurpose', 'financingNeeded', 'preferredContactTime', 'preferredLocalities',
+          'propertyId', 'propertyTitle', 'notes', 'consent', 'createdAt', 'updatedAt', 'status',
+          'score', 'intent', 'matchedCount', 'otpVerified', 'vertical', 'category', 'botField', 'userId'
+        ])
+        && request.resource.data.buyerName is string && request.resource.data.buyerName.size() > 0 && request.resource.data.buyerName.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+        && (!('preferredLocation' in request.resource.data) || (request.resource.data.preferredLocation is string && request.resource.data.preferredLocation.size() <= 200))
+        && (!('preferredProjectSociety' in request.resource.data) || (request.resource.data.preferredProjectSociety is string && request.resource.data.preferredProjectSociety.size() <= 150))
+        && (!('countryOfResidence' in request.resource.data) || (request.resource.data.countryOfResidence is string && request.resource.data.countryOfResidence.size() <= 100))
+        && (!('cityOfResidence' in request.resource.data) || (request.resource.data.cityOfResidence is string && request.resource.data.cityOfResidence.size() <= 100))
+        && request.resource.data.consent == true
+        && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('assignedTo' in request.resource.data)
+        && !('assignedClientId' in request.resource.data)
+        && !('partnerId' in request.resource.data)
+        && !('builderId' in request.resource.data)
+        && !('verified' in request.resource.data)
+        && !('badge' in request.resource.data)
+        && (!('status' in request.resource.data) || request.resource.data.status == 'submitted')
+        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+      );
       allow read: if isInternalStaff() || (
         isAuthenticated() && (
           resource.data.userId == request.auth.uid ||
@@ -227,8 +336,13 @@ service cloud.firestore {
         ])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120))
+        && (!('companyName' in request.resource.data) || (request.resource.data.companyName is string && request.resource.data.companyName.size() <= 150))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 100))
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('status' in request.resource.data)
@@ -253,10 +367,14 @@ service cloud.firestore {
         ])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
+        && (!('agencyName' in request.resource.data) || (request.resource.data.agencyName is string && request.resource.data.agencyName.size() <= 150))
+        && (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 100))
         && request.resource.data.brokerType in ['independent', 'agency', 'promoter']
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
-        && (!('status' in request.resource.data) || request.resource.data.status == 'pending')
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('status' in request.resource.data)
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('partnerId' in request.resource.data)
@@ -277,9 +395,14 @@ service cloud.firestore {
           'contact', 'businessName', 'businessCategory', 'sector', 
           'consent', 'createdAt', 'source', 'botField', 'userId'
         ])
-        && request.resource.data.contact is string && request.resource.data.contact.size() >= 5 && request.resource.data.contact.size() <= 100
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 5 && request.resource.data.contact.size() <= 120
+        && (!('businessName' in request.resource.data) || (request.resource.data.businessName is string && request.resource.data.businessName.size() <= 150))
+        && (!('businessCategory' in request.resource.data) || (request.resource.data.businessCategory is string && request.resource.data.businessCategory.size() <= 150))
+        && (!('sector' in request.resource.data) || (request.resource.data.sector is string && request.resource.data.sector.size() <= 100))
+        && (!('source' in request.resource.data) || (request.resource.data.source is string && request.resource.data.source.size() <= 100))
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
+        && (!('botField' in request.resource.data) || request.resource.data.botField == '')
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('partnerId' in request.resource.data)

@@ -71,6 +71,17 @@ export interface BuyerRequirement {
   assignedPropertyIds?: string[];
   matchedCount: number;
 
+  // Out-of-State & International Buyer Fields (Phase 2)
+  countryOfResidence?: string;
+  cityOfResidence?: string;
+  purchasePurpose?: string;
+  financingNeeded?: string;
+  preferredContactTime?: string;
+  preferredLocalities?: string[];
+  consent?: boolean;
+  botField?: string;
+  userId?: string;
+
   createdAt: string;
   updatedAt: string;
 }

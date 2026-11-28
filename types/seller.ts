@@ -28,6 +28,9 @@ export interface Seller {
   status: SellerAccountStatus;
   propertyIds: string[]; // Supports multiple properties per seller
   notes?: string; // Private internal notes
+  consent?: boolean;
+  botField?: string;
+  userId?: string;
   createdAt: string;
   updatedAt: string;
 }

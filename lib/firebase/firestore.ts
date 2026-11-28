@@ -1206,6 +1206,9 @@ export const DataService = {
     otpVerified?: boolean;
     notes?: string;
     propertyIds?: string[];
+    consent?: boolean;
+    botField?: string;
+    userId?: string;
   }): Promise<Seller> {
     const now = new Date().toISOString();
     const sellerId = `seller-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -1220,6 +1223,9 @@ export const DataService = {
       workingWithOtherBroker: Boolean(input.workingWithOtherBroker),
       status: 'active',
       propertyIds: input.propertyIds || [],
+      consent: input.consent !== undefined ? input.consent : true,
+      botField: input.botField || undefined,
+      userId: input.userId || undefined,
       createdAt: now,
       updatedAt: now,
     };
@@ -1340,6 +1346,9 @@ export const DataService = {
         pricePerSqFt: p.pricePerSqFt,
         possession: p.possession,
         verificationStatus: p.verificationStatus,
+        sellerConfirmed: p.sellerConfirmed || false,
+        documentsSeen: p.documentsSeen || false,
+        visitedByLeadoosia: p.visitedByLeadoosia || false,
         verificationTier: p.verificationTier,
         lastConfirmedAt: p.lastConfirmedAt,
         photos: p.photos || [],
@@ -1378,6 +1387,9 @@ export const DataService = {
       pricePerSqFt: p.pricePerSqFt,
       possession: p.possession,
       verificationStatus: p.verificationStatus,
+      sellerConfirmed: p.sellerConfirmed || false,
+      documentsSeen: p.documentsSeen || false,
+      visitedByLeadoosia: p.visitedByLeadoosia || false,
       verificationTier: p.verificationTier,
       lastConfirmedAt: p.lastConfirmedAt,
       photos: p.photos || [],
@@ -1635,6 +1647,14 @@ export const DataService = {
       propertyId: data.propertyId || undefined,
       propertyTitle: data.propertyTitle || undefined,
       notes: data.notes?.trim() || undefined,
+      countryOfResidence: data.countryOfResidence || undefined,
+      cityOfResidence: data.cityOfResidence || undefined,
+      purchasePurpose: data.purchasePurpose || undefined,
+      financingNeeded: data.financingNeeded || undefined,
+      preferredContactTime: data.preferredContactTime || undefined,
+      preferredLocalities: data.preferredLocalities || undefined,
+      consent: data.consent !== undefined ? data.consent : true,
+      botField: data.botField || undefined,
       status: 'submitted',
     });
 
@@ -1975,6 +1995,8 @@ export const DataService = {
       otherBrokerReason: data.otherBrokerReason,
       propertyIds: [propertyId],
       otpVerified: false, // Strict: Genuine phone verification pending gateway
+      consent: data.consent !== undefined ? data.consent : true,
+      botField: data.botField || undefined,
       notes: data.workingWithOtherBroker
         ? `Seller currently working with another broker. Reason: ${data.otherBrokerReason}`
         : undefined,
@@ -2031,6 +2053,9 @@ export const DataService = {
       },
       photos: [],
       videoUrl: data.videoUrl?.trim() || undefined,
+      consent: data.consent !== undefined ? data.consent : true,
+      requestFreeValuation: data.requestFreeValuation !== false,
+      botField: data.botField || undefined,
       verificationStatus: 'submitted',
     });
 

@@ -9,9 +9,10 @@ export type UserRole =
   | 'client'
   | 'buyer'
   | 'seller'
+  | 'broker'
   | 'user';
 
-export type AccountType = 'buyer' | 'seller';
+export type AccountType = 'buyer' | 'seller' | 'broker';
 
 export interface BuyerPreferences {
   propertyTypes: string[];
@@ -29,9 +30,21 @@ export interface SellerPreferences {
   updatedAt?: string;
 }
 
+export interface BrokerPreferences {
+  agencyName?: string;
+  brokerType: 'independent' | 'agency' | 'promoter';
+  localities: string[];
+  reraNumber?: string;
+  experienceYears?: number;
+  agreementAccepted: boolean;
+  agreementAcceptedAt: string;
+  updatedAt?: string;
+}
+
 export interface OnboardingProgress {
   buyerCompleted?: boolean;
   sellerCompleted?: boolean;
+  brokerCompleted?: boolean;
   step?: number;
   completedAt?: string;
 }
@@ -47,12 +60,13 @@ export interface UserProfile {
   onboarding?: OnboardingProgress;
   buyerPreferences?: BuyerPreferences;
   sellerPreferences?: SellerPreferences;
+  brokerPreferences?: BrokerPreferences;
   emailVerified?: boolean;
   authProvider?: 'password' | 'google.com' | string;
   clientId?: string; // Associated client document ID if role === 'client'
   partnerId?: string; // Associated partner ID if role === 'partner'
   companyName?: string;
-  status?: 'active' | 'inactive' | 'suspended';
+  status?: 'active' | 'pending' | 'inactive' | 'suspended';
   createdAt?: string;
   updatedAt?: string;
 }
@@ -77,4 +91,8 @@ export function isBuyer(profile?: UserProfile | null): boolean {
 
 export function isSeller(profile?: UserProfile | null): boolean {
   return profile?.primaryAccountType === 'seller' || profile?.role === 'seller';
+}
+
+export function isBroker(profile?: UserProfile | null): boolean {
+  return profile?.primaryAccountType === 'broker' || profile?.role === 'broker';
 }

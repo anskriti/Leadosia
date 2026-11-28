@@ -23,16 +23,18 @@ export default function DashboardPropertiesPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const isBroker = profile?.primaryAccountType === 'broker' || profile?.role === 'broker';
+
   useEffect(() => {
     async function loadSellerProperties() {
       if (!user) return;
       try {
-        // Query properties matching this seller
+        // Query properties matching this seller or broker
         const all = await DataService.getProperties();
-        const sellerProperties = all.filter(
-          (p) => p.sellerId === user.uid || (p as any).userId === user.uid
+        const userProperties = all.filter(
+          (p) => p.sellerId === user.uid || (p as any).userId === user.uid || p.brokerId === user.uid
         );
-        setProperties(sellerProperties);
+        setProperties(userProperties);
       } catch (err) {
         console.error('Error fetching seller properties:', err);
       } finally {
@@ -93,10 +95,12 @@ export default function DashboardPropertiesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold font-heading text-slate-900">
-            My Property Submissions
+            {isBroker ? 'My Listed Inventory' : 'My Property Submissions'}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Track verification lifecycle, document checks, and marketplace publishing status
+            {isBroker
+              ? 'Manage your resale property portfolio, tracking desk verification and marketplace publishing'
+              : 'Track verification lifecycle, document checks, and marketplace publishing status'}
           </p>
         </div>
 
@@ -105,7 +109,7 @@ export default function DashboardPropertiesPage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-xs transition-colors self-start sm:self-auto"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>Submit New Property</span>
+          <span>{isBroker ? 'List Resale Property' : 'Submit New Property'}</span>
         </Link>
       </div>
 
@@ -133,10 +137,12 @@ export default function DashboardPropertiesPage() {
           </div>
           <div className="space-y-1">
             <h3 className="text-base font-bold font-heading text-slate-900">
-              No Property Submissions Yet
+              {isBroker ? 'No Listed Inventory Yet' : 'No Property Submissions Yet'}
             </h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Ready to sell? Submit your property details and documents to initiate official title verification.
+              {isBroker
+                ? 'List direct resale properties to initiate Leadosia documentation review and buyer matchmaking.'
+                : 'Ready to sell? Submit your property details and documents to initiate official title verification.'}
             </p>
           </div>
           <div className="pt-2">
@@ -145,7 +151,7 @@ export default function DashboardPropertiesPage() {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-soft-xs transition-colors"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Submit Your Property</span>
+              <span>{isBroker ? 'List Resale Property' : 'Submit Your Property'}</span>
             </Link>
           </div>
         </div>

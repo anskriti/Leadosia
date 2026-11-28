@@ -26,6 +26,7 @@ export type LoanStatus =
 
 export type PropertyVerificationStatus =
   | 'submitted'
+  | 'pending-review'
   | 'under-review'
   | 'documents-pending'
   | 'verification-in-progress'
@@ -104,6 +105,9 @@ export interface Property {
   // Relations: Never store seller phone/email in property record
   sellerId?: string; // References /sellers/{sellerId} for resale
   partnerId?: string; // References /partners/{partnerId} for builder developments
+  brokerId?: string; // References /users/{uid} for broker listings
+  agreementAccepted?: boolean;
+  agreementAcceptedAt?: string;
   
   // Overview
   title: string;
@@ -149,9 +153,17 @@ export interface Property {
   matchedBuyersCount: number;
   siteVisitsCount: number;
 
-  // Real Tier Badges & Last Confirmed Verification Date
+  // Real Badges (Staff-Controlled) & Last Confirmed Verification Date
+  sellerConfirmed?: boolean;
+  documentsSeen?: boolean;
+  visitedByLeadoosia?: boolean;
   verificationTier?: 'tier-1' | 'tier-2' | 'tier-3';
   lastConfirmedAt?: string | null;
+  
+  consent?: boolean;
+  botField?: string;
+  userId?: string;
+  requestFreeValuation?: boolean;
   
   createdAt: string;
   updatedAt: string;
@@ -177,6 +189,9 @@ export type PublicPropertyCard = Pick<
   | 'pricePerSqFt'
   | 'possession'
   | 'verificationStatus'
+  | 'sellerConfirmed'
+  | 'documentsSeen'
+  | 'visitedByLeadoosia'
   | 'verificationTier'
   | 'lastConfirmedAt'
   | 'photos'

@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Home,
   Building2,
+  Handshake,
   CheckCircle2,
 } from 'lucide-react';
 import BrandLogo from '@/components/public/BrandLogo';
@@ -342,12 +343,12 @@ export default function SignupPage() {
                 <p className="text-[11px] text-slate-500 mt-0.5">Choose one option to continue.</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* Option 1: Buyer */}
                 <button
                   type="button"
                   onClick={() => setAccountType('buyer')}
-                  className={`p-4 rounded-2xl border text-left transition-all relative ${
+                  className={`p-3.5 rounded-2xl border text-left transition-all relative ${
                     accountType === 'buyer'
                       ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-500/20 shadow-soft-xs'
                       : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100/70'
@@ -355,7 +356,7 @@ export default function SignupPage() {
                 >
                   <div className="flex items-start justify-between">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                         accountType === 'buyer' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -366,9 +367,9 @@ export default function SignupPage() {
                     )}
                   </div>
                   <div className="mt-2.5">
-                    <div className="text-xs font-bold text-slate-900">I&apos;m a Buyer</div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                      Discover properties and find the right property for your needs.
+                    <div className="text-xs font-bold text-slate-900">Buyer</div>
+                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                      Discover resale properties in Kolkata.
                     </p>
                   </div>
                 </button>
@@ -377,7 +378,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setAccountType('seller')}
-                  className={`p-4 rounded-2xl border text-left transition-all relative ${
+                  className={`p-3.5 rounded-2xl border text-left transition-all relative ${
                     accountType === 'seller'
                       ? 'border-blue-600 bg-blue-50/50 ring-2 ring-blue-500/20 shadow-soft-xs'
                       : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100/70'
@@ -385,7 +386,7 @@ export default function SignupPage() {
                 >
                   <div className="flex items-start justify-between">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                         accountType === 'seller' ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -396,9 +397,39 @@ export default function SignupPage() {
                     )}
                   </div>
                   <div className="mt-2.5">
-                    <div className="text-xs font-bold text-slate-900">I&apos;m a Seller</div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                      List your property and connect with potential buyers.
+                    <div className="text-xs font-bold text-slate-900">Owner / Seller</div>
+                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                      List your resale property for matching.
+                    </p>
+                  </div>
+                </button>
+
+                {/* Option 3: Broker */}
+                <button
+                  type="button"
+                  onClick={() => setAccountType('broker')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all relative ${
+                    accountType === 'broker'
+                      ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/20 shadow-soft-xs'
+                      : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100/70'
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                        accountType === 'broker' ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                      }`}
+                    >
+                      <Handshake className="w-4 h-4" />
+                    </div>
+                    {accountType === 'broker' && (
+                      <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                    )}
+                  </div>
+                  <div className="mt-2.5">
+                    <div className="text-xs font-bold text-slate-900">Broker / Promoter</div>
+                    <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                      Co-broker verified inventory in Kolkata.
                     </p>
                   </div>
                 </button>

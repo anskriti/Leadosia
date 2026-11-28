@@ -429,8 +429,13 @@ export default function PublicPropertiesPage() {
                     <div className="h-44 bg-gradient-to-br from-slate-800 to-slate-900 relative p-4 flex flex-col justify-between text-white overflow-hidden">
                       {/* Top Badges (Real Data Only) */}
                       <div className="flex items-center justify-between gap-2 z-10">
-                        {property.verificationTier ? (
-                          <TieredBadge tier={property.verificationTier} />
+                        {property.sellerConfirmed || property.documentsSeen || property.visitedByLeadoosia || property.verificationTier ? (
+                          <TieredBadge
+                            sellerConfirmed={property.sellerConfirmed}
+                            documentsSeen={property.documentsSeen}
+                            visitedByLeadoosia={property.visitedByLeadoosia}
+                            tier={property.verificationTier}
+                          />
                         ) : (
                           <span className="text-[10px] font-semibold text-slate-300 bg-black/40 px-2 py-0.5 rounded backdrop-blur-sm">
                             Kolkata Resale

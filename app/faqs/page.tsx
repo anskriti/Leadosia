@@ -25,19 +25,19 @@ export default function FaqsPage() {
       items: [
         {
           q: 'How does Leadoosia help me find a resale flat in Kolkata?',
-          a: 'We match you with genuine resale inventory across Kolkata neighborhoods based on your preferred localities, budget, and BHK layout. We verify seller details and help coordinate document checklists before scheduling visits so you do not waste time on unavailable properties.',
+          a: 'We connect you with available resale listings across Kolkata based on your stated locality, budget, and BHK preferences. We confirm basic availability with listing owners or representatives before connecting you, so you can explore relevant properties directly.',
         },
         {
-          q: 'Do you charge buyers an upfront registration or search fee?',
-          a: 'No. Submitting your buying criteria and browsing listings on Leadoosia is completely free of charge. Any brokerage or success commission is governed by transparent, agreed terms only when a purchase is finalized.',
+          q: 'Are there fees for using Leadoosia as a buyer?',
+          a: 'Submitting your buying criteria and browsing listings on Leadoosia is free. Brokerage terms are agreed directly with the broker handling the property and explained before you proceed.',
         },
         {
-          q: 'Can NRIs or people living outside West Bengal buy through Leadoosia?',
-          a: "Yes. A significant number of our clients are NRIs or families living in other Indian cities purchasing property in Kolkata for their children's education, family home, retirement, or long-term investment. We assist with coordinated visits, video walkthroughs, and document coordination with local representatives.",
+          q: 'Can NRIs or people living outside West Bengal enquire about properties?',
+          a: 'Yes. Many buyers are based outside West Bengal or overseas. We help connect you with property representatives and can share available photos or video tours, or help coordinate visit timings with your local family members.',
         },
         {
-          q: 'Will my phone number be shared with random brokers or marketing lists?',
-          a: 'No. Your phone number is kept private and is never distributed to open broker directories or marketing call centers. We discuss matched properties with you first, and only facilitate an introduction when you approve.',
+          q: 'How is my contact information handled?',
+          a: 'We treat your contact information confidentially and do not distribute numbers to open marketing call centers. We share your details with the representative handling a property only when you request an introduction.',
         },
       ],
     },
@@ -47,15 +47,15 @@ export default function FaqsPage() {
       items: [
         {
           q: 'How do I list my Kolkata flat for sale?',
-          a: 'You can submit your property specifications through our Sell Property form. Our Kolkata desk will review the details, confirm availability with you, and connect you with qualified buyers looking for homes in your locality.',
+          a: 'You can share your property specifications through our Sell Property form. Our team will review the information, confirm availability with you, and present your listing to prospective buyers searching in your locality.',
         },
         {
           q: 'What property documents should I have ready for resale?',
-          a: 'Basic documents typically required include the registered Sale Deed / Title Deed, Mutation Certificate / Porcha, latest property tax receipts, and building plan sanction where available. We provide document checklist guidance to help prepare your file for buyer bank loan clearances.',
+          a: 'Typical documents required for a resale transaction in Kolkata include the registered Title Deed, Mutation Certificate, recent property tax receipts, and building plan sanction where applicable. Having these ready helps facilitate discussions with interested buyers and banks.',
         },
         {
-          q: 'Is there an upfront fee to list my property on Leadoosia?',
-          a: 'No. Listing your property for buyer matching is free. We operate on a success-based model where terms are agreed upfront.',
+          q: 'Is there a charge to submit my property details?',
+          a: 'Submitting your property details for listing is free. Any facilitation or brokerage terms are discussed directly and agreed before introducing buyers.',
         },
       ],
     },
@@ -65,11 +65,11 @@ export default function FaqsPage() {
       items: [
         {
           q: 'How can Kolkata brokers partner with Leadoosia?',
-          a: 'Brokers and local promoters can list genuine resale inventory for free through our Partners page. We bring pre-screened buyers with verified budgets and coordinate visits. Revenue share applies only when a transaction successfully closes, backed by clear written co-broking terms.',
+          a: 'Brokers and property owners can register available resale inventory through our Partners page. When we have active buyers seeking properties in your micro-market, we connect with you to review inventory and discuss cooperation terms on a case-by-case basis.',
         },
         {
           q: 'Which localities in Kolkata does Leadoosia focus on?',
-          a: 'We cover prime residential markets across Kolkata, including South Kolkata (Ballygunge, Alipore, Gariahat, Jadavpur, Tollygunge), Rajarhat & New Town, the EM Bypass corridor, Salt Lake, North Kolkata, and central areas.',
+          a: 'We cover major residential markets across Kolkata, including South Kolkata, Rajarhat & New Town, the EM Bypass corridor, Salt Lake, North Kolkata, and Howrah.',
         },
       ],
     },

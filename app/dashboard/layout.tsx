@@ -20,6 +20,7 @@ import {
   Sparkles,
   Lock,
   Compass,
+  Handshake,
 } from 'lucide-react';
 import BrandLogo from '@/components/public/BrandLogo';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -59,6 +60,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const isBuyer = profile?.primaryAccountType === 'buyer';
   const isSeller = profile?.primaryAccountType === 'seller';
+  const isBroker = profile?.primaryAccountType === 'broker' || profile?.role === 'broker';
 
   const navLinks = [
     {
@@ -67,6 +69,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       icon: LayoutDashboard,
       active: pathname === '/dashboard',
     },
+    // Broker-specific
+    ...(isBroker
+      ? [
+          {
+            label: 'My Listed Inventory',
+            href: '/dashboard/properties',
+            icon: Building2,
+            active: pathname.startsWith('/dashboard/properties'),
+          },
+          {
+            label: 'Assigned Leads',
+            href: '/dashboard/enquiries',
+            icon: Inbox,
+            active: pathname.startsWith('/dashboard/enquiries'),
+          },
+        ]
+      : []),
     // Buyer-specific
     ...(isBuyer
       ? [
@@ -75,6 +94,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             href: '/dashboard/requirements',
             icon: Compass,
             active: pathname.startsWith('/dashboard/requirements'),
+          },
+          {
+            label: 'My Enquiries',
+            href: '/dashboard/enquiries',
+            icon: Inbox,
+            active: pathname.startsWith('/dashboard/enquiries'),
           },
         ]
       : []),
@@ -87,14 +112,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             icon: Building2,
             active: pathname.startsWith('/dashboard/properties'),
           },
+          {
+            label: 'My Enquiries',
+            href: '/dashboard/enquiries',
+            icon: Inbox,
+            active: pathname.startsWith('/dashboard/enquiries'),
+          },
         ]
       : []),
-    {
-      label: 'My Enquiries',
-      href: '/dashboard/enquiries',
-      icon: Inbox,
-      active: pathname.startsWith('/dashboard/enquiries'),
-    },
+    ...(!isBuyer && !isSeller && !isBroker
+      ? [
+          {
+            label: 'My Enquiries',
+            href: '/dashboard/enquiries',
+            icon: Inbox,
+            active: pathname.startsWith('/dashboard/enquiries'),
+          },
+        ]
+      : []),
     {
       label: 'Property Marketplace',
       href: '/real-estate/properties',
@@ -150,11 +185,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span
                   className={`inline-block w-2 h-2 rounded-full ${
-                    isBuyer ? 'bg-blue-500' : isSeller ? 'bg-emerald-500' : 'bg-slate-400'
+                    isBroker ? 'bg-indigo-500' : isBuyer ? 'bg-blue-500' : isSeller ? 'bg-emerald-500' : 'bg-slate-400'
                   }`}
                 />
                 <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider font-heading">
-                  {isBuyer ? 'Verified Buyer' : isSeller ? 'Verified Seller' : 'Member Account'}
+                  {isBroker
+                    ? profile?.status === 'pending'
+                      ? 'Broker (Pending Review)'
+                      : 'Broker Partner'
+                    : isBuyer
+                    ? 'Verified Buyer'
+                    : isSeller
+                    ? 'Verified Seller'
+                    : 'Member Account'}
                 </span>
               </div>
             </div>
@@ -225,10 +268,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex items-center gap-2">
           <span
             className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-              isBuyer ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'
+              isBroker
+                ? 'bg-indigo-50 text-indigo-700'
+                : isBuyer
+                ? 'bg-blue-50 text-blue-700'
+                : 'bg-emerald-50 text-emerald-700'
             }`}
           >
-            {isBuyer ? 'Buyer' : isSeller ? 'Seller' : 'Member'}
+            {isBroker ? 'Broker' : isBuyer ? 'Buyer' : isSeller ? 'Seller' : 'Member'}
           </span>
 
           <button
