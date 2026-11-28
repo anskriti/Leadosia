@@ -31,6 +31,16 @@ ui-debug.log*
 .env.local
 .env*.local
 
+# firebase and gcp service account credentials
+serviceAccountKey.json
+service-account*.json
+*serviceAccount*.json
+*credentials*.json
+firebase-adminsdk*.json
+serviceAccountKey*.json
+backups/
+/backups/
+
 # vercel
 .vercel
 
