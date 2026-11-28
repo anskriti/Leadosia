@@ -68,18 +68,18 @@ export default function ThankYouPage() {
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
         <Link
-          href="/book-a-call"
+          href="/contact"
           className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2"
         >
           <PhoneCall className="w-4 h-4" />
-          <span>Need Immediate Discussion? Book Call Slot</span>
+          <span>Need Immediate Discussion? Contact Desk</span>
         </Link>
         <Link
-          href="/blog"
+          href="/real-estate/properties"
           className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-semibold text-xs hover:bg-slate-50 flex items-center justify-center gap-2"
         >
           <BookOpen className="w-4 h-4 text-slate-500" />
-          <span>Read Growth Case Studies & Blog</span>
+          <span>Browse Verified Properties</span>
         </Link>
       </div>
     </div>

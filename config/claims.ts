@@ -7,7 +7,7 @@
 export const approvedClaims = {
   hero: {
     badge: 'Kolkata Resale Property',
-    headline: 'Resale flats in Kolkata, confirmed and checked.',
+    headline: 'Resale flats in Kolkata, matched to your requirements.',
     subheadline:
       'Tell us what you need and our team will get back to you quickly.',
     findButton: 'Find My Flat',

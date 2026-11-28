@@ -40,6 +40,7 @@ export default function PartnersPage() {
     localities: [] as string[],
     listingCount: '1-5',
     notes: '',
+    consent: false,
   });
   const [brokerSubmitting, setBrokerSubmitting] = useState(false);
   const [brokerSubmitted, setBrokerSubmitted] = useState(false);
@@ -48,10 +49,13 @@ export default function PartnersPage() {
   // Business Waitlist Form State
   const [waitlistData, setWaitlistData] = useState({
     contact: '',
-    sector: 'builders',
+    businessName: '',
+    businessCategory: '',
+    consent: false,
   });
   const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
   const [waitlistSubmitted, setWaitlistSubmitted] = useState(false);
+  const [waitlistError, setWaitlistError] = useState<string | null>(null);
 
   const toggleLocality = (loc: string) => {
     setBrokerData((prev) => ({
@@ -76,6 +80,10 @@ export default function PartnersPage() {
     }
     if (brokerData.localities.length === 0) {
       setBrokerError('Please select at least one operating locality in Kolkata.');
+      return;
+    }
+    if (!brokerData.consent) {
+      setBrokerError('Please agree to be contacted to submit.');
       return;
     }
 
@@ -106,7 +114,15 @@ export default function PartnersPage() {
 
   const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!waitlistData.contact.trim()) return;
+    setWaitlistError(null);
+    if (!waitlistData.contact.trim()) {
+      setWaitlistError('Please provide an email or WhatsApp number.');
+      return;
+    }
+    if (!waitlistData.consent) {
+      setWaitlistError('Please agree to be contacted to join the waitlist.');
+      return;
+    }
 
     setWaitlistSubmitting(true);
     try {
@@ -413,6 +429,24 @@ export default function PartnersPage() {
                 />
               </div>
 
+              {/* Privacy & Contact Consent */}
+              <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  required
+                  checked={brokerData.consent}
+                  onChange={(e) => setBrokerData({ ...brokerData, consent: e.target.checked })}
+                  className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                />
+                <span className="text-[11px] text-slate-600">
+                  I agree to be contacted about my enquiry; see{' '}
+                  <Link href="/privacy-policy" target="_blank" className="text-blue-600 hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+
               <button
                 type="submit"
                 disabled={brokerSubmitting}
@@ -437,62 +471,14 @@ export default function PartnersPage() {
         <div className="max-w-3xl mx-auto text-center space-y-3 mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-slate-600" />
-            <span>Future Platform Verticals</span>
+            <span>Future Platform Partnerships</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-slate-900">
             Business Partnerships — Priority Waitlist
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
-            We are expanding to these specialized sectors soon. Join the priority waitlist to be notified when partner onboarding opens.
+            We are expanding to other business partnerships in the future. Join the priority waitlist to be notified when partner onboarding opens.
           </p>
-        </div>
-
-        {/* 3 Sector Preview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-white text-teal-600 border border-slate-200 flex items-center justify-center">
-              <Stethoscope className="w-5 h-5" />
-            </div>
-            <div className="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-800">
-              Coming Soon
-            </div>
-            <h4 className="text-base font-bold text-slate-900 font-heading">
-              IVF Clinics &amp; Specialists
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Targeted patient intake and verified enquiry matching for accredited reproductive healthcare providers.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-white text-blue-600 border border-slate-200 flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div className="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-800">
-              Coming Soon
-            </div>
-            <h4 className="text-base font-bold text-slate-900 font-heading">
-              Builders &amp; Developers
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              RERA-registered developer project showcase and direct buyer demand matching for new residential developments.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="w-10 h-10 rounded-2xl bg-white text-indigo-600 border border-slate-200 flex items-center justify-center">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div className="inline-block px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800">
-              Coming Soon
-            </div>
-            <h4 className="text-base font-bold text-slate-900 font-heading">
-              B2B Services &amp; Enterprise
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              High-intent business enquiry qualification and structured demand matching across service verticals.
-            </p>
-          </div>
         </div>
 
         {/* Single-field waitlist form */}
@@ -501,38 +487,79 @@ export default function PartnersPage() {
             Join the Partner Priority Waitlist
           </h4>
           <p className="text-xs text-slate-500">
-            Leave your contact details and select your sector. We will notify you when onboarding opens.
+            Leave your contact details and business name. We will notify you when new categories launch.
           </p>
 
           {waitlistSubmitted ? (
             <div className="p-4 rounded-xl bg-blue-50 text-blue-800 text-xs font-semibold">
-              You are on the priority waitlist! We will reach out when this vertical launches.
+              You are on the priority waitlist! We will reach out when partnerships open.
             </div>
           ) : (
-            <form onSubmit={handleWaitlistSubmit} className="space-y-3 text-left">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div className="sm:col-span-2">
+            <form onSubmit={handleWaitlistSubmit} className="space-y-3.5 text-left">
+              {waitlistError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                  {waitlistError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Email address or WhatsApp <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Email address or WhatsApp"
+                    placeholder="name@company.com or +91..."
                     value={waitlistData.contact}
                     onChange={(e) => setWaitlistData({ ...waitlistData, contact: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <select
-                    value={waitlistData.sector}
-                    onChange={(e) => setWaitlistData({ ...waitlistData, sector: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="builders">Builders / Devs</option>
-                    <option value="ivf">IVF Clinics</option>
-                    <option value="b2b">B2B Services</option>
-                  </select>
+                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    Business / Organization Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Acme Corp"
+                    value={waitlistData.businessName}
+                    onChange={(e) => setWaitlistData({ ...waitlistData, businessName: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                 </div>
               </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                  Business Category / Line of Work (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Legal Services, Interior Design, Logistics"
+                  value={waitlistData.businessCategory}
+                  onChange={(e) => setWaitlistData({ ...waitlistData, businessCategory: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              {/* Consent Checkbox */}
+              <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  required
+                  checked={waitlistData.consent}
+                  onChange={(e) => setWaitlistData({ ...waitlistData, consent: e.target.checked })}
+                  className="mt-0.5 w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500"
+                />
+                <span className="text-[11px] text-slate-600">
+                  I agree to be contacted about my enquiry; see{' '}
+                  <Link href="/privacy-policy" target="_blank" className="text-blue-600 hover:underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </span>
+              </label>
+
               <button
                 type="submit"
                 disabled={waitlistSubmitting}

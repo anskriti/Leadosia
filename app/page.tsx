@@ -106,7 +106,7 @@ export default function HomePage() {
                 Resale flats in Kolkata,{' '}
                 <br className="hidden sm:inline" />
                 <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                  confirmed and checked.
+                  matched to your requirements.
                 </span>
               </motion.h1>
 

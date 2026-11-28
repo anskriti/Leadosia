@@ -135,18 +135,18 @@ export default function FaqsPage() {
       {/* CTA Bottom */}
       <div className="rounded-3xl bg-navy-950 text-white p-8 md:p-12 text-center border border-navy-800 space-y-4">
         <h3 className="text-2xl font-bold font-heading text-white">
-          Still Have Questions About Your Specific Funnel?
+          Still Have Questions About Your Requirement?
         </h3>
         <p className="text-slate-300 text-xs sm:text-sm max-w-md mx-auto">
-          Book a quick 20-minute Q&A call with a senior growth architect.
+          Reach out to our Kolkata real estate support desk directly.
         </p>
         <div className="pt-2">
           <Link
-            href="/book-a-call"
+            href="/contact"
             className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs text-white shadow-md"
           >
             <PhoneCall className="w-4 h-4" />
-            <span>Book a Strategy Call</span>
+            <span>Contact Support Desk</span>
           </Link>
         </div>
       </div>

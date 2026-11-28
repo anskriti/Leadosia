@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, PlusCircle, MessageCircle } from 'lucide-react';
@@ -8,20 +8,55 @@ import { getWhatsAppUrl } from '@/config/site';
 
 export default function MobileStickyActionBar() {
   const pathname = usePathname();
+  const [isTyping, setIsTyping] = useState(false);
 
-  // Hide on admin/portal routes
-  if (
+  // Hide on admin/portal routes and dedicated auth routes
+  const isAuthOrPortal =
     pathname?.startsWith('/admin') ||
     pathname?.startsWith('/dashboard') ||
-    pathname?.startsWith('/client')
-  ) {
+    pathname?.startsWith('/client') ||
+    pathname === '/login' ||
+    pathname === '/signup' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
+    pathname === '/verify-email';
+
+  // Listen for user typing in form fields to hide sticky bar and prevent keyboard overlap
+  useEffect(() => {
+    const handleFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        setIsTyping(true);
+      }
+    };
+
+    const handleFocusOut = () => {
+      setIsTyping(false);
+    };
+
+    window.addEventListener('focusin', handleFocusIn);
+    window.addEventListener('focusout', handleFocusOut);
+    return () => {
+      window.removeEventListener('focusin', handleFocusIn);
+      window.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
+
+  if (isAuthOrPortal || isTyping) {
     return null;
   }
 
-  const waUrl = getWhatsAppUrl("Hi, I'm looking for a flat in Kolkata.");
+  // Uses config number and default message from siteConfig
+  const waUrl = getWhatsAppUrl();
 
   return (
-    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] transition-transform duration-200">
       <div className="grid grid-cols-3 gap-2">
         {/* 1. Find a Flat */}
         <Link
@@ -41,7 +76,7 @@ export default function MobileStickyActionBar() {
           <span className="text-[11px] font-bold tracking-tight">Sell Property</span>
         </Link>
 
-        {/* 3. WhatsApp Direct */}
+        {/* 3. WhatsApp Direct (verified to use siteConfig.whatsapp) */}
         <a
           href={waUrl}
           target="_blank"

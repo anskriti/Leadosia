@@ -51,9 +51,9 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: 'Leadoosia',
   legalEntity: 'Leadoosia Technologies & Property Services',
-  tagline: 'Resale Flats in Kolkata, Confirmed & Checked',
+  tagline: 'Resale flats in Kolkata, matched to your requirements.',
   description:
-    'Resale flats in Kolkata, confirmed and checked. Tell us what you need and our team will get back to you quickly.',
+    'Resale flats in Kolkata, matched to your requirements. Tell us what you need and our team will get back to you quickly.',
   url: process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://leadosia.com',
   contact: {
     primaryPhone: '919051707811',

@@ -30,18 +30,18 @@ export default function NotFound() {
           <span>Return Home</span>
         </Link>
         <Link
-          href="/services"
+          href="/real-estate/properties"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 font-semibold text-xs text-slate-700 hover:bg-slate-50 transition-all"
         >
           <Search className="w-4 h-4 text-slate-400" />
-          <span>Explore Services</span>
+          <span>Browse Properties</span>
         </Link>
         <Link
-          href="/book-a-call"
+          href="/contact"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 font-semibold text-xs text-white transition-all"
         >
           <PhoneCall className="w-4 h-4" />
-          <span>Book Strategy Call</span>
+          <span>Contact Desk</span>
         </Link>
       </div>
     </div>
