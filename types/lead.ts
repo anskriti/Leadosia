@@ -242,6 +242,10 @@ export interface Lead {
   escalationReason?: string | null;
   escalationLevel?: number | string;
 
+  consent?: boolean;
+  userId?: string;
+  botField?: string;
+
   createdAt: string;
   updatedAt: string;
 }

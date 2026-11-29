@@ -311,7 +311,12 @@ export default function SellPropertyForm() {
     setSubmitError(null);
 
     try {
-      const result = await DataService.submitResalePropertyIntake(parsed.data);
+      const payload: ResalePropertyIntakeInput = {
+        ...parsed.data,
+        brokerId: isBroker(profile) && user?.uid ? user.uid : undefined,
+        userId: user?.uid || undefined,
+      };
+      const result = await DataService.submitResalePropertyIntake(payload);
       fireSubmissionConfetti();
       setSubmittedData({
         seller: result.seller,

@@ -305,7 +305,12 @@ service cloud.firestore {
         isAuthenticated() && (
           resource.data.sellerId == request.auth.uid ||
           resource.data.userId == request.auth.uid ||
-          resource.data.brokerId == request.auth.uid
+          resource.data.brokerId == request.auth.uid ||
+          (
+            'sellerId' in resource.data &&
+            exists(/databases/$(database)/documents/sellers/$(resource.data.sellerId)) &&
+            get(/databases/$(database)/documents/sellers/$(resource.data.sellerId)).data.userId == request.auth.uid
+          )
         )
       );
       allow create: if isInternalStaff() || (
@@ -340,15 +345,37 @@ service cloud.firestore {
         && (!('isPubliclyListed' in request.resource.data) || request.resource.data.isPubliclyListed == false)
         && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['submitted', 'pending-review'])
         && (!('legalReviewStatus' in request.resource.data) || request.resource.data.legalReviewStatus == 'pending')
-        && (!('userId' in request.resource.data) || (isAuthenticated() && request.resource.data.userId == request.auth.uid))
-        && (!('sellerId' in request.resource.data) || (isAuthenticated() && request.resource.data.sellerId == request.auth.uid))
-        && (!('brokerId' in request.resource.data) || (isAuthenticated() && request.resource.data.brokerId == request.auth.uid))
+        && isAuthenticated()
+        && (
+          ('brokerId' in request.resource.data && request.resource.data.brokerId == request.auth.uid) ||
+          ('userId' in request.resource.data && request.resource.data.userId == request.auth.uid) ||
+          ('sellerId' in request.resource.data && request.resource.data.sellerId == request.auth.uid)
+        )
+        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
+        && (!('brokerId' in request.resource.data) || request.resource.data.brokerId == request.auth.uid)
+        && (!('sellerId' in request.resource.data) || (
+          request.resource.data.sellerId is string && (
+            request.resource.data.sellerId == request.auth.uid ||
+            (
+              exists(/databases/$(database)/documents/sellers/$(request.resource.data.sellerId)) &&
+              (
+                (!('userId' in get(/databases/$(database)/documents/sellers/$(request.resource.data.sellerId)).data)) ||
+                get(/databases/$(database)/documents/sellers/$(request.resource.data.sellerId)).data.userId == request.auth.uid
+              )
+            )
+          )
+        ))
       );
       allow update: if isInternalStaff() || (
         isAuthenticated() && (
           resource.data.sellerId == request.auth.uid ||
           resource.data.userId == request.auth.uid ||
-          resource.data.brokerId == request.auth.uid
+          resource.data.brokerId == request.auth.uid ||
+          (
+            'sellerId' in resource.data &&
+            exists(/databases/$(database)/documents/sellers/$(resource.data.sellerId)) &&
+            get(/databases/$(database)/documents/sellers/$(resource.data.sellerId)).data.userId == request.auth.uid
+          )
         ) && (
           // Case 1: Re-confirming availability ONLY (sets lastConfirmedAt to server timestamp)
           (

@@ -52,6 +52,12 @@ export default function ContactPage() {
       return;
     }
 
+    const digitsOnly = phone.replace(/[^0-9]/g, '');
+    if (digitsOnly.length < 10) {
+      setSubmitError('Please enter a valid mobile number with at least 10 digits.');
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitError(null);
 

@@ -22,6 +22,7 @@ import {
   Globe,
 } from 'lucide-react';
 import { DataService } from '@/lib/firebase/firestore';
+import { useAuth } from '@/lib/auth/AuthContext';
 import { fireSubmissionConfetti } from '@/lib/utils/confetti';
 import { buyerRequirementSchema, BuyerRequirementInput } from '@/schemas/marketplace.schema';
 import { BuyerRequirement } from '@/types/buyerRequirement';
@@ -45,6 +46,7 @@ export default function BuyerRequirementForm({
   initialPropertyId,
   initialPropertyTitle,
 }: BuyerRequirementFormProps) {
+  const { user } = useAuth();
   const [formData, setFormData] = useState<Partial<BuyerRequirementInput>>({
     vertical: 'real-estate',
     category: 'resale',
@@ -147,7 +149,11 @@ export default function BuyerRequirementForm({
 
     setIsSubmitting(true);
     try {
-      const res = await DataService.submitBuyerRequirementIntake(result.data as BuyerRequirementInput);
+      const payload: BuyerRequirementInput = {
+        ...(result.data as BuyerRequirementInput),
+        userId: user?.uid || undefined,
+      };
+      const res = await DataService.submitBuyerRequirementIntake(payload);
       fireSubmissionConfetti();
       setSubmittedData(res.requirement);
     } catch (err: any) {

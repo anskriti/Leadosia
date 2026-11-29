@@ -143,8 +143,12 @@ export const buyerRequirementSchema = z
     buyerName: z.string().min(2, 'Full name is required (minimum 2 characters)'),
     phone: z
       .string()
-      .min(10, 'Valid mobile number is required')
-      .regex(/^[0-9+ -]{10,15}$/, 'Invalid phone number format'),
+      .refine((val) => val.replace(/[^0-9]/g, '').length >= 10, {
+        message: 'Please enter a valid mobile number with at least 10 digits',
+      })
+      .refine((val) => /^[0-9+ -]{10,20}$/.test(val), {
+        message: 'Invalid phone number format',
+      }),
     email: z.string().email('Valid email address is required'),
     preferredContactMethod: z.enum(['Phone', 'WhatsApp', 'Email']).default('Phone'),
 
@@ -188,6 +192,8 @@ export const buyerRequirementSchema = z
     consent: z.literal(true, {
       errorMap: () => ({ message: 'You must agree to be contacted about your enquiry' }),
     }).default(true),
+
+    userId: z.string().optional(),
 
     // IVF specific fields
     treatmentType: z.string().optional(),
@@ -277,8 +283,12 @@ export const resalePropertyIntakeSchema = z
     sellerName: z.string().min(2, 'Full name is required (minimum 2 characters)'),
     sellerPhone: z
       .string()
-      .min(10, 'Valid 10-digit mobile number is required')
-      .regex(/^[0-9+ -]{10,15}$/, 'Invalid phone number format'),
+      .refine((val) => val.replace(/[^0-9]/g, '').length >= 10, {
+        message: 'Please enter a valid mobile number with at least 10 digits',
+      })
+      .refine((val) => /^[0-9+ -]{10,20}$/.test(val), {
+        message: 'Invalid phone number format',
+      }),
     sellerEmail: z.string().email('Valid email address is required'),
     relationshipToProperty: z.enum(
       ['Owner', 'POA', 'Family Member', 'Other Authorized Representative'],
@@ -289,6 +299,8 @@ export const resalePropertyIntakeSchema = z
     relationshipExplanation: z.string().optional(),
     workingWithOtherBroker: z.boolean().default(false),
     otherBrokerReason: z.string().optional(),
+    userId: z.string().optional(),
+    brokerId: z.string().optional(),
 
     // Step 2: Property Specifications
     propertyTitle: z

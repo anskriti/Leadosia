@@ -1436,6 +1436,500 @@ async function runTests() {
   }
 
   // =========================================================================
+  // 1G. REAL APP FORMS & COMPOSITE INTAKE FLOWS (VERIFY PAYLOAD BUILDERS)
+  // =========================================================================
+  console.log('\n--- 1G. Testing Real App Form Builders & End-to-End Intakes ---');
+
+  // Helper clean function matching DataService.cleanFirestoreData
+  function cleanPayload(data) {
+    if (data === null || data === undefined) return null;
+    if (Array.isArray(data)) return data.map(cleanPayload).filter(v => v !== undefined);
+    if (typeof data === 'object' && !(data instanceof Date)) {
+      const res = {};
+      for (const [k, v] of Object.entries(data)) {
+        if (v !== undefined) {
+          res[k] = cleanPayload(v);
+        }
+      }
+      return res;
+    }
+    return data;
+  }
+
+  // 1G.1 Form 1: Logged-out Contact Form (/contact)
+  await signOut(auth); // Unauthenticated visitor
+  const contactLeadId = `lead-contact-1g-${Date.now()}`;
+  const rawContactInput = {
+    name: 'Debashis Sen',
+    phone: '+919830555666',
+    email: 'debashis.sen@example.com',
+    leadType: 'general',
+    source: 'Contact Page (Enquiry Form)',
+    landingPage: '/contact',
+    notes: '[Role: Buyer] Interested in Newtown properties',
+    industry: 'real-estate',
+    consent: true,
+    industryData: {
+      userRole: 'Buyer',
+      submittedAt: now,
+    },
+  };
+  // Real payload built by DataService.createLead for public client:
+  const contactPublicPayload = cleanPayload({
+    id: contactLeadId,
+    name: rawContactInput.name,
+    phone: rawContactInput.phone,
+    email: rawContactInput.email,
+    leadType: rawContactInput.leadType,
+    source: rawContactInput.source,
+    landingPage: rawContactInput.landingPage,
+    industry: rawContactInput.industry,
+    vertical: rawContactInput.industry,
+    consent: rawContactInput.consent,
+    createdAt: now,
+    notes: rawContactInput.notes,
+    industryData: rawContactInput.industryData,
+  });
+
+  try {
+    await setDoc(doc(db, 'leads', contactLeadId), contactPublicPayload);
+    recordResult('1G Real Form Payloads', 'Logged-out contact form payload writes successfully to /leads', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Logged-out contact form payload writes successfully to /leads', true, err);
+  }
+
+  // Contact form denial: invalid phone (< 10 digits)
+  try {
+    const invalidPhoneLeadId = `lead-invalid-phone-${Date.now()}`;
+    await setDoc(doc(db, 'leads', invalidPhoneLeadId), {
+      ...contactPublicPayload,
+      id: invalidPhoneLeadId,
+      phone: '98301',
+    });
+    recordResult('1G Real Form Payloads', 'Reject contact form write with phone < 10 digits', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject contact form write with phone < 10 digits', false, err);
+  }
+
+  // Contact form denial: client attempting to inject server-controlled status/score
+  try {
+    const injectedLeadId = `lead-injected-${Date.now()}`;
+    await setDoc(doc(db, 'leads', injectedLeadId), {
+      ...contactPublicPayload,
+      id: injectedLeadId,
+      status: 'converted',
+      score: 99,
+    });
+    recordResult('1G Real Form Payloads', 'Reject contact form with client-set status or score', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject contact form with client-set status or score', false, err);
+  }
+
+  // 1G.2 Form 2: Logged-out Buyer Requirement Form (/real-estate/buy)
+  await signOut(auth); // Unauthenticated buyer
+  const buyerReqDocId = `req-1g-${Date.now()}`;
+  const rawBuyerReqData = {
+    vertical: 'real-estate',
+    category: 'resale',
+    buyerName: 'Priyanka Ghosh',
+    phone: '+919830777888',
+    email: 'priyanka.ghosh@example.com',
+    preferredContactMethod: 'Phone',
+    preferredLocation: 'Salt Lake Sector 1',
+    targetCities: ['Kolkata'],
+    budgetMin: 8000000,
+    budgetMax: 12000000,
+    budgetRangeDisplay: '₹80,00,000 - ₹1,20,00,000',
+    bhkPreferences: ['3 BHK', '4 BHK'],
+    propertyTypes: ['Apartment / Flat'],
+    parkingRequired: true,
+    purchaseTimeline: '3-6 Months',
+    consent: true,
+    status: 'submitted',
+    createdAt: now,
+    updatedAt: now,
+  };
+  // Real payload built by DataService.createBuyerRequirement (strips score, intent, matchedCount, otpVerified):
+  const buyerReqCleanPayload = cleanPayload(rawBuyerReqData);
+  buyerReqCleanPayload.id = buyerReqDocId;
+
+  try {
+    await setDoc(doc(db, 'buyerRequirements', buyerReqDocId), buyerReqCleanPayload);
+    recordResult('1G Real Form Payloads', 'Logged-out buyer requirement payload writes successfully to /buyerRequirements', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Logged-out buyer requirement payload writes successfully to /buyerRequirements', true, err);
+  }
+
+  // Buyer requirement secondary lead payload
+  const buyerSecondaryLeadId = `lead-buyer-sec-${Date.now()}`;
+  const buyerSecondaryLeadPayload = cleanPayload({
+    id: buyerSecondaryLeadId,
+    name: rawBuyerReqData.buyerName,
+    phone: rawBuyerReqData.phone,
+    email: rawBuyerReqData.email,
+    leadType: 'general',
+    source: 'Buyer Requirement Portal',
+    landingPage: '/real-estate/buy',
+    industry: 'real-estate',
+    vertical: 'real-estate',
+    consent: true,
+    createdAt: now,
+    industryData: {
+      demandType: 'buyer-requirement',
+      buyerRequirementId: buyerReqDocId,
+      bhk: '3 BHK, 4 BHK',
+      propertyType: 'Apartment / Flat',
+      preferredLocation: rawBuyerReqData.preferredLocation,
+      timeline: rawBuyerReqData.purchaseTimeline,
+      qualificationScore: 75,
+    },
+    notes: 'Buyer Requirement: 3 BHK in Salt Lake Sector 1',
+  });
+
+  try {
+    await setDoc(doc(db, 'leads', buyerSecondaryLeadId), buyerSecondaryLeadPayload);
+    recordResult('1G Real Form Payloads', 'Buyer requirement secondary lead writes successfully to /leads', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Buyer requirement secondary lead writes successfully to /leads', true, err);
+  }
+
+  // Buyer requirement denial: client-set score or intent
+  try {
+    const maliciousBuyerReqId = `req-mal-${Date.now()}`;
+    await setDoc(doc(db, 'buyerRequirements', maliciousBuyerReqId), {
+      ...buyerReqCleanPayload,
+      id: maliciousBuyerReqId,
+      score: 95,
+      intent: 'high',
+    });
+    recordResult('1G Real Form Payloads', 'Reject buyer requirement with client-set score or intent', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject buyer requirement with client-set score or intent', false, err);
+  }
+
+  // 1G.3 Form 3: Logged-in Pending Broker Listing (/real-estate/sell, step 5)
+  const brokerUserEmail = `pending-broker-1g-${Date.now()}@test.com`;
+  const brokerUserCred = await createUserWithEmailAndPassword(auth, brokerUserEmail, 'BrokerPass123!');
+  const brokerUserUid = brokerUserCred.user.uid;
+
+  await seedDocViaAdminRest('users', brokerUserUid, {
+    uid: brokerUserUid,
+    email: brokerUserEmail,
+    role: 'broker',
+    status: 'pending',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, brokerUserEmail, 'BrokerPass123!');
+
+  // Step 1: createSeller with userId: brokerUserUid
+  const brokerSellerDocId = `seller-1g-${Date.now()}`;
+  const brokerPropDocId = `prop-broker-1g-${Date.now()}`;
+  const brokerSellerPayload = cleanPayload({
+    id: brokerSellerDocId,
+    name: 'Suman Roy (Broker Client)',
+    phone: '+919830888999',
+    email: 'suman.roy@example.com',
+    relationshipToProperty: 'Broker',
+    verificationStatus: 'unverified',
+    workingWithOtherBroker: false,
+    status: 'active',
+    propertyIds: [brokerPropDocId],
+    consent: true,
+    userId: brokerUserUid,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  try {
+    await setDoc(doc(db, 'sellers', brokerSellerDocId), brokerSellerPayload);
+    recordResult('1G Real Form Payloads', 'Pending broker creates /sellers record with userId linkage', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Pending broker creates /sellers record with userId linkage', true, err);
+  }
+
+  // Step 2: createProperty with sellerId (seller doc id), brokerId: brokerUserUid, userId: brokerUserUid
+  const brokerPropPayload = cleanPayload({
+    id: brokerPropDocId,
+    category: 'resale',
+    sellerId: brokerSellerDocId,
+    brokerId: brokerUserUid,
+    userId: brokerUserUid,
+    title: 'Modern 3 BHK in Mani Casadona Rajarhat',
+    propertyType: 'Apartment / Flat',
+    address: {
+      locality: 'Action Area II',
+      city: 'Kolkata',
+      state: 'West Bengal',
+      pincode: '700135',
+      fullAddress: 'Tower 4, Flat 8C, Mani Casadona, Newtown Rajarhat',
+    },
+    bhk: '3 BHK',
+    areaSqFt: 1550,
+    floor: '8',
+    totalFloors: '18',
+    propertyAgeYears: 2,
+    furnishing: 'Semi-Furnished',
+    parkingStatus: '1 Covered',
+    expectedPrice: 9200000,
+    pricePerSqFt: 5935,
+    expectedSellingTime: '3-6 Months',
+    possession: 'Ready to Move',
+    ownership: 'Freehold',
+    loanStatus: 'No Existing Loan (Clear)',
+    documents: [],
+    missingDocuments: [],
+    exclusivity: { isExclusive: false, agreementStatus: 'not_requested' },
+    photos: [],
+    consent: true,
+    requestFreeValuation: true,
+    verificationStatus: 'submitted',
+    legalReviewStatus: 'pending',
+    isPubliclyListed: false,
+    matchedBuyersCount: 0,
+    siteVisitsCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  try {
+    await setDoc(doc(db, 'properties', brokerPropDocId), brokerPropPayload);
+    recordResult('1G Real Form Payloads', 'Pending broker creates /properties record with seller doc id relation', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Pending broker creates /properties record with seller doc id relation', true, err);
+  }
+
+  // Step 3: secondary lead creation
+  const brokerLeadDocId = `lead-broker-sec-${Date.now()}`;
+  const brokerSecondaryLeadPayload = cleanPayload({
+    id: brokerLeadDocId,
+    name: 'Suman Roy (Broker Client)',
+    phone: '+919830888999',
+    email: 'suman.roy@example.com',
+    leadType: 'specific',
+    source: 'Sell My Property Intake Portal',
+    landingPage: '/real-estate/sell',
+    industry: 'real-estate',
+    vertical: 'real-estate',
+    consent: true,
+    userId: brokerUserUid,
+    createdAt: now,
+    industryData: {
+      demandType: 'property-seller',
+      propertyId: brokerPropDocId,
+      sellerId: brokerSellerDocId,
+      propertyTitle: brokerPropPayload.title,
+      expectedPrice: brokerPropPayload.expectedPrice,
+    },
+    notes: 'Resale Property Intake by broker',
+  });
+
+  try {
+    await setDoc(doc(db, 'leads', brokerLeadDocId), brokerSecondaryLeadPayload);
+    recordResult('1G Real Form Payloads', 'Pending broker intake creates secondary lead in /leads', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Pending broker intake creates secondary lead in /leads', true, err);
+  }
+
+  // Denial: Pending broker attempting to self-publish property
+  try {
+    const selfPublishPropId = `prop-self-pub-${Date.now()}`;
+    await setDoc(doc(db, 'properties', selfPublishPropId), {
+      ...brokerPropPayload,
+      id: selfPublishPropId,
+      isPubliclyListed: true,
+    });
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with isPubliclyListed=true', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with isPubliclyListed=true', false, err);
+  }
+
+  // Denial: Pending broker attempting to set verificationStatus='live'
+  try {
+    const livePropId = `prop-live-hack-${Date.now()}`;
+    await setDoc(doc(db, 'properties', livePropId), {
+      ...brokerPropPayload,
+      id: livePropId,
+      verificationStatus: 'live',
+    });
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with verificationStatus=live', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with verificationStatus=live', false, err);
+  }
+
+  // Denial: Pending broker attempting to set trust badge
+  try {
+    const badgePropId = `prop-badge-hack-${Date.now()}`;
+    await setDoc(doc(db, 'properties', badgePropId), {
+      ...brokerPropPayload,
+      id: badgePropId,
+      sellerConfirmed: true,
+    });
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with sellerConfirmed badge', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject broker creating property with sellerConfirmed badge', false, err);
+  }
+
+  // Denial: Broker attempting to link property to another user's seller document
+  const victimSellerId = `seller-victim-${Date.now()}`;
+  await seedDocViaAdminRest('sellers', victimSellerId, {
+    id: victimSellerId,
+    name: 'Victim Owner',
+    phone: '+919830001111',
+    userId: 'other-victim-user-uid',
+    status: 'active',
+  });
+  try {
+    const hijackPropId = `prop-hijack-${Date.now()}`;
+    await setDoc(doc(db, 'properties', hijackPropId), {
+      ...brokerPropPayload,
+      id: hijackPropId,
+      sellerId: victimSellerId,
+    });
+    recordResult('1G Real Form Payloads', 'Reject broker linking property to another user seller document', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject broker linking property to another user seller document', false, err);
+  }
+
+  // 1G.4 Form 4: Logged-in Seller / Owner Listing (/real-estate/sell, step 5)
+  const ownerUserEmail = `owner-seller-1g-${Date.now()}@test.com`;
+  const ownerUserCred = await createUserWithEmailAndPassword(auth, ownerUserEmail, 'OwnerPass123!');
+  const ownerUserUid = ownerUserCred.user.uid;
+
+  await seedDocViaAdminRest('users', ownerUserUid, {
+    uid: ownerUserUid,
+    email: ownerUserEmail,
+    role: 'seller',
+    status: 'active',
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, ownerUserEmail, 'OwnerPass123!');
+
+  // Owner creates seller doc
+  const ownerSellerDocId = `seller-owner-1g-${Date.now()}`;
+  const ownerPropDocId = `prop-owner-1g-${Date.now()}`;
+  const ownerSellerPayload = cleanPayload({
+    id: ownerSellerDocId,
+    name: 'Pranab Mukherjee',
+    phone: '+919830999000',
+    email: 'pranab.mukherjee@example.com',
+    relationshipToProperty: 'Owner',
+    verificationStatus: 'unverified',
+    workingWithOtherBroker: false,
+    status: 'active',
+    propertyIds: [ownerPropDocId],
+    consent: true,
+    userId: ownerUserUid,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  try {
+    await setDoc(doc(db, 'sellers', ownerSellerDocId), ownerSellerPayload);
+    recordResult('1G Real Form Payloads', 'Logged-in seller creates /sellers record with userId linkage', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Logged-in seller creates /sellers record with userId linkage', true, err);
+  }
+
+  // Owner creates property doc (no brokerId, userId: ownerUserUid, sellerId: ownerSellerDocId)
+  const ownerPropPayload = cleanPayload({
+    id: ownerPropDocId,
+    category: 'resale',
+    sellerId: ownerSellerDocId,
+    userId: ownerUserUid,
+    title: 'Spacious 2 BHK in Hiland Park EM Bypass',
+    propertyType: 'Apartment / Flat',
+    address: {
+      locality: 'Santoshpur / EM Bypass',
+      city: 'Kolkata',
+      state: 'West Bengal',
+      pincode: '700075',
+      fullAddress: 'Tower 2, Flat 11A, Hiland Park, 1925 Chak Garia',
+    },
+    bhk: '2 BHK',
+    areaSqFt: 1100,
+    floor: '11',
+    totalFloors: '28',
+    propertyAgeYears: 8,
+    furnishing: 'Unfurnished',
+    parkingStatus: '1 Open',
+    expectedPrice: 6500000,
+    pricePerSqFt: 5909,
+    expectedSellingTime: '1-3 Months',
+    possession: 'Ready to Move',
+    ownership: 'Freehold',
+    loanStatus: 'No Existing Loan (Clear)',
+    documents: [],
+    missingDocuments: [],
+    exclusivity: { isExclusive: false, agreementStatus: 'not_requested' },
+    photos: [],
+    consent: true,
+    requestFreeValuation: true,
+    verificationStatus: 'submitted',
+    legalReviewStatus: 'pending',
+    isPubliclyListed: false,
+    matchedBuyersCount: 0,
+    siteVisitsCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  try {
+    await setDoc(doc(db, 'properties', ownerPropDocId), ownerPropPayload);
+    recordResult('1G Real Form Payloads', 'Logged-in seller creates /properties record with seller doc id relation', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Logged-in seller creates /properties record with seller doc id relation', true, err);
+  }
+
+  // Owner creates secondary lead
+  const ownerLeadDocId = `lead-owner-sec-${Date.now()}`;
+  const ownerSecondaryLeadPayload = cleanPayload({
+    id: ownerLeadDocId,
+    name: 'Pranab Mukherjee',
+    phone: '+919830999000',
+    email: 'pranab.mukherjee@example.com',
+    leadType: 'specific',
+    source: 'Sell My Property Intake Portal',
+    landingPage: '/real-estate/sell',
+    industry: 'real-estate',
+    vertical: 'real-estate',
+    consent: true,
+    userId: ownerUserUid,
+    createdAt: now,
+    industryData: {
+      demandType: 'property-seller',
+      propertyId: ownerPropDocId,
+      sellerId: ownerSellerDocId,
+      propertyTitle: ownerPropPayload.title,
+      expectedPrice: ownerPropPayload.expectedPrice,
+    },
+    notes: 'Resale Property Intake by owner',
+  });
+
+  try {
+    await setDoc(doc(db, 'leads', ownerLeadDocId), ownerSecondaryLeadPayload);
+    recordResult('1G Real Form Payloads', 'Logged-in seller intake creates secondary lead in /leads', true, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Logged-in seller intake creates secondary lead in /leads', true, err);
+  }
+
+  // Denial: Logged-out visitor cannot create property
+  await signOut(auth);
+  try {
+    const anonPropId = `prop-anon-${Date.now()}`;
+    await setDoc(doc(db, 'properties', anonPropId), {
+      ...ownerPropPayload,
+      id: anonPropId,
+    });
+    recordResult('1G Real Form Payloads', 'Reject unauthenticated visitor creating property', false, null);
+  } catch (err) {
+    recordResult('1G Real Form Payloads', 'Reject unauthenticated visitor creating property', false, err);
+  }
+
+  // =========================================================================
   // SUMMARY
   // =========================================================================
   console.log('\n================================================================');

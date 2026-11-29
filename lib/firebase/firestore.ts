@@ -108,6 +108,7 @@ const STORAGE_KEYS = {
   SLA_POLICIES: 'leadosia_sla_policies_v2',
   LEAD_DISPUTES: 'leadosia_lead_disputes_v2',
   AUDIT_LOGS: 'leadosia_audit_logs_v2',
+  AUTH_PROFILE: 'leadosia_auth_profile',
 };
 
 const inMemoryFallbackStore: Record<string, string> = {};
@@ -478,7 +479,40 @@ export const DataService = {
     if (isRealFirebaseConfigured && db) {
       logDiagnosticOp('createLead (setDoc)', 'leads', `leads/${newLeadId}`, 'ATTEMPT');
       try {
-        await setDoc(doc(db, 'leads', newLeadId), safeLead);
+        // Build public-safe lead payload strictly matching the public firestore rules whitelist:
+        // ['id', 'name', 'phone', 'email', 'leadType', 'source', 'landingPage', 'notes', 'industry', 'vertical', 'company', 'industryData', 'consent', 'createdAt', 'botField', 'userId']
+        const publicFirestoreLead: Record<string, any> = {
+          id: newLeadId,
+          name: safeLead.name,
+          phone: safeLead.phone,
+          email: safeLead.email,
+          leadType: safeLead.leadType,
+          source: safeLead.source,
+          landingPage: safeLead.landingPage,
+          industry: safeLead.industry,
+          vertical: safeLead.vertical || safeLead.industry,
+          consent: safeLead.consent !== undefined ? safeLead.consent : true,
+          createdAt: safeLead.createdAt || now,
+          industryData: {
+            ...(safeLead.industryData || {}),
+            ...(rawInput.budget ? { budget: rawInput.budget } : {}),
+            ...(rawInput.timeline ? { timeline: rawInput.timeline } : {}),
+            ...(rawInput.location ? { location: rawInput.location } : {}),
+            ...(rawInput.propertyId ? { propertyId: rawInput.propertyId } : {}),
+            ...(attribution ? { attribution } : {}),
+          },
+        };
+        if (safeLead.notes) publicFirestoreLead.notes = safeLead.notes;
+        if (safeLead.company) publicFirestoreLead.company = safeLead.company;
+        if ((rawInput as any).botField !== undefined) publicFirestoreLead.botField = (rawInput as any).botField;
+        if (auth?.currentUser?.uid) publicFirestoreLead.userId = auth.currentUser.uid;
+
+        // Internal staff may persist complete operational fields (score, intent, status, assignments)
+        const currentUserProfile = auth?.currentUser?.uid ? getLocalItem<any>(STORAGE_KEYS.AUTH_PROFILE, null) : null;
+        const isStaffUser = currentUserProfile?.role && ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst'].includes(currentUserProfile.role);
+        const payloadToWrite = isStaffUser ? safeLead : cleanFirestoreData(publicFirestoreLead);
+
+        await setDoc(doc(db, 'leads', newLeadId), payloadToWrite);
         logDiagnosticOp('createLead (setDoc)', 'leads', `leads/${newLeadId}`, 'SUCCESS');
       } catch (err: any) {
         logDiagnosticOp('createLead (setDoc)', 'leads', `leads/${newLeadId}`, 'ERROR', err);
@@ -1478,7 +1512,9 @@ export const DataService = {
     setLocalItem(STORAGE_KEYS.PROPERTIES, [safeProperty, ...current]);
 
     // If sellerId provided and user is authenticated staff, register property in seller record
-    if (rawInput.sellerId && auth?.currentUser) {
+    const currentUserProfile = auth?.currentUser?.uid ? getLocalItem<any>(STORAGE_KEYS.AUTH_PROFILE, null) : null;
+    const isStaffUser = currentUserProfile?.role && ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst'].includes(currentUserProfile.role);
+    if (rawInput.sellerId && isStaffUser) {
       try {
         await this.addPropertyToSeller(rawInput.sellerId, propertyId);
       } catch (sellerErr) {
@@ -1688,6 +1724,8 @@ export const DataService = {
         ? `Min ₹${data.budgetMin.toLocaleString('en-IN')}`
         : undefined;
 
+    const currentUid = auth?.currentUser?.uid || (data as any).userId || undefined;
+
     // 1. Create BuyerRequirement record (strictly private)
     const requirement = await this.createBuyerRequirement({
       vertical: data.vertical || 'real-estate',
@@ -1721,6 +1759,7 @@ export const DataService = {
       preferredLocalities: data.preferredLocalities || undefined,
       consent: data.consent !== undefined ? data.consent : true,
       botField: data.botField || undefined,
+      userId: currentUid,
       status: 'submitted',
     });
 
@@ -1732,6 +1771,7 @@ export const DataService = {
         email: requirement.email,
         phone: requirement.phone,
         industry: 'real-estate',
+        vertical: 'real-estate',
         industryData: {
           demandType: 'buyer-requirement',
           buyerRequirementId: requirement.id,
@@ -1753,18 +1793,6 @@ export const DataService = {
         landingPage: requirement.propertyId ? `/real-estate/properties/${requirement.propertyId}` : '/real-estate/buy',
         leadType: requirement.propertyId ? 'specific' : 'general',
       });
-
-      // Update lead document with direct marketplace linkage
-      if (lead && isRealFirebaseConfigured && db) {
-        await updateDoc(doc(db, 'leads', lead.id), {
-          vertical: 'real-estate',
-          demandType: 'buyer-requirement',
-          buyerRequirementId: requirement.id,
-          propertyId: requirement.propertyId || undefined,
-        }).catch((err) => {
-          console.warn('Non-fatal: could not update lead with marketplace linkage:', err);
-        });
-      }
     } catch (leadErr) {
       console.warn('Non-fatal: could not auto-create CRM lead for buyer requirement:', leadErr);
     }
@@ -2049,6 +2077,7 @@ export const DataService = {
   }> {
     // Pre-generate property ID so seller and lead records can link cleanly upon creation
     const propertyId = `prop-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const currentUid = auth?.currentUser?.uid || (data as any).userId || undefined;
 
     // 1. Create Seller record in /sellers/{sellerId} with pre-linked property ID
     const seller = await this.createSeller({
@@ -2063,6 +2092,7 @@ export const DataService = {
       otpVerified: false, // Strict: Genuine phone verification pending gateway
       consent: data.consent !== undefined ? data.consent : true,
       botField: data.botField || undefined,
+      userId: currentUid,
       notes: data.workingWithOtherBroker
         ? `Seller currently working with another broker. Reason: ${data.otherBrokerReason}`
         : undefined,
@@ -2081,6 +2111,8 @@ export const DataService = {
       id: propertyId,
       category: 'resale',
       sellerId: seller.id,
+      brokerId: (data as any).brokerId || undefined,
+      userId: currentUid,
       title: data.propertyTitle.trim(),
       propertyType: data.propertyType,
       address: {
