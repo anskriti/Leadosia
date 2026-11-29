@@ -20,8 +20,9 @@ export default function ClientLoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, isLoading } = useClientAuth();
 
-  const [email, setEmail] = useState('client@heritage.com');
-  const [password, setPassword] = useState('Client2026!');
+  const isDev = process.env.NODE_ENV === 'development';
+  const [email, setEmail] = useState(isDev ? 'client@heritage.com' : '');
+  const [password, setPassword] = useState(isDev ? 'Client2026!' : '');
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -165,39 +166,41 @@ export default function ClientLoginPage() {
               </button>
             </form>
 
-            {/* Quick Demo Selector */}
-            <div className="mt-6 pt-6 border-t border-slate-100">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
-                Select Client Account (Demo)
+            {/* Quick Demo Selector (Development Only) */}
+            {isDev && (
+              <div className="mt-6 pt-6 border-t border-slate-100">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
+                  Select Client Account (Dev Only)
+                </div>
+                <div className="space-y-1.5">
+                  {Object.values(PRECONFIGURED_CLIENTS).map((client) => {
+                    const isSelected = email === client.representativeEmail;
+                    return (
+                      <button
+                        key={client.id}
+                        type="button"
+                        onClick={() => handleQuickClientSelect(client.id)}
+                        className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                          isSelected
+                            ? 'border-blue-500 bg-blue-50/60'
+                            : 'border-slate-100 hover:border-slate-200 bg-slate-50/60 hover:bg-slate-50'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-800">{client.companyName}</div>
+                          <div className="text-[10px] text-slate-500 truncate">{client.representativeEmail}</div>
+                        </div>
+                        {isSelected ? (
+                          <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                        ) : (
+                          <span className="text-[10px] text-slate-400 font-semibold">{client.industry.split(' ')[0]}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="space-y-1.5">
-                {Object.values(PRECONFIGURED_CLIENTS).map((client) => {
-                  const isSelected = email === client.representativeEmail;
-                  return (
-                    <button
-                      key={client.id}
-                      type="button"
-                      onClick={() => handleQuickClientSelect(client.id)}
-                      className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                        isSelected
-                          ? 'border-blue-500 bg-blue-50/60'
-                          : 'border-slate-100 hover:border-slate-200 bg-slate-50/60 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-800">{client.companyName}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{client.representativeEmail}</div>
-                      </div>
-                      {isSelected ? (
-                        <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                      ) : (
-                        <span className="text-[10px] text-slate-400 font-semibold">{client.industry.split(' ')[0]}</span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </div>
 
           <div className="mt-6 text-center text-slate-400 text-xs">

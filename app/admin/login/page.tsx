@@ -23,8 +23,9 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const { login, isAuthenticated, isLoading } = useAdminAuth();
 
-  const [email, setEmail] = useState('admin@leadosia.com');
-  const [password, setPassword] = useState('Leadosia2026!');
+  const isDev = process.env.NODE_ENV === 'development';
+  const [email, setEmail] = useState(isDev ? 'admin@leadosia.com' : '');
+  const [password, setPassword] = useState(isDev ? 'Leadosia2026!' : '');
   const [role, setRole] = useState<AdminRole>('superAdmin');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -191,28 +192,30 @@ export default function AdminLoginPage() {
               </button>
             </form>
 
-            {/* Quick Demo Fill Buttons */}
-            <div className="mt-6 pt-6 border-t border-white/10">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
-                Quick Fill Demo Credentials
+            {/* Quick Demo Fill Buttons (Development Only) */}
+            {isDev && (
+              <div className="mt-6 pt-6 border-t border-white/10">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
+                  Quick Fill Demo Credentials (Dev Only)
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fillDemo('superAdmin')}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors text-left"
+                  >
+                    ⚡ Super Admin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fillDemo('marketing')}
+                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors text-left"
+                  >
+                    📈 Marketing Dir
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemo('superAdmin')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors text-left"
-                >
-                  ⚡ Super Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemo('marketing')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-colors text-left"
-                >
-                  📈 Marketing Dir
-                </button>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Security Notice */}
