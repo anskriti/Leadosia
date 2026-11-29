@@ -738,9 +738,9 @@ export default function AdminPropertiesPage() {
                         )}
                       </div>
                       <div>
-                        <span className="text-slate-500 block">Phone Verified:</span>
+                        <span className="text-slate-500 block">Phone Verification:</span>
                         <span className="text-slate-700">
-                          {seller.otpVerified ? 'Verified via OTP' : 'Pending Verification Call'}
+                          {seller.verificationStatus === 'phone_verified' ? 'Verified by Staff Call' : 'Pending Verification Call'}
                         </span>
                       </div>
                     </div>

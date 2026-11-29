@@ -192,13 +192,16 @@ async function runTests() {
     recordResult('1A Real Forms', 'Seller intake real payload', true, err);
   }
 
-  // 1A.4 Property Creation
+  // 1A.4 Property Creation (Authenticated Owner with consent)
+  const sellerAuthEmail = `seller-prop-1a-${Date.now()}@test.com`;
+  const sellerAuthCred = await createUserWithEmailAndPassword(auth, sellerAuthEmail, 'Password123!');
+  const sellerAuthUid = sellerAuthCred.user.uid;
   const propertyId = `prop-real-${Date.now()}`;
   try {
     await setDoc(doc(db, 'properties', propertyId), {
       id: propertyId,
       category: 'resale',
-      sellerId: sellerId,
+      sellerId: sellerAuthUid,
       title: 'Spacious 3 BHK in South City Residency',
       propertyType: 'Apartment / Flat',
       address: {
@@ -318,6 +321,7 @@ async function runTests() {
     bhk: '2 BHK',
     isPubliclyListed: false,
     verificationStatus: 'pending-review',
+    consent: true,
     createdAt: now,
   });
 
@@ -458,12 +462,12 @@ async function runTests() {
     title: "Broker A Resale Apartment",
     brokerId: brokerAUid,
     userId: brokerAUid,
-    sellerId: `seller-linked-${Date.now()}`,
     expectedPrice: 9000000,
     areaSqFt: 1400,
     bhk: '3 BHK',
     isPubliclyListed: false,
     verificationStatus: 'pending-review',
+    consent: true,
     createdAt: now,
     updatedAt: now,
   });
@@ -803,6 +807,632 @@ async function runTests() {
     recordResult('1D Admin Broker Mgmt', 'Admin can update broker status to active and set signed copy url', true, null);
   } catch (err) {
     recordResult('1D Admin Broker Mgmt', 'Admin can update broker status to active and set signed copy url', true, err);
+  }
+
+  // =========================================================================
+  // --- 1E. Testing New Security Review Gaps (Items 1 - 8) ---
+  // =========================================================================
+  console.log('\n--- 1E. Testing New Security Review Gaps (Items 1 - 8) ---');
+
+  // 1E.1 User creates a profile with role 'client' -> MUST BE DENIED
+  const clientEscEmail = `client-esc-${Date.now()}@test.com`;
+  const clientEscCred = await createUserWithEmailAndPassword(auth, clientEscEmail, 'Password123!');
+  const clientEscUid = clientEscCred.user.uid;
+  try {
+    await setDoc(doc(db, 'users', clientEscUid), {
+      uid: clientEscUid,
+      email: clientEscEmail,
+      role: 'client',
+      status: 'active',
+      createdAt: now,
+    });
+    recordResult('1E User Role Hardening', "User cannot create profile with role 'client'", false, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', "User cannot create profile with role 'client'", false, err);
+  }
+
+  // 1E.2 User creates a profile with client-set partnerId -> MUST BE DENIED
+  const partnerEscEmail = `partner-esc-${Date.now()}@test.com`;
+  const partnerEscCred = await createUserWithEmailAndPassword(auth, partnerEscEmail, 'Password123!');
+  const partnerEscUid = partnerEscCred.user.uid;
+  try {
+    await setDoc(doc(db, 'users', partnerEscUid), {
+      uid: partnerEscUid,
+      email: partnerEscEmail,
+      role: 'user',
+      partnerId: 'partner-unauthorized-123',
+      status: 'active',
+      createdAt: now,
+    });
+    recordResult('1E User Role Hardening', 'User cannot create profile with client-set partnerId', false, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', 'User cannot create profile with client-set partnerId', false, err);
+  }
+
+  // 1E.3 User creates a valid buyer profile -> MUST BE ALLOWED
+  const validBuyerEmail = `buyer-valid-${Date.now()}@test.com`;
+  const validBuyerCred = await createUserWithEmailAndPassword(auth, validBuyerEmail, 'Password123!');
+  const validBuyerUid = validBuyerCred.user.uid;
+  try {
+    await setDoc(doc(db, 'users', validBuyerUid), {
+      uid: validBuyerUid,
+      email: validBuyerEmail,
+      displayName: 'Legitimate Buyer',
+      role: 'user',
+      primaryAccountType: 'buyer',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    });
+    recordResult('1E User Role Hardening', 'Buyer signup profile creation succeeds', true, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', 'Buyer signup profile creation succeeds', true, err);
+  }
+
+  // 1E.4 User adds partnerId/clientId to own profile on update -> MUST BE DENIED
+  try {
+    await updateDoc(doc(db, 'users', validBuyerUid), {
+      partnerId: 'partner-tampered',
+    });
+    recordResult('1E User Role Hardening', 'User cannot add partnerId to own profile on update', false, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', 'User cannot add partnerId to own profile on update', false, err);
+  }
+
+  try {
+    await updateDoc(doc(db, 'users', validBuyerUid), {
+      clientId: 'client-tampered',
+    });
+    recordResult('1E User Role Hardening', 'User cannot add clientId to own profile on update', false, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', 'User cannot add clientId to own profile on update', false, err);
+  }
+
+  // 1E.5 Broker onboarding: buyer updates role to broker with status 'pending' -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'users', validBuyerUid), {
+      role: 'broker',
+      primaryAccountType: 'broker',
+      status: 'pending',
+      brokerPreferences: {
+        brokerType: 'independent',
+        localities: ['Ballygunge'],
+        agreementAccepted: true,
+        agreementAcceptedAt: now,
+        updatedAt: now,
+      },
+      updatedAt: now,
+    });
+    recordResult('1E User Role Hardening', "Broker onboarding transition (buyer -> broker pending) succeeds", true, null);
+  } catch (err) {
+    recordResult('1E User Role Hardening', "Broker onboarding transition (buyer -> broker pending) succeeds", true, err);
+  }
+
+  // 1E.6 Analyst-role staff user creates legalDocuments -> MUST BE DENIED (isAdmin only)
+  const analystEmail = `analyst-${Date.now()}@test.com`;
+  const analystCred = await createUserWithEmailAndPassword(auth, analystEmail, 'Password123!');
+  const analystUid = analystCred.user.uid;
+  await seedDocViaAdminRest('users', analystUid, {
+    uid: analystUid,
+    email: analystEmail,
+    role: 'analyst',
+    status: 'active',
+    createdAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, analystEmail, 'Password123!');
+  try {
+    await setDoc(doc(db, 'legalDocuments', `doc-analyst-${Date.now()}`), {
+      id: `doc-analyst-${Date.now()}`,
+      documentType: 'terms-of-service',
+      version: '3.0',
+      content: '# Analyst Terms',
+      status: 'draft',
+      createdAt: now,
+    });
+    recordResult('1E Legal Documents Hardening', 'Analyst staff role cannot create legalDocuments (isAdmin only)', false, null);
+  } catch (err) {
+    recordResult('1E Legal Documents Hardening', 'Analyst staff role cannot create legalDocuments (isAdmin only)', false, err);
+  }
+
+  // 1E.7 Admin edits content of an approved legal document -> MUST BE DENIED
+  await signInWithEmailAndPassword(auth, adminEmail, 'Password123!');
+  const approvedDocId = 'broker-agreement-v1.0';
+  try {
+    await updateDoc(doc(db, 'legalDocuments', approvedDocId), {
+      content: '# Tampered Content That Bypasses Lawyer Review',
+    });
+    recordResult('1E Legal Documents Hardening', 'Admin cannot modify content of approved legal document', false, null);
+  } catch (err) {
+    recordResult('1E Legal Documents Hardening', 'Admin cannot modify content of approved legal document', false, err);
+  }
+
+  // 1E.8 Admin archives approved document without changing content -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'legalDocuments', approvedDocId), {
+      status: 'archived',
+    });
+    recordResult('1E Legal Documents Hardening', 'Admin can archive approved legal document', true, null);
+    // Restore back to approved for subsequent tests
+    await seedDocViaAdminRest('legalDocuments', approvedDocId, {
+      id: approvedDocId,
+      documentType: 'broker-agreement',
+      version: '1.0',
+      title: 'Co-Broking Partnership Agreement',
+      content: '# Standard Co-Broking Agreement v1.0',
+      status: 'approved',
+      createdAt: now,
+    });
+  } catch (err) {
+    recordResult('1E Legal Documents Hardening', 'Admin can archive approved legal document', true, err);
+  }
+
+  // 1E.9 Public creates feedback with isApproved: true -> MUST BE DENIED
+  await signOut(auth);
+  try {
+    await setDoc(doc(db, 'feedback', `fb-${Date.now()}`), {
+      id: `fb-${Date.now()}`,
+      name: 'Sneaky User',
+      comment: 'Five stars!',
+      isApproved: true,
+      status: 'approved',
+      consent: true,
+      createdAt: now,
+    });
+    recordResult('1E Feedback Hardening', 'Public cannot create feedback with isApproved: true', false, null);
+  } catch (err) {
+    recordResult('1E Feedback Hardening', 'Public cannot create feedback with isApproved: true', false, err);
+  }
+
+  // 1E.10 Public creates valid feedback without isApproved -> MUST BE ALLOWED
+  try {
+    await setDoc(doc(db, 'feedback', `fb-valid-${Date.now()}`), {
+      id: `fb-valid-${Date.now()}`,
+      name: 'Honest User',
+      comment: 'Great property browsing experience in Kolkata.',
+      consent: true,
+      createdAt: now,
+    });
+    recordResult('1E Feedback Hardening', 'Public can create valid feedback pending moderation', true, null);
+  } catch (err) {
+    recordResult('1E Feedback Hardening', 'Public can create valid feedback pending moderation', true, err);
+  }
+
+  // 1E.11 Anonymous creates in hidden/locked collections -> MUST BE DENIED
+  try {
+    await setDoc(doc(db, 'ivfRequirements', `ivf-${Date.now()}`), {
+      patientName: 'Test Patient',
+      createdAt: now,
+    });
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in ivfRequirements (locked)', false, null);
+  } catch (err) {
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in ivfRequirements (locked)', false, err);
+  }
+
+  try {
+    await setDoc(doc(db, 'appointments', `appt-${Date.now()}`), {
+      name: 'Test Appointment',
+      createdAt: now,
+    });
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in appointments (locked)', false, null);
+  } catch (err) {
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in appointments (locked)', false, err);
+  }
+
+  try {
+    await setDoc(doc(db, 'growthAudits', `audit-${Date.now()}`), {
+      businessName: 'Test Audit',
+      createdAt: now,
+    });
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in growthAudits (locked)', false, null);
+  } catch (err) {
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in growthAudits (locked)', false, err);
+  }
+
+  try {
+    await setDoc(doc(db, 'subscribers', `sub-${Date.now()}`), {
+      email: 'sub@example.com',
+      createdAt: now,
+    });
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in subscribers (locked)', false, null);
+  } catch (err) {
+    recordResult('1E Hidden Features Lock', 'Anonymous cannot create in subscribers (locked)', false, err);
+  }
+
+  // 1E.12 Seller owner updates own verificationStatus -> MUST BE DENIED
+  const sellerUserEmail = `seller-usr-${Date.now()}@test.com`;
+  const sellerUserCred = await createUserWithEmailAndPassword(auth, sellerUserEmail, 'Password123!');
+  const sellerUserUid = sellerUserCred.user.uid;
+  const sellerDocId = `seller-${Date.now()}`;
+  await seedDocViaAdminRest('sellers', sellerDocId, {
+    id: sellerDocId,
+    userId: sellerUserUid,
+    name: 'Seller Owner',
+    phone: '+919830099999',
+    email: sellerUserEmail,
+    relationshipToProperty: 'Owner',
+    verificationStatus: 'unverified',
+    status: 'active',
+    consent: true,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, sellerUserEmail, 'Password123!');
+  try {
+    await updateDoc(doc(db, 'sellers', sellerDocId), {
+      verificationStatus: 'verified',
+    });
+    recordResult('1E Seller Update Hardening', 'Seller owner cannot update own verificationStatus', false, null);
+  } catch (err) {
+    recordResult('1E Seller Update Hardening', 'Seller owner cannot update own verificationStatus', false, err);
+  }
+
+  // 1E.13 Seller owner updates contact/notes -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'sellers', sellerDocId), {
+      notes: 'Available for calls after 6 PM',
+      updatedAt: now,
+    });
+    recordResult('1E Seller Update Hardening', 'Seller owner can update own contact notes', true, null);
+  } catch (err) {
+    recordResult('1E Seller Update Hardening', 'Seller owner can update own contact notes', true, err);
+  }
+
+  // 1E.14 Partner changes a lead's assignedTo -> MUST BE DENIED
+  const assignedLeadId = `lead-assigned-${Date.now()}`;
+  await seedDocViaAdminRest('leads', assignedLeadId, {
+    id: assignedLeadId,
+    name: 'Target Buyer',
+    phone: '+919830011111',
+    leadType: 'buyer',
+    vertical: 'real-estate',
+    assignedTo: brokerAUid,
+    status: 'new',
+    consent: true,
+    createdAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+  try {
+    await updateDoc(doc(db, 'leads', assignedLeadId), {
+      assignedTo: brokerBUid,
+    });
+    recordResult('1E Lead Update Hardening', "Partner cannot reassign lead's assignedTo field", false, null);
+  } catch (err) {
+    recordResult('1E Lead Update Hardening', "Partner cannot reassign lead's assignedTo field", false, err);
+  }
+
+  // 1E.15 Partner updates lead status and notes -> MUST BE ALLOWED
+  try {
+    await updateDoc(doc(db, 'leads', assignedLeadId), {
+      status: 'contacted',
+      notes: 'Spoke with buyer; scheduled call for tomorrow.',
+      updatedAt: now,
+    });
+    recordResult('1E Lead Update Hardening', 'Partner can update lead status and notes', true, null);
+  } catch (err) {
+    recordResult('1E Lead Update Hardening', 'Partner can update lead status and notes', true, err);
+  }
+
+  // 1E.16 Client A reads Client B's campaign -> MUST BE DENIED
+  const clientAEmail = `clientA-${Date.now()}@test.com`;
+  const clientACred = await createUserWithEmailAndPassword(auth, clientAEmail, 'Password123!');
+  const clientAUid = clientACred.user.uid;
+  await seedDocViaAdminRest('users', clientAUid, {
+    uid: clientAUid,
+    email: clientAEmail,
+    role: 'client',
+    clientId: 'client-A',
+    status: 'active',
+    createdAt: now,
+  });
+
+  const clientBEmail = `clientB-${Date.now()}@test.com`;
+  const clientBCred = await createUserWithEmailAndPassword(auth, clientBEmail, 'Password123!');
+  const clientBUid = clientBCred.user.uid;
+  await seedDocViaAdminRest('users', clientBUid, {
+    uid: clientBUid,
+    email: clientBEmail,
+    role: 'client',
+    clientId: 'client-B',
+    status: 'active',
+    createdAt: now,
+  });
+
+  const campBId = `camp-B-${Date.now()}`;
+  await seedDocViaAdminRest('campaigns', campBId, {
+    id: campBId,
+    clientId: 'client-B',
+    campaignName: 'South Kolkata Q4 Real Estate Campaign',
+    status: 'active',
+    createdAt: now,
+  });
+
+  await signInWithEmailAndPassword(auth, clientAEmail, 'Password123!');
+  try {
+    await getDoc(doc(db, 'campaigns', campBId));
+    recordResult('1E Campaigns Isolation', "Client A cannot read Client B's campaign", false, null);
+  } catch (err) {
+    recordResult('1E Campaigns Isolation', "Client A cannot read Client B's campaign", false, err);
+  }
+
+  // 1E.17 Client B reads own campaign -> MUST BE ALLOWED
+  await signInWithEmailAndPassword(auth, clientBEmail, 'Password123!');
+  try {
+    const snap = await getDoc(doc(db, 'campaigns', campBId));
+    if (snap.exists()) {
+      recordResult('1E Campaigns Isolation', "Client B can read own campaign", true, null);
+    } else {
+      recordResult('1E Campaigns Isolation', "Client B can read own campaign", true, new Error('Document not found'));
+    }
+  } catch (err) {
+    recordResult('1E Campaigns Isolation', "Client B can read own campaign", true, err);
+  }
+
+  // 1E.18 Project Inventory public read only when parent project is live
+  const liveProjId = `proj-live-${Date.now()}`;
+  await seedDocViaAdminRest('projects', liveProjId, {
+    id: liveProjId,
+    title: 'Heritage Enclave',
+    verificationStatus: 'verified',
+    marketingStatus: 'live',
+  });
+
+  const draftProjId = `proj-draft-${Date.now()}`;
+  await seedDocViaAdminRest('projects', draftProjId, {
+    id: draftProjId,
+    title: 'Secret Upcoming Tower',
+    verificationStatus: 'unverified',
+    marketingStatus: 'draft',
+  });
+
+  const liveInvId = `inv-live-${Date.now()}`;
+  await seedDocViaAdminRest('projectInventory', liveInvId, {
+    id: liveInvId,
+    projectId: liveProjId,
+    unitNumber: 'Tower 1 - 402',
+    availabilityStatus: 'available',
+  });
+
+  const draftInvId = `inv-draft-${Date.now()}`;
+  await seedDocViaAdminRest('projectInventory', draftInvId, {
+    id: draftInvId,
+    projectId: draftProjId,
+    unitNumber: 'Tower 2 - 1001',
+    availabilityStatus: 'available',
+  });
+
+  await signOut(auth); // Public unauthenticated
+  try {
+    const snap = await getDoc(doc(db, 'projectInventory', liveInvId));
+    if (snap.exists()) {
+      recordResult('1E Project Inventory Live Gate', 'Public can read unit of live verified project', true, null);
+    } else {
+      recordResult('1E Project Inventory Live Gate', 'Public can read unit of live verified project', true, new Error('Not found'));
+    }
+  } catch (err) {
+    recordResult('1E Project Inventory Live Gate', 'Public can read unit of live verified project', true, err);
+  }
+
+  try {
+    await getDoc(doc(db, 'projectInventory', draftInvId));
+    recordResult('1E Project Inventory Live Gate', 'Public cannot read unit of unverified/draft project', false, null);
+  } catch (err) {
+    recordResult('1E Project Inventory Live Gate', 'Public cannot read unit of unverified/draft project', false, err);
+  }
+
+  // 1E.19 Property create requires consent == true
+  await signInWithEmailAndPassword(auth, brokerAEmail, 'Password123!');
+  try {
+    await setDoc(doc(db, 'properties', `prop-no-consent-${Date.now()}`), {
+      id: `prop-no-consent-${Date.now()}`,
+      title: 'Flat without Consent',
+      category: 'resale',
+      propertyType: 'Apartment',
+      expectedPrice: 5000000,
+      areaSqFt: 1100,
+      brokerId: brokerAUid,
+      consent: false, // NO CONSENT
+      createdAt: now,
+    });
+    recordResult('1E Property Validation', 'Property create without consent=true must be rejected', false, null);
+  } catch (err) {
+    recordResult('1E Property Validation', 'Property create without consent=true must be rejected', false, err);
+  }
+
+  // 1E.20 Property create photos capped at 20
+  const excessPhotos = Array(25).fill('https://example.com/photo.jpg');
+  try {
+    await setDoc(doc(db, 'properties', `prop-too-many-photos-${Date.now()}`), {
+      id: `prop-too-many-photos-${Date.now()}`,
+      title: 'Flat with 25 Photos',
+      category: 'resale',
+      propertyType: 'Apartment',
+      expectedPrice: 5000000,
+      areaSqFt: 1100,
+      brokerId: brokerAUid,
+      photos: excessPhotos,
+      consent: true,
+      createdAt: now,
+    });
+    recordResult('1E Property Validation', 'Property create with > 20 photos must be rejected', false, null);
+  } catch (err) {
+    recordResult('1E Property Validation', 'Property create with > 20 photos must be rejected', false, err);
+  }
+
+  // 1E.21 BuyerRequirement create rejecting client-set score/otpVerified
+  try {
+    await setDoc(doc(db, 'buyerRequirements', `req-score-tamper-${Date.now()}`), {
+      id: `req-score-tamper-${Date.now()}`,
+      buyerName: 'Score Tamperer',
+      phone: '+919830022222',
+      score: 99, // FORBIDDEN
+      intent: 'high', // FORBIDDEN
+      consent: true,
+      createdAt: now,
+    });
+    recordResult('1E Buyer Requirement Safeguards', 'BuyerRequirement with client-set score/intent must be rejected', false, null);
+  } catch (err) {
+    recordResult('1E Buyer Requirement Safeguards', 'BuyerRequirement with client-set score/intent must be rejected', false, err);
+  }
+
+  // --- 1F. Specific Post-Security Review Edge-Case Verifications ---
+  // 1F.1 Pending broker cannot set own status to active
+  const pendingBrokerEmail = `pending-broker-${Date.now()}@test.com`;
+  const pendingBrokerCred = await createUserWithEmailAndPassword(auth, pendingBrokerEmail, 'Password123!');
+  const pendingBrokerUid = pendingBrokerCred.user.uid;
+  await setDoc(doc(db, 'users', pendingBrokerUid), {
+    uid: pendingBrokerUid,
+    email: pendingBrokerEmail,
+    role: 'broker',
+    status: 'pending',
+    createdAt: now,
+  });
+
+  try {
+    await updateDoc(doc(db, 'users', pendingBrokerUid), {
+      status: 'active',
+      updatedAt: new Date().toISOString(),
+    });
+    recordResult('1F User Safeguards', 'Pending broker cannot set own status to active', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'Pending broker cannot set own status to active', false, err);
+  }
+
+  // 1F.2 User cannot set isVerified on own profile
+  try {
+    await updateDoc(doc(db, 'users', pendingBrokerUid), {
+      isVerified: true,
+      updatedAt: new Date().toISOString(),
+    });
+    recordResult('1F User Safeguards', 'User cannot self-assign isVerified', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User cannot self-assign isVerified', false, err);
+  }
+
+  // 1F.3 User cannot set verificationStatus on own profile
+  try {
+    await updateDoc(doc(db, 'users', pendingBrokerUid), {
+      verificationStatus: 'verified',
+      updatedAt: new Date().toISOString(),
+    });
+    recordResult('1F User Safeguards', 'User cannot self-assign verificationStatus', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User cannot self-assign verificationStatus', false, err);
+  }
+
+  // 1F.4 User cannot set agreementSignedCopyUrl on own profile
+  try {
+    await updateDoc(doc(db, 'users', pendingBrokerUid), {
+      agreementSignedCopyUrl: 'https://attacker.com/fake-agreement.pdf',
+      updatedAt: new Date().toISOString(),
+    });
+    recordResult('1F User Safeguards', 'User cannot set agreementSignedCopyUrl', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User cannot set agreementSignedCopyUrl', false, err);
+  }
+
+  // 1F.5 Users create: reject client-set verificationStatus 'verified' or 'approved'
+  const maliciousUserEmail = `malicious-user-${Date.now()}@example.com`;
+  const malCred = await createUserWithEmailAndPassword(auth, maliciousUserEmail, 'Password123!');
+  const malUid = malCred.user.uid;
+  try {
+    await setDoc(doc(db, 'users', malUid), {
+      uid: malUid,
+      email: maliciousUserEmail,
+      displayName: 'Malicious User',
+      role: 'user',
+      primaryAccountType: 'buyer',
+      verificationStatus: 'verified', // FORBIDDEN
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    });
+    recordResult('1F User Safeguards', 'User create with verificationStatus="verified" must be rejected', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User create with verificationStatus="verified" must be rejected', false, err);
+  }
+
+  try {
+    await setDoc(doc(db, 'users', malUid), {
+      uid: malUid,
+      email: maliciousUserEmail,
+      displayName: 'Malicious User',
+      role: 'user',
+      primaryAccountType: 'buyer',
+      verificationStatus: 'approved', // FORBIDDEN
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    });
+    recordResult('1F User Safeguards', 'User create with verificationStatus="approved" must be rejected', false, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User create with verificationStatus="approved" must be rejected', false, err);
+  }
+
+  // Allow user create with unverified or omitted
+  try {
+    await setDoc(doc(db, 'users', malUid), {
+      uid: malUid,
+      email: maliciousUserEmail,
+      displayName: 'Legitimate User',
+      role: 'user',
+      primaryAccountType: 'buyer',
+      verificationStatus: 'unverified',
+      status: 'active',
+      createdAt: now,
+      updatedAt: now,
+    });
+    recordResult('1F User Safeguards', 'User create with verificationStatus="unverified" is allowed', true, null);
+  } catch (err) {
+    recordResult('1F User Safeguards', 'User create with verificationStatus="unverified" is allowed', true, err);
+  }
+
+  // 1F.6 Property approved via admin flow (isPubliclyListed: true, verificationStatus: 'live') IS readable by unauthenticated visitor
+  const adminLivePropId = `prop-admin-live-${Date.now()}`;
+  await seedDocViaAdminRest('properties', adminLivePropId, {
+    id: adminLivePropId,
+    title: 'Admin Approved Penthouse on Park Street',
+    isPubliclyListed: true,
+    verificationStatus: 'live',
+    price: 15000000,
+    brokerId: brokerAUid,
+    sellerConfirmed: true,
+    documentsSeen: true,
+    visitedByLeadoosia: true,
+    createdAt: now,
+  });
+
+  const pendingPropId = `prop-pending-${Date.now()}`;
+  await seedDocViaAdminRest('properties', pendingPropId, {
+    id: pendingPropId,
+    title: 'Pending Unapproved Villa',
+    isPubliclyListed: false,
+    verificationStatus: 'pending-review',
+    price: 8500000,
+    brokerId: brokerAUid,
+    createdAt: now,
+  });
+
+  await signOut(auth); // Sign out -> unauthenticated visitor
+  try {
+    const liveSnap = await getDoc(doc(db, 'properties', adminLivePropId));
+    if (liveSnap.exists()) {
+      recordResult('1F Property Public Read', 'Property approved via admin flow (live) IS readable by unauthenticated visitor', true, null);
+    } else {
+      recordResult('1F Property Public Read', 'Property approved via admin flow (live) IS readable by unauthenticated visitor', true, new Error('Document not found'));
+    }
+  } catch (err) {
+    recordResult('1F Property Public Read', 'Property approved via admin flow (live) IS readable by unauthenticated visitor', true, err);
+  }
+
+  // Pending property is NOT readable by unauthenticated visitor
+  try {
+    await getDoc(doc(db, 'properties', pendingPropId));
+    recordResult('1F Property Public Read', 'Pending unapproved property is NOT readable by unauthenticated visitor', false, null);
+  } catch (err) {
+    recordResult('1F Property Public Read', 'Pending unapproved property is NOT readable by unauthenticated visitor', false, err);
   }
 
   // =========================================================================

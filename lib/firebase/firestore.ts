@@ -1217,9 +1217,8 @@ export const DataService = {
       name: input.name.trim(),
       phone: input.phone.trim(),
       email: input.email.trim(),
-      otpVerified: Boolean(input.otpVerified),
       relationshipToProperty: input.relationshipToProperty || 'Owner',
-      verificationStatus: input.otpVerified ? 'phone_verified' : 'unverified',
+      verificationStatus: 'unverified',
       workingWithOtherBroker: Boolean(input.workingWithOtherBroker),
       status: 'active',
       propertyIds: input.propertyIds || [],
@@ -1636,16 +1635,20 @@ export const DataService = {
       updatedAt: now,
     };
 
-    const safeReq = cleanFirestoreData(reqDoc) as BuyerRequirement;
+    // Strip client-ineligible fields (score, intent, matchedCount, otpVerified) before saving to Firestore
+    const { score, intent, matchedCount, otpVerified, ...firestorePayload } = reqDoc as any;
+    const safeFirestoreData = cleanFirestoreData(firestorePayload);
 
     if (isRealFirebaseConfigured && db) {
       try {
-        await setDoc(doc(db, 'buyerRequirements', reqId), safeReq);
+        await setDoc(doc(db, 'buyerRequirements', reqId), safeFirestoreData);
       } catch (err) {
         console.error('[Firebase Error] Live Firestore createBuyerRequirement failed:', err);
         throw err;
       }
     }
+
+    const safeReq = cleanFirestoreData(reqDoc) as BuyerRequirement;
 
     const current = getLocalItem<BuyerRequirement[]>(STORAGE_KEYS.BUYER_REQUIREMENTS, []);
     setLocalItem(STORAGE_KEYS.BUYER_REQUIREMENTS, [safeReq, ...current]);

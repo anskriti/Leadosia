@@ -42,6 +42,12 @@ service cloud.firestore {
       return getUserData().partnerId;
     }
 
+    function getLegalDocId(data) {
+      return ('documentId' in data && data.documentId is string && data.documentId.size() > 0)
+        ? data.documentId
+        : (data.documentType + '-v' + data.version);
+    }
+
     // Public lead creation allowed with strict field validation; reading/updating strictly restricted
     match /leads/{leadId} {
       allow create: if isInternalStaff() || (
@@ -82,18 +88,24 @@ service cloud.firestore {
           resource.data.ivfProviderId == request.auth.uid ||
           resource.data.assignedTo == request.auth.uid
         ));
-      allow update: if isInternalStaff() || 
-        (isClient() && resource.data.assignedClientId == getUserData().clientId) ||
-        (isPartner() && (
-          resource.data.partnerId == getPartnerId() || 
-          resource.data.builderId == getPartnerId() || 
-          resource.data.ivfProviderId == getPartnerId() || 
-          resource.data.assignedTo == getPartnerId() ||
-          resource.data.partnerId == request.auth.uid ||
-          resource.data.builderId == request.auth.uid ||
-          resource.data.ivfProviderId == request.auth.uid ||
-          resource.data.assignedTo == request.auth.uid
-        ));
+      // Partners/clients may only update status, notes, updatedAt; assignedTo, partnerId, assignedClientId, etc. are immutable
+      allow update: if isInternalStaff() || (
+        (
+          (isClient() && resource.data.assignedClientId == getUserData().clientId) ||
+          (isPartner() && (
+            resource.data.partnerId == getPartnerId() || 
+            resource.data.builderId == getPartnerId() || 
+            resource.data.ivfProviderId == getPartnerId() || 
+            resource.data.assignedTo == getPartnerId() ||
+            resource.data.partnerId == request.auth.uid ||
+            resource.data.builderId == request.auth.uid ||
+            resource.data.ivfProviderId == request.auth.uid ||
+            resource.data.assignedTo == request.auth.uid
+          ))
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) &&
+        (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000))
+      );
       allow delete: if isAdmin();
     }
 
@@ -110,23 +122,25 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Campaigns & Analytics
+    // Campaigns & Analytics: Clients read only their own campaigns
     match /campaigns/{campaignId} {
-      allow read: if isInternalStaff() || isClient();
+      allow read: if isInternalStaff() || (
+        isClient() && hasUserData() && resource.data.clientId == getUserData().clientId
+      );
       allow write: if isInternalStaff();
     }
 
-    // Appointments / Bookings
+    // Appointments / Bookings: Feature disabled / locked until launch
     match /appointments/{appointmentId} {
-      allow create: if true; // Public booking
+      allow create: if false;
       allow read: if isInternalStaff() || (isClient() && resource.data.assignedClientId == getUserData().clientId);
       allow update: if isInternalStaff() || (isClient() && resource.data.assignedClientId == getUserData().clientId);
       allow delete: if isAdmin();
     }
 
-    // Growth Audits
+    // Growth Audits: Feature disabled / locked until launch
     match /growthAudits/{auditId} {
-      allow create: if true;
+      allow create: if false;
       allow read, update: if isInternalStaff();
       allow delete: if isAdmin();
     }
@@ -154,60 +168,85 @@ service cloud.firestore {
       allow update, delete: if false; // Immutable audit trail
     }
 
-    // Newsletter Subscribers
+    // Newsletter Subscribers: Feature disabled / locked until launch
     match /subscribers/{subscriberId} {
-      allow create: if true; // Public newsletter subscription
+      allow create: if false;
       allow read, update, delete: if isInternalStaff();
     }
 
-    // Public Feedback & Testimonials
+    // Public Feedback & Testimonials: Field whitelist, length limits, consent required, client-set isApproved/status denied
     match /feedback/{feedbackId} {
-      allow create: if true; // Public feedback submission
+      allow create: if isInternalStaff() || (
+        request.resource.data.keys().hasOnly([
+          'id', 'name', 'email', 'rating', 'comment', 'propertyId', 'service', 'consent', 'createdAt', 'botField'
+        ]) &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 &&
+        (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120)) &&
+        request.resource.data.comment is string && request.resource.data.comment.size() > 0 && request.resource.data.comment.size() <= 1000 &&
+        (!('service' in request.resource.data) || (request.resource.data['service'] is string && request.resource.data['service'].size() <= 100)) &&
+        request.resource.data.consent == true &&
+        request.resource.data.createdAt != null &&
+        (!('botField' in request.resource.data) || request.resource.data.botField == '') &&
+        !('isApproved' in request.resource.data) &&
+        !('status' in request.resource.data)
+      );
       allow read: if isInternalStaff() || (resource.data.isApproved == true && resource.data.status == 'approved');
       allow update, delete: if isInternalStaff();
     }
 
-    // Users (Hardened against self-privilege escalation)
+    // Users (Hardened against self-privilege escalation, unauthorized roles, and partnerId/clientId tampering)
     match /users/{userId} {
       allow read: if isAuthenticated() && (request.auth.uid == userId || isInternalStaff());
       allow create: if isAuthenticated() && (
-        (hasUserData() && getUserData().role in ['superAdmin', 'admin']) || 
+        isAdmin() || 
         (
           request.auth.uid == userId && 
-          !(request.resource.data.role in ['superAdmin', 'admin', 'marketing', 'sales', 'seo', 'editor', 'analyst']) &&
-          !('isVerified' in request.resource.data && request.resource.data.isVerified == true) &&
-          !('verificationStatus' in request.resource.data && request.resource.data.verificationStatus in ['verified', 'approved']) &&
-          (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'unverified', 'active']) &&
-          (!(request.resource.data.role == 'broker') || (!('status' in request.resource.data) || request.resource.data.status == 'pending'))
+          (
+            request.resource.data.role in ['user', 'buyer', 'seller'] ||
+            (request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
+          ) &&
+          !('partnerId' in request.resource.data) &&
+          !('clientId' in request.resource.data) &&
+          !('builderId' in request.resource.data) &&
+          !('ivfProviderId' in request.resource.data) &&
+          !('agreementSignedCopyUrl' in request.resource.data) &&
+          (!('isVerified' in request.resource.data) || request.resource.data.isVerified == false) &&
+          (!('verificationStatus' in request.resource.data) || 
+            (request.resource.data.verificationStatus in ['unverified', 'pending'] && 
+             !(request.resource.data.verificationStatus in ['verified', 'approved']))) &&
+          (!('status' in request.resource.data) || request.resource.data.status in ['pending', 'unverified', 'active'])
         )
       );
       allow update: if isAuthenticated() && (
         isAdmin() || 
         (
           request.auth.uid == userId && 
+          // Role cannot be changed except via allowed onboarding path (user/buyer -> broker pending)
           (
-            request.resource.data.role == resource.data.role ||
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) ||
             (resource.data.role in ['user', 'buyer'] && request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
           ) &&
+          // Status cannot be changed by non-admins, except when onboarding as broker pending
           (
-            (!('status' in request.resource.data) || request.resource.data.status == resource.data.status) ||
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) ||
             (resource.data.role in ['user', 'buyer'] && request.resource.data.role == 'broker' && request.resource.data.status == 'pending')
           ) &&
-          (!('isVerified' in request.resource.data) || request.resource.data.isVerified == resource.data.isVerified) &&
-          (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus) &&
-          (!('agreementSignedCopyUrl' in request.resource.data) || request.resource.data.agreementSignedCopyUrl == resource.data.agreementSignedCopyUrl)
+          // partnerId, clientId, builderId, ivfProviderId are strictly admin-managed
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['partnerId', 'clientId', 'builderId', 'ivfProviderId'])) &&
+          // isVerified, verificationStatus, and agreementSignedCopyUrl cannot be changed by non-admins
+          (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['isVerified', 'verificationStatus', 'agreementSignedCopyUrl']))
         )
       );
       allow delete: if isAuthenticated() && isAdmin();
     }
 
     // Phase 2-7 Marketplace Entities
-    // Sellers: Public intake submission with strict field whitelisting; reading/managing restricted to staff or authenticated owner
+    // Sellers: Public intake submission with strict field whitelisting; update by owner restricted to contact & notes
     match /sellers/{sellerId} {
       allow create: if isInternalStaff() || (
         request.resource.data.keys().hasOnly([
           'id', 'name', 'phone', 'email', 'relationshipToProperty', 'relationshipExplanation',
-          'workingWithOtherBroker', 'otherBrokerReason', 'propertyIds', 'notes', 'otpVerified',
+          'workingWithOtherBroker', 'otherBrokerReason', 'propertyIds', 'notes',
           'consent', 'createdAt', 'updatedAt', 'status', 'verificationStatus', 'botField', 'userId'
         ])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
@@ -219,29 +258,49 @@ service cloud.firestore {
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
         && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('otpVerified' in request.resource.data)
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('partnerId' in request.resource.data)
         && !('builderId' in request.resource.data)
         && !('verified' in request.resource.data)
         && !('badge' in request.resource.data)
-        && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['unverified', 'phone_verified'])
+        && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['unverified', 'submitted'])
         && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
       );
-      allow read, update: if isInternalStaff() || (
+      allow read: if isInternalStaff() || (
         isAuthenticated() && (
           resource.data.userId == request.auth.uid ||
           sellerId == request.auth.uid
         )
       );
+      // Owner update allowed only for contact and notes fields; status, verificationStatus, otpVerified, userId are immutable
+      allow update: if isInternalStaff() || (
+        isAuthenticated() && (
+          resource.data.userId == request.auth.uid ||
+          sellerId == request.auth.uid
+        ) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'phone', 'email', 'notes', 'relationshipExplanation', 'otherBrokerReason', 'updatedAt'
+        ]) &&
+        (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20)) &&
+        (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email.size() <= 120)) &&
+        (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 2000)) &&
+        (!('relationshipExplanation' in request.resource.data) || (request.resource.data.relationshipExplanation is string && request.resource.data.relationshipExplanation.size() <= 500)) &&
+        (!('otherBrokerReason' in request.resource.data) || (request.resource.data.otherBrokerReason is string && request.resource.data.otherBrokerReason.size() <= 500)) &&
+        request.resource.data.userId == resource.data.userId &&
+        (!('status' in resource.data) || request.resource.data.status == resource.data.status) &&
+        (!('verificationStatus' in resource.data) || request.resource.data.verificationStatus == resource.data.verificationStatus) &&
+        (!('otpVerified' in resource.data) || request.resource.data.otpVerified == resource.data.otpVerified)
+      );
       allow delete: if isAdmin();
     }
 
-    // Properties: Public can only read approved and publicly listed properties; authenticated owner/broker can view own submissions; updates restricted to staff; public/broker intake create allowed with strict safeguards
+    // Properties: Public can only read approved and publicly listed properties; owner/broker can view own submissions; updates restricted to staff or availability re-confirm / pending review edits
     match /properties/{propertyId} {
       allow read: if isInternalStaff() || (
         resource.data.isPubliclyListed == true && 
-        resource.data.verificationStatus in ['approved-for-marketing', 'live', 'matched']
+        resource.data.verificationStatus in ['approved', 'approved-for-marketing', 'live', 'matched']
       ) || (
         isAuthenticated() && (
           resource.data.sellerId == request.auth.uid ||
@@ -259,8 +318,15 @@ service cloud.firestore {
           'matchedBuyersCount', 'siteVisitsCount', 'requestFreeValuation', 'consent', 'createdAt',
           'updatedAt', 'botField', 'userId', 'agreementAccepted', 'agreementAcceptedAt'
         ])
+        && ('consent' in request.resource.data && request.resource.data.consent == true)
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && (!('propertyType' in request.resource.data) || (request.resource.data.propertyType is string && request.resource.data.propertyType.size() <= 50))
+        && (!('possession' in request.resource.data) || (request.resource.data.possession is string && request.resource.data.possession.size() <= 100))
         && (!('reasonForSelling' in request.resource.data) || (request.resource.data.reasonForSelling is string && request.resource.data.reasonForSelling.size() <= 1000))
+        && (!('expectedSellingTime' in request.resource.data) || (request.resource.data.expectedSellingTime is string && request.resource.data.expectedSellingTime.size() <= 100))
+        && (!('videoUrl' in request.resource.data) || (request.resource.data.videoUrl is string && request.resource.data.videoUrl.size() <= 500))
+        && (!('photos' in request.resource.data) || (request.resource.data.photos is list && request.resource.data.photos.size() <= 20))
+        && (!('documents' in request.resource.data) || (request.resource.data.documents is list && request.resource.data.documents.size() <= 30))
         && request.resource.data.createdAt != null
         && (!('botField' in request.resource.data) || request.resource.data.botField == '')
         && !('sellerConfirmed' in request.resource.data)
@@ -270,11 +336,13 @@ service cloud.firestore {
         && !('verifiedAt' in request.resource.data)
         && !('verifiedBy' in request.resource.data)
         && !('isApproved' in request.resource.data)
+        && !('lastConfirmedAt' in request.resource.data)
         && (!('isPubliclyListed' in request.resource.data) || request.resource.data.isPubliclyListed == false)
         && (!('verificationStatus' in request.resource.data) || request.resource.data.verificationStatus in ['submitted', 'pending-review'])
         && (!('legalReviewStatus' in request.resource.data) || request.resource.data.legalReviewStatus == 'pending')
-        && (!('userId' in request.resource.data) || request.resource.data.userId == request.auth.uid)
-        && (!('brokerId' in request.resource.data) || request.resource.data.brokerId == request.auth.uid)
+        && (!('userId' in request.resource.data) || (isAuthenticated() && request.resource.data.userId == request.auth.uid))
+        && (!('sellerId' in request.resource.data) || (isAuthenticated() && request.resource.data.sellerId == request.auth.uid))
+        && (!('brokerId' in request.resource.data) || (isAuthenticated() && request.resource.data.brokerId == request.auth.uid))
       );
       allow update: if isInternalStaff() || (
         isAuthenticated() && (
@@ -287,7 +355,7 @@ service cloud.firestore {
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastConfirmedAt', 'updatedAt']) &&
             request.resource.data.lastConfirmedAt == request.time
           ) ||
-          // Case 2: Editing listing details (forces pending-review and unlisted; denies badge changes)
+          // Case 2: Editing listing details (forces pending-review, unlisted; denies badge and lastConfirmedAt changes)
           (
             (!('sellerId' in request.resource.data) || request.resource.data.sellerId == resource.data.sellerId) &&
             (!('brokerId' in request.resource.data) || request.resource.data.brokerId == resource.data.brokerId) &&
@@ -299,6 +367,7 @@ service cloud.firestore {
             (!('verifiedAt' in request.resource.data) || request.resource.data.verifiedAt == resource.data.verifiedAt) &&
             (!('verifiedBy' in request.resource.data) || request.resource.data.verifiedBy == resource.data.verifiedBy) &&
             (!('isApproved' in request.resource.data) || request.resource.data.isApproved == resource.data.isApproved) &&
+            ((!('lastConfirmedAt' in request.resource.data) && !('lastConfirmedAt' in resource.data)) || (request.resource.data.lastConfirmedAt == resource.data.lastConfirmedAt)) &&
             request.resource.data.isPubliclyListed == false &&
             request.resource.data.verificationStatus in ['submitted', 'pending-review']
           )
@@ -307,7 +376,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Buyer Requirements: Public intake submission with strict whitelisting; reading restricted to staff or authenticated owner
+    // Buyer Requirements: Public intake submission with strict whitelisting; client-set score/intent/matchedCount/otpVerified denied
     match /buyerRequirements/{reqId} {
       allow create: if isInternalStaff() || (
         request.resource.data.keys().hasOnly([
@@ -317,7 +386,7 @@ service cloud.firestore {
           'parkingRequired', 'minAreaSqFt', 'purchaseTimeline', 'countryOfResidence', 'cityOfResidence',
           'purchasePurpose', 'financingNeeded', 'preferredContactTime', 'preferredLocalities',
           'propertyId', 'propertyTitle', 'notes', 'consent', 'createdAt', 'updatedAt', 'status',
-          'score', 'intent', 'matchedCount', 'otpVerified', 'vertical', 'category', 'botField', 'userId'
+          'vertical', 'category', 'botField', 'userId'
         ])
         && request.resource.data.buyerName is string && request.resource.data.buyerName.size() > 0 && request.resource.data.buyerName.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 10 && request.resource.data.phone.size() <= 20
@@ -330,6 +399,10 @@ service cloud.firestore {
         && request.resource.data.consent == true
         && request.resource.data.createdAt != null
         && (!('botField' in request.resource.data) || request.resource.data.botField == '')
+        && !('score' in request.resource.data)
+        && !('intent' in request.resource.data)
+        && !('matchedCount' in request.resource.data)
+        && !('otpVerified' in request.resource.data)
         && !('assignedTo' in request.resource.data)
         && !('assignedClientId' in request.resource.data)
         && !('partnerId' in request.resource.data)
@@ -445,9 +518,14 @@ service cloud.firestore {
       allow create, update, delete: if isInternalStaff();
     }
 
-    // Project Inventory: Public can read visible units of live projects; write restricted to staff
+    // Project Inventory: Public can read visible units ONLY of verified & live projects; staff can read all
     match /projectInventory/{inventoryId} {
-      allow read: if isInternalStaff() || (resource.data.availabilityStatus != 'hidden');
+      allow read: if isInternalStaff() || (
+        resource.data.availabilityStatus != 'hidden' &&
+        exists(/databases/$(database)/documents/projects/$(resource.data.projectId)) &&
+        get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.verificationStatus == 'verified' &&
+        get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.marketingStatus == 'live'
+      );
       allow create, update, delete: if isInternalStaff();
     }
 
@@ -489,16 +567,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Phase 8: IVF Confidential Patient Requirements
-    // Public can submit requirements; reading and management strictly restricted to internal staff
+    // Phase 8: IVF Confidential Patient Requirements: Feature disabled / locked until launch
     match /ivfRequirements/{reqId} {
-      allow create: if true; // Public patient intake
+      allow create: if false; // Locked feature
       allow read, update: if isInternalStaff();
       allow delete: if isAdmin();
     }
 
     // Phase 8: IVF Provider Consultations
-    // Logistical consultation coordination - staff or assigned provider partner (Step 5 Review)
     match /providerConsultations/{consultationId} {
       allow read: if isInternalStaff() || (
         isAuthenticated() && (
@@ -539,16 +615,24 @@ service cloud.firestore {
     }
 
     // Phase 4: Legal Documents Manager & Versioning
-    // Public can only read approved legal documents; admin manages drafts & revisions
+    // Admin only create/update/delete. Approved docs are immutable; admin may only archive or supersede them.
     match /legalDocuments/{docId} {
       allow read: if isInternalStaff() || (resource.data.status == 'approved');
-      allow create, update, delete: if isInternalStaff();
-    }
-
-    function getLegalDocId(data) {
-      return ('documentId' in data && data.documentId is string && data.documentId.size() > 0)
-        ? data.documentId
-        : (data.documentType + '-v' + data.version);
+      allow create: if isAdmin() &&
+                       request.resource.data.documentType in ['terms-of-service', 'privacy-policy', 'broker-agreement', 'disclaimer', 'cookie-policy'] &&
+                       request.resource.data.version is string &&
+                       request.resource.data.content is string;
+      allow update: if isAdmin() && (
+        (resource.data.status != 'approved') ||
+        (
+          resource.data.status == 'approved' &&
+          request.resource.data.documentType == resource.data.documentType &&
+          request.resource.data.version == resource.data.version &&
+          request.resource.data.content == resource.data.content &&
+          request.resource.data.status in ['archived', 'superseded', 'approved']
+        )
+      );
+      allow delete: if isAdmin() && resource.data.status != 'approved';
     }
 
     // Phase 4: User Legal Acceptances Audit Trail

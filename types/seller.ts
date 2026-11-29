@@ -18,7 +18,7 @@ export interface Seller {
   name: string;
   phone: string; // Strictly private - never exposed on public listing pages
   email: string; // Strictly private - never exposed on public listing pages
-  otpVerified: boolean;
+  otpVerified?: boolean;
   otpTimestamp?: string;
   relationshipToProperty: SellerRelationship;
   relationshipExplanation?: string; // Explanation when Other Authorized Representative is selected

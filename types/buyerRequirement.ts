@@ -30,7 +30,7 @@ export interface BuyerRequirement {
   buyerName: string;
   phone: string;
   email: string;
-  otpVerified: boolean;
+  otpVerified?: boolean;
   otpTimestamp?: string;
   preferredContactMethod?: 'Phone' | 'WhatsApp' | 'Email';
 
